@@ -1,1 +1,62 @@
-# LABDSOF_A_Grupo
+# Lost&Found
+
+Plataforma de achados e perdidos para o campus do ISEP: a IA sugere correspondências entre objetos perdidos e encontrados, e as pessoas decidem.
+
+Projeto da UC **LABDSOF 2026/27** (Laboratório de Desenvolvimento de Software), ISEP · Turma A · Grupo 10
+
+> **Estado:** Sprint A, descoberta e desenho. Ainda não existe código.
+
+## Equipa
+
+| Nome | Número | Papel Scrum | Área principal | Área secundária |
+|---|---|---|---|---|
+| Lourenço Mendes | 1201270 |  |  |  |
+| Henrique Dias | 1201816 |  |  |  |
+| Nuno Oliveira | 1210939 |  |  |  |
+| Leonardo Gomes | 1211239 |  |  |  |
+| Francisco Leal | 1220971 |  |  |  |
+
+## Calendário
+
+| Sprint | Entrega |
+|---|---|
+| Sprint A | 1 de novembro de 2026 |
+| Sprint B | 6 de dezembro de 2026 |
+| Sprint C | 3 de janeiro de 2027 |
+
+## Documentação
+
+Toda a documentação está em [`docs/`](docs/README.md).
+
+**Sprint A — Proposta de solução**
+
+1. [Visão do produto](docs/sprint-a/01-product-vision.md)
+2. [Personas](docs/sprint-a/02-personas.md)
+3. [Jornadas do utilizador](docs/sprint-a/03-user-journeys.md)
+4. [Modelo de domínio](docs/sprint-a/04-domain-model.md)
+5. [Arquitetura e tecnologia](docs/sprint-a/05-architecture-and-technology.md)
+6. [Pressupostos e dependências](docs/sprint-a/06-assumptions-and-dependencies.md)
+7. [Estimativa de custos de operação](docs/sprint-a/07-operating-costs.md)
+8. [Requisitos não funcionais](docs/sprint-a/08-nfrs.md)
+9. [Product backlog](docs/sprint-a/09-product-backlog.md)
+10. [Âmbito do Sprint B](docs/sprint-a/10-next-sprint-scope.md)
+
+**Equipa e processo**
+
+- [Equipa e responsabilidades](docs/governance/team.md)
+- [Metodologia de trabalho](docs/governance/methodology.md)
+- [Definition of Ready](docs/governance/definition-of-ready.md)
+- [Definition of Done](docs/governance/definition-of-done.md)
+- [Convenções de Git](docs/governance/git-workflow.md)
+
+**Outros**
+
+- [Investigação](docs/research/README.md)
+- [Decisões de arquitetura (ADRs)](docs/adr/README.md)
+- [Feedback do investidor](docs/feedback/investor-feedback.md)
+- [Uso de IA](docs/ai-usage.md)
+
+## Ferramentas
+
+- **Código e documentação:** este repositório
+- **Backlog e sprints:** GitHub Projects (link a adicionar)
