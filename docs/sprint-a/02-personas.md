@@ -1,6 +1,18 @@
-# Personas
+# Personas e stakeholders
 
 **Estado:** Por preencher · **Responsável:** · **Última revisão:**
+
+## Mapa de stakeholders
+
+<!-- Opcional: diagrama interesse × influência em ../diagrams/. -->
+
+| Stakeholder | Relação com o problema | Interesse | Influência | Utilizador direto? |
+|---|---|---|---|---|
+|  |  | Alto / Baixo | Alta / Baixa | Sim / Não |
+|  |  |  |  |  |
+|  |  |  |  |  |
+
+## Personas
 
 > Indicar para cada persona se é **proto-persona** (baseada em suposições) ou **baseada em research** (com referência à fonte em `../research/`).
 

@@ -25,15 +25,25 @@
 
 ## Pesquisa sobre o domínio e trabalhos relacionados
 
-| Alternativa | Tipo | Utilizadores-alvo | Pontos fortes | Pontos fracos | Modelo de negócio |
-|---|---|---|---|---|---|
-|  | Concorrente direto / Indireto / Não digital |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+| Alternativa | Tipo | Utilizadores-alvo | Funcionalidades principais | Pontos fortes | Pontos fracos | Modelo de negócio | Experiência de utilização | Privacidade e confiança |
+|---|---|---|---|---|---|---|---|---|
+|  | Concorrente direto / Indireto / Não digital |  |  |  |  |  |  |  |
+|  |  |  |  |  |  |  |  |  |
+|  |  |  |  |  |  |  |  |  |
 
-## Conclusões
+### Oportunidade de diferenciação
 
-<!-- A preencher: o que aprendemos e que decisões de produto mudaram. -->
+<!-- A preencher: o que nenhuma alternativa resolve bem e que dá origem à proposta de valor (../sprint-a/01-product-vision.md). -->
+
+## Resultados
+
+<!-- A preencher: o que aprendemos. -->
+
+## Decisões de produto resultantes
+
+| Decisão | Baseada em | Onde ficou refletida |
+|---|---|---|
+|  |  |  |
 
 ## Limitações
 

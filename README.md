@@ -31,15 +31,18 @@ Toda a documentação está em [`docs/`](docs/README.md).
 **Sprint A — Proposta de solução**
 
 1. [Visão do produto](docs/sprint-a/01-product-vision.md)
-2. [Personas](docs/sprint-a/02-personas.md)
+2. [Personas e stakeholders](docs/sprint-a/02-personas.md)
 3. [Jornadas do utilizador](docs/sprint-a/03-user-journeys.md)
 4. [Modelo de domínio](docs/sprint-a/04-domain-model.md)
 5. [Arquitetura e tecnologia](docs/sprint-a/05-architecture-and-technology.md)
-6. [Pressupostos e dependências](docs/sprint-a/06-assumptions-and-dependencies.md)
+6. [Pressupostos, riscos e dependências](docs/sprint-a/06-assumptions-and-dependencies.md)
 7. [Estimativa de custos de operação](docs/sprint-a/07-operating-costs.md)
 8. [Requisitos não funcionais](docs/sprint-a/08-nfrs.md)
 9. [Product backlog](docs/sprint-a/09-product-backlog.md)
 10. [Âmbito do Sprint B](docs/sprint-a/10-next-sprint-scope.md)
+11. [IA responsável](docs/sprint-a/11-responsible-ai.md)
+12. [Segurança e privacidade](docs/sprint-a/12-security-and-privacy.md)
+13. [Walking skeleton](docs/sprint-a/13-walking-skeleton.md)
 
 **Equipa e processo**
 
