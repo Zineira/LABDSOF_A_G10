@@ -10,6 +10,7 @@ Registo do uso de IA no projeto. Uma linha por utilização; no fim de cada spri
 |---|---|---|---|---|---|
 | 2026-10-25 | Leonardo Gomes | Claude | Criar a estrutura de pastas e ficheiros do repositório | README e pasta `docs/` com secções por preencher | Âmbito reduzido a estrutura vazia, sem decisões da equipa; commit feito manualmente |
 | 2026-10-26 | Francisco Leal | Claude | Comparar a estrutura com os entregáveis do Sprint 1 no enunciado e acrescentar o que faltava | Ficheiros 11–13, pasta `diagrams/`, secções novas em 01, 02, 04, 05, 06, 09, `research/` e `adr/`, tudo por preencher | <!-- A preencher --> |
+| 2026-10-27 | Leonardo Gomes | Claude | Organizar a informação recolhida sobre alternativas e preencher as tabelas de `research/README.md` a partir dela | Tabelas de plano e de alternativas, lista de fontes, "Por investigar" e limitações em `research/README.md` | Pesquisa e recolha de fontes feitas pelo Leonardo, sem IA; a IA só organizou e redigiu o conteúdo fornecido |
 
 ### Resumo para o Moodle
 
