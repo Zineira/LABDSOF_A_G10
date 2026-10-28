@@ -13,7 +13,7 @@ Resumo do modelo em que o backlog se baseia. O detalhe fica em [04-domain-model.
 | Ator | O que faz |
 |---|---|
 | Membro da comunidade (estudante, docente, funcionário) | Regista o que perdeu, recebe sugestões, reclama e levanta o objeto; pode também comunicar que encontrou algo |
-| Staff do balcão de achados | Regista os objetos entregues, guarda-os, valida reclamações e faz a entrega |
+| Vigilante da portaria | Funcionário da empresa de segurança contratada pelo ISEP, que hoje já gere os achados na portaria [R1]. Regista os objetos entregues, guarda-os, valida reclamações e faz a entrega |
 | Administrador | Gere utilizadores, papéis e parâmetros (prazos de retenção, categorias) |
 | Sistema de correspondência (IA + regras) | Sugere correspondências entre perdidos e encontrados; nunca decide sozinho |
 
@@ -26,13 +26,28 @@ Resumo do modelo em que o backlog se baseia. O detalhe fica em [04-domain-model.
 | Sugestão de correspondência | Proposta → Aceite pelo dono · Rejeitada · Obsoleta (origem: IA ou regras) |
 | Reclamação | Pendente → Aprovada → Concluída · Rejeitada |
 
-**Fluxo principal:** perda registada → objeto encontrado registado pela staff → correspondência sugerida de forma assíncrona → dono notificado → dono reclama respondendo a perguntas de verificação → staff aprova → entrega no balcão.
+**Fluxo principal:** perda registada → objeto encontrado registado pelo vigilante → correspondência sugerida de forma assíncrona → dono notificado → dono reclama respondendo a perguntas de verificação → vigilante aprova → entrega na portaria.
 
 **Princípios que vêm do enunciado e do feedback:**
 
-- A IA sugere e as pessoas decidem: nenhuma entrega acontece sem aprovação da staff.
+- A IA sugere e as pessoas decidem: nenhuma entrega acontece sem aprovação do vigilante.
 - Se a IA falhar, a correspondência por regras continua a funcionar (fallback) e serve de baseline na avaliação.
 - **FB-01 (bots e pedidos visíveis):** os objetos encontrados não são públicos com todo o detalhe. Marcas, conteúdo e números de série ficam privados e servem para verificar a posse; o acesso exige autenticação e as tentativas são limitadas.
+
+## Base em evidência
+
+Ligação entre a [análise de concorrência](../research/README.md) e o backlog. `[Rn]` é a fonte n dessa análise; o que ainda não foi verificado está marcado como hipótese.
+
+| O que a pesquisa encontrou | Consequência no backlog |
+|---|---|
+| Os achados do ISEP ficam hoje na portaria, geridos pela empresa de segurança contratada; a Portaria H está aberta 24 h [R1] | O ator operacional é o **vigilante da portaria** (US-08, US-21, US-24, US-26). A adoção por uma empresa externa é um risco a validar na visita à portaria |
+| [Hipótese] O registo é manual e quem perdeu tem de ir perguntar à portaria [R1] | Justifica o registo de perdas e as notificações (EP-02, EP-05). Confirmar na visita |
+| Há publicações e páginas falsas de "perdidos e achados" em redes sociais [R2] | Verificação de posse com detalhes privados e limite de tentativas (EP-06, FB-01) |
+| O portal de perdidos e achados do MAI esconde os dados do dono e mostra só a localização [R4]; exige prova de propriedade [R3] | Catálogo de encontrados com informação reduzida (US-22) e perguntas de verificação (US-20) |
+| O regulamento da FCTUC define prazos e destino para objetos não reclamados [R5] | Referência para os prazos de retenção (US-25) |
+| Concorrentes diretos (Crowdfind, FoundFastApp, Chargerback) já fazem matching, e a FoundFastApp cria a ficha com IA a partir da foto [R6][R9][R11] | O matching não diferencia só por si. A diferenciação está no contexto do campus, na privacidade e verificação de posse, e na decisão humana com fallback sem IA (EP-04, EP-06) |
+| A Crowdfind tem chat entre as partes [R6] | Mantém-se fora do âmbito por expor identidades; o vigilante faz a mediação |
+| Nenhum concorrente direto tem presença conhecida em Portugal [R6][R9][R11] | Reforça a oportunidade; validar com a visita à portaria e o inquérito aos alunos |
 
 ## Escala de estimativa
 
@@ -59,7 +74,7 @@ Partição do trabalho para distribuir a equipa. Os nomes ficam em [team.md](../
 
 | Área | Código | Inclui |
 |---|---|---|
-| Frontend | FE | Aplicação web, acessibilidade, ecrãs da staff |
+| Frontend | FE | Aplicação web, acessibilidade, ecrãs do vigilante |
 | Backend de casos | BE | Registos, objetos, reclamações, entregas, autorização |
 | Correspondência e IA | IA | Extração, sugestões, baseline por regras, avaliação de IA |
 | Plataforma e operação | OPS | CI/CD, containers, broker, observabilidade, resiliência |
@@ -72,12 +87,12 @@ Partição do trabalho para distribuir a equipa. Os nomes ficam em [team.md](../
 | EP-00 | Descoberta e desenho | Entregáveis do Sprint A: research, visão, desenho técnico, ADRs e walking skeleton | Must | A | PO, OPS | 38 |
 | EP-01 | Identidade e acessos | Autenticação simulada, papéis, auditoria e gestão dos próprios dados | Must | B, C | BE | 12 |
 | EP-02 | Registo de perdas | Quem perdeu regista o objeto e acompanha o caso | Must | B, C | FE, BE | 10 |
-| EP-03 | Objetos encontrados e custódia | A staff (ou quem encontrou) regista o objeto e o local onde está guardado | Must | B, C | FE, BE | 10 |
+| EP-03 | Objetos encontrados e custódia | O vigilante (ou quem encontrou) regista o objeto e o local onde está guardado | Must | B, C | FE, BE | 10 |
 | EP-04 | Correspondência assistida por IA | Extração de atributos, sugestões com explicação, baseline por regras e salvaguardas | Must | B, C | IA | 26 |
 | EP-05 | Notificações | Avisar o dono de forma assíncrona, fiável e configurável | Must | B, C | BE, OPS | 10 |
 | EP-06 | Reclamação e verificação de posse | Provar que o objeto é seu sem expor detalhes a terceiros (FB-01) | Must | B, C | BE, FE | 14 |
-| EP-07 | Entrega e retenção | Entregar no balcão, fechar os casos e aplicar prazos de retenção | Must | B, C | BE | 8 |
-| EP-08 | Gestão do balcão | Inventário e indicadores para a staff | Must | B, C | FE | 8 |
+| EP-07 | Entrega e retenção | Entregar na portaria, fechar os casos e aplicar prazos de retenção | Must | B, C | BE | 8 |
+| EP-08 | Gestão da portaria | Inventário e indicadores para a portaria | Must | B, C | FE | 8 |
 | EP-09 | Participação e reconhecimento | Mecanismo de participação construtiva (enunciado 5.5) | Must | C | FE | 5 |
 | EP-10 | Integração com o catálogo de espaços | Locais do campus a partir de um simulador do sistema de gestão de espaços | Must | B | BE | 5 |
 | EP-11 | Plataforma e operação | CI/CD, deploy em containers, eventos, observabilidade e modo degradado | Must | B, C | OPS | 33 |
@@ -111,12 +126,12 @@ Itens `task`, um por entregável do Sprint A (ver [correspondência com o enunci
 
 **US-01 · Entrar com conta do ISEP simulada · 3 · Must · B · BE**
 Como membro da comunidade, quero entrar com a minha conta do ISEP para que os meus registos fiquem associados a mim.
-- Existe um login simulado (permitido pelo enunciado) que identifica o utilizador e o papel: membro, staff ou administrador.
+- Existe um login simulado (permitido pelo enunciado) que identifica o utilizador e o papel: membro, vigilante ou administrador.
 - Sem sessão válida, a API responde 401 e a aplicação redireciona para o login.
 - A forma de trocar o mock por SSO real fica descrita no ADR de autenticação.
 
 **US-02 · Permissões por papel · 3 · Must · B · BE**
-Como staff, quero que só a staff veja os detalhes privados dos objetos para que ninguém os use para reclamar o que não é seu.
+Como vigilante, quero que só os vigilantes vejam os detalhes privados dos objetos para que ninguém os use para reclamar o que não é seu.
 - As regras de acesso estão na API e não apenas na interface.
 - Um membro não acede a detalhes privados nem a registos de outros membros (403).
 - Testes de integração cobrem cada papel nos endpoints sensíveis.
@@ -141,7 +156,7 @@ Como estudante que perdeu um objeto, quero descrevê-lo e dizer onde e quando o 
 - Ao gravar é publicado o evento `LostItemReported` para a correspondência.
 
 **US-06 · Acompanhar os meus registos · 3 · Must · B · FE**
-Como quem perdeu um objeto, quero ver o estado de cada registo para saber se há novidades sem ter de ir ao balcão.
+Como quem perdeu um objeto, quero ver o estado de cada registo para saber se há novidades sem ter de ir à portaria.
 - Lista com o estado (Aberto, Com sugestões, Em reclamação, Resolvido, Cancelado, Expirado) e a data da última alteração.
 - Enquanto a correspondência está a correr, o ecrã mostra "a procurar correspondências" (consistência eventual).
 
@@ -152,24 +167,24 @@ Como quem perdeu um objeto, quero corrigir ou cancelar o registo para não receb
 
 ### EP-03 Objetos encontrados e custódia
 
-**US-08 · Staff regista objeto entregue no balcão · 5 · Must · B · FE, BE**
-Como staff do balcão, quero registar um objeto entregue com fotos e detalhes para que possa ser devolvido ao dono.
+**US-08 · Vigilante regista objeto entregue na portaria · 5 · Must · B · FE, BE**
+Como vigilante da portaria, quero registar um objeto entregue com fotos e detalhes para que possa ser devolvido ao dono.
 - Campos: categoria, descrição, local e data em que foi encontrado, fotos e detalhes privados.
 - É gerado um código de custódia para etiquetar o objeto.
 - Ao gravar é publicado o evento `FoundItemRegistered`.
 
 **US-09 · Comunicar que encontrei um objeto · 3 · Should · C · FE, BE**
 Como quem encontrou um objeto, quero comunicar onde o deixei para que o dono o consiga recuperar.
-- O registo fica "por confirmar" até a staff receber o objeto no balcão.
+- O registo fica "por confirmar" até o vigilante receber o objeto na portaria.
 - Só depois da confirmação entra na correspondência.
 
 **US-10 · Atualizar a localização de custódia · 2 · Could · C · BE**
-Como staff, quero indicar onde o objeto está guardado para o encontrar rapidamente na entrega.
+Como vigilante, quero indicar onde o objeto está guardado para o encontrar rapidamente na entrega.
 
 ### EP-04 Correspondência assistida por IA
 
 **US-11 · Extrair atributos estruturados da descrição · 5 · Should · B · IA**
-Como staff, quero que a descrição livre seja convertida em atributos (tipo, cor, marca, características) para comparar objetos com mais facilidade.
+Como vigilante, quero que a descrição livre seja convertida em atributos (tipo, cor, marca, características) para comparar objetos com mais facilidade.
 - Corre de forma assíncrona depois do registo.
 - Os atributos aparecem como "sugerido pela IA" e podem ser corrigidos; a correção fica guardada.
 - Se a IA falhar, o registo fica válido só com os dados introduzidos.
@@ -182,7 +197,7 @@ Como quem perdeu um objeto, quero receber possíveis correspondências com uma e
 - O dono vê apenas a informação reduzida do objeto encontrado (categoria, zona, data), nunca os detalhes privados.
 
 **US-13 · Correspondência por regras como baseline e fallback · 5 · Must · B · IA**
-Como staff, quero que a correspondência continue quando a IA está indisponível para que o serviço não pare.
+Como vigilante, quero que a correspondência continue quando a IA está indisponível para que o serviço não pare.
 - Regras: mesma categoria, local próximo, janela temporal e palavras-chave em comum.
 - Se o fornecedor de IA falhar ou exceder o tempo limite, usa as regras e marca a origem.
 - A interface indica "sugestões sem IA" enquanto o fallback está ativo.
@@ -199,7 +214,7 @@ Como responsável pela privacidade, quero que só a informação necessária che
 - Existem casos adversos de prompt injection no dataset de avaliação.
 
 **US-16 · Detetar registos duplicados · 3 · Could · C · IA**
-Como staff, quero ser avisado quando o mesmo objeto foi registado duas vezes para não ter inventário duplicado.
+Como vigilante, quero ser avisado quando o mesmo objeto foi registado duas vezes para não ter inventário duplicado.
 
 ### EP-05 Notificações
 
@@ -224,9 +239,9 @@ Como quem perdeu um objeto, quero provar que é meu respondendo a perguntas sobr
 - As respostas ficam guardadas na reclamação, com estado Pendente.
 - Um objeto só pode ter uma reclamação ativa de cada utilizador.
 
-**US-21 · Staff decide uma reclamação · 3 · Must · B · FE, BE**
-Como staff, quero comparar as respostas com os detalhes privados e aprovar ou rejeitar para entregar o objeto à pessoa certa.
-- A staff vê as respostas lado a lado com os detalhes privados.
+**US-21 · Vigilante decide uma reclamação · 3 · Must · B · FE, BE**
+Como vigilante, quero comparar as respostas com os detalhes privados e aprovar ou rejeitar para entregar o objeto à pessoa certa.
+- O vigilante vê as respostas lado a lado com os detalhes privados.
 - Aprovar gera um código de levantamento; rejeitar exige um motivo e notifica o reclamante.
 
 **US-22 · Catálogo de encontrados com informação reduzida · 3 · Should · C · FE, BE**
@@ -234,14 +249,14 @@ Como membro, quero pesquisar objetos encontrados sem ver detalhes que permitam r
 - Só para utilizadores autenticados; mostra categoria, zona e data, sem fotos completas nem detalhes privados.
 
 **US-23 · Limitar tentativas de reclamação e pesquisa · 3 · Should · C · BE**
-Como staff, quero que contas ou bots que tentem adivinhar respostas sejam bloqueados para proteger os objetos (FB-01).
+Como vigilante, quero que contas ou bots que tentem adivinhar respostas sejam bloqueados para proteger os objetos (FB-01).
 - Limite de pedidos por utilizador e por IP; bloqueio temporário após N reclamações falhadas.
 - Bloqueios ficam registados na auditoria (US-03).
 
 ### EP-07 Entrega e retenção
 
-**US-24 · Registar a entrega no balcão · 3 · Must · B · FE, BE**
-Como staff, quero registar a entrega com o código de levantamento para fechar o caso.
+**US-24 · Registar a entrega na portaria · 3 · Must · B · FE, BE**
+Como vigilante, quero registar a entrega com o código de levantamento para fechar o caso.
 - Confirma o código e a identidade do utilizador autenticado.
 - Fecha a reclamação, o objeto encontrado (Entregue) e o registo de perda (Resolvido).
 
@@ -250,14 +265,14 @@ Como administrador, quero que objetos não reclamados e dados antigos sejam trat
 - Tarefa agendada assíncrona marca objetos para doação ou descarte depois do prazo configurado.
 - Os dados pessoais de casos fechados são anonimizados depois do prazo definido em [12-security-and-privacy.md](12-security-and-privacy.md).
 
-### EP-08 Gestão do balcão
+### EP-08 Gestão da portaria
 
-**US-26 · Inventário da staff · 3 · Must · B · FE**
-Como staff, quero listar e filtrar os objetos em custódia para saber o que tenho e o que está em reclamação.
+**US-26 · Inventário da portaria · 3 · Must · B · FE**
+Como vigilante, quero listar e filtrar os objetos em custódia para saber o que tenho e o que está em reclamação.
 - Filtros por estado, categoria e data; pesquisa por código de custódia.
 
 **US-27 · Indicadores do serviço · 5 · Should · C · FE, BE**
-Como responsável do balcão, quero ver a taxa de devolução e o tempo até à devolução para saber se o serviço melhorou.
+Como responsável da segurança do ISEP, quero ver a taxa de devolução e o tempo até à devolução para saber se o serviço melhorou.
 - Mostra as métricas de sucesso definidas em [01-product-vision.md](01-product-vision.md), incluindo a percentagem de sugestões aceites (IA vs regras).
 
 ### EP-09 Participação e reconhecimento
@@ -325,7 +340,7 @@ A prioridade MoSCoW foi decidida pelo Product Owner com esta ordem:
 1. **Jornada principal:** o que é preciso para devolver um objeto ao dono de ponta a ponta.
 2. **Requisitos obrigatórios do enunciado** para o sprint em causa (secções 6 e 7).
 3. **Feedback do investidor (FB-01):** as medidas contra reclamações falsas e bots.
-4. **Redução de risco:** o que valida os pressupostos mais arriscados (IA útil, adoção pela staff) entra mais cedo.
+4. **Redução de risco:** o que valida os pressupostos mais arriscados (IA útil, adoção pelos vigilantes da empresa de segurança contratada) entra mais cedo.
 5. **Valor para a comunidade face ao esforço**, para tudo o resto.
 
 ## Fora do âmbito (por agora)
@@ -336,6 +351,6 @@ A prioridade MoSCoW foi decidida pelo Product Owner com esta ordem:
 | SSO real do ISEP | O enunciado aceita autenticação simulada no MVP; fica preparado no ADR |
 | Integração real com sistemas do ISEP | Usamos um simulador realista; não temos acesso aos sistemas reais |
 | Mais do que um campus | O MVP valida o problema num só campus |
-| Chat entre dono e quem encontrou | Expõe identidades e abre espaço a abuso; a staff faz a mediação |
+| Chat entre dono e quem encontrou | Expõe identidades e abre espaço a abuso; o vigilante faz a mediação |
 | Pesquisa por semelhança de imagem | Custo e incerteza altos para o MVP; reavaliar depois da avaliação de IA |
 | Recompensas monetárias e rankings públicos | Sem ligação clara aos resultados e com risco de manipulação (enunciado 5.5) |

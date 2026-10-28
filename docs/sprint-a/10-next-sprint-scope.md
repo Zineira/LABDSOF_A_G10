@@ -6,7 +6,7 @@
 
 ## Objetivo do sprint
 
-Um membro da comunidade recupera um objeto perdido através do produto, de ponta a ponta e num ambiente em produção: regista a perda, a staff regista o objeto encontrado, o sistema sugere a correspondência (com IA ou, se esta falhar, por regras), o dono é notificado, reclama respondendo a perguntas de verificação e levanta o objeto no balcão.
+Um membro da comunidade recupera um objeto perdido através do produto, de ponta a ponta e num ambiente em produção: regista a perda, o vigilante regista o objeto encontrado, o sistema sugere a correspondência (com IA ou, se esta falhar, por regras), o dono é notificado, reclama respondendo a perguntas de verificação e levanta o objeto na portaria.
 
 ## Âmbito
 
@@ -21,7 +21,7 @@ Detalhe e critérios de aceitação em [09-product-backlog.md](09-product-backlo
 | EP-05 Notificações | US-17 | 5 | BE, OPS |  |
 | EP-06 Reclamação e verificação de posse | US-20, US-21 | 8 | BE, FE |  |
 | EP-07 Entrega e retenção | US-24 | 3 | BE |  |
-| EP-08 Gestão do balcão | US-26 | 3 | FE |  |
+| EP-08 Gestão da portaria | US-26 | 3 | FE |  |
 | EP-10 Integração com o catálogo de espaços | US-30 | 5 | BE |  |
 | EP-11 Plataforma e operação | EN-02 a EN-09 | 28 | OPS |  |
 | EP-12 Avaliação e entrega final | EV-01, EV-10 | 6 | IA, todas |  |
@@ -48,9 +48,9 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 
 ## Fora do âmbito deste sprint
 
-- Catálogo de encontrados, limite de tentativas e auditoria (US-22, US-23, US-03): passam para o Sprint C como reforço do FB-01. No Sprint B o FB-01 já é tratado com autenticação obrigatória, detalhes privados só para a staff e perguntas de verificação.
+- Catálogo de encontrados, limite de tentativas e auditoria (US-22, US-23, US-03): passam para o Sprint C como reforço do FB-01. No Sprint B o FB-01 já é tratado com autenticação obrigatória, detalhes privados só para o vigilante e perguntas de verificação.
 - Retenção automática, participação, indicadores e dashboard operacional (US-25, US-28, US-29, US-27, EN-10).
-- Comunicação de objetos por quem os encontrou (US-09): no Sprint B só a staff regista objetos.
+- Comunicação de objetos por quem os encontrou (US-09): no Sprint B só o vigilante regista objetos.
 
 ## Riscos
 

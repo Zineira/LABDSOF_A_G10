@@ -18,7 +18,7 @@
 
 | Área | O que inclui | Responsável |
 |---|---|---|
-| Frontend (FE) | Aplicação web, acessibilidade, ecrãs da staff |  |
+| Frontend (FE) | Aplicação web, acessibilidade, ecrãs do vigilante |  |
 | Backend de casos (BE) | Registos, objetos, reclamações, entregas, autorização |  |
 | Correspondência e IA (IA) | Extração, sugestões, baseline por regras, avaliação de IA |  |
 | Plataforma e operação (OPS) | CI/CD, containers, broker, observabilidade, resiliência |  |
