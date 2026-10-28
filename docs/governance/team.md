@@ -6,7 +6,7 @@
 
 | Nome | Papel Scrum | Área principal | Área secundária |
 |---|---|---|---|
-|  | Product Owner |  |  |
+| Henrique Dias | Product Owner | Produto e documentação |  |
 |  | Scrum Master |  |  |
 |  | Developer |  |  |
 |  | Developer |  |  |
@@ -18,8 +18,13 @@
 
 | Área | O que inclui | Responsável |
 |---|---|---|
-|  |  |  |
-|  |  |  |
+| Frontend (FE) | Aplicação web, acessibilidade, ecrãs da staff |  |
+| Backend de casos (BE) | Registos, objetos, reclamações, entregas, autorização |  |
+| Correspondência e IA (IA) | Extração, sugestões, baseline por regras, avaliação de IA |  |
+| Plataforma e operação (OPS) | CI/CD, containers, broker, observabilidade, resiliência |  |
+| Produto e documentação (PO) | Research, visão, backlog, documentos de entrega, pitch | Henrique Dias |
+
+Épicos e histórias por área em [09-product-backlog.md](../sprint-a/09-product-backlog.md#áreas-de-trabalho).
 
 ## Acordos de equipa
 

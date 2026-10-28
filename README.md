@@ -11,7 +11,7 @@ Projeto da UC **LABDSOF 2026/27** (Laboratório de Desenvolvimento de Software),
 | Nome | Número | Papel Scrum | Área principal | Área secundária |
 |---|---|---|---|---|
 | Lourenço Mendes | 1201270 |  |  |  |
-| Henrique Dias | 1201816 |  |  |  |
+| Henrique Dias | 1201816 | Product Owner | Produto e documentação |  |
 | Nuno Oliveira | 1210939 |  |  |  |
 | Leonardo Gomes | 1211239 |  |  |  |
 | Francisco Leal | 1220971 |  |  |  |
