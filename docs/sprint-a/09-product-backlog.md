@@ -2,7 +2,7 @@
 
 **Estado:** Por preencher · **Responsável:** · **Última revisão:**
 
-O backlog vivo está no GitHub Projects: <!-- link a adicionar -->. Este documento resume os épicos, as histórias prioritárias e o plano de release.
+O backlog vivo está no GitHub Projects: [Backlog](https://github.com/users/Zineira/projects/3). Este documento resume os épicos, as histórias prioritárias e o plano de release.
 
 ## Épicos
 
