@@ -69,8 +69,8 @@ Para os estados automáticos funcionarem, o PR tem de ter `Closes #<issue>` na d
 | Campo | Uso |
 |---|---|
 | Priority | MoSCoW: Must, Should, Could, Won't |
-| Estimate | Esforço estimado da issue |
+| Estimate | Story points (1, 2, 3, 5, 8); ver [escala de estimativa](../sprint-a/09-product-backlog.md#escala-de-estimativa) |
 | Iteration | Sprint em que a issue é feita |
 | Assignees | Quem está a trabalhar na issue |
 
-<!-- A decidir: o Project tem Size e Estimate; usar só um. -->
+Usamos só o campo **Estimate**; o campo *Size* não é usado.
