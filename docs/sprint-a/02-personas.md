@@ -1,6 +1,6 @@
 # Personas e stakeholders
 
-**Estado:** Por preencher · **Responsável:** · **Última revisão:**
+**Estado:** Rascunho · **Responsável:** Leonardo Gomes (personas), Lourenço Mendes (mapa de stakeholders) · **Última revisão:** 2026-10-30
 
 ## Mapa de stakeholders
 
@@ -14,34 +14,34 @@
 
 ## Personas
 
-> Indicar para cada persona se é **proto-persona** (baseada em suposições) ou **baseada em research** (com referência à fonte em `../research/`).
+Os nomes são fictícios. Estas personas ainda não foram validadas com utilizadores: descrevem o que a equipa supõe.
 
 ## Persona 1
 
 | | |
 |---|---|
-| **Nome e papel** | <!-- A preencher --> |
-| **Contexto** | <!-- A preencher --> |
-| **Objetivo** | <!-- A preencher --> |
-| **Dor** | <!-- A preencher --> |
-| **Tipo** | Proto-persona / Baseada em research |
+| **Nome e papel** | Marta, estudante de licenciatura no ISEP (membro da comunidade) |
+| **Contexto** | Passa o dia entre salas, biblioteca e bar, e anda com portátil, carregador, garrafa e cartão de estudante. Usa sobretudo o telemóvel e os grupos de alunos para pedir ajuda |
+| **Objetivo** | Recuperar o que perdeu depressa, sem ter de voltar várias vezes à portaria e sem expor os seus dados |
+| **Dor** | Não sabe onde perdeu o objeto nem a quem perguntar, e só descobre se foi entregue indo à portaria. Publicar nos grupos é pouco fiável e expõe-na a respostas falsas |
+| **Tipo** | Proto-persona. |
 
 ## Persona 2
 
 | | |
 |---|---|
-| **Nome e papel** | <!-- A preencher --> |
-| **Contexto** | <!-- A preencher --> |
-| **Objetivo** | <!-- A preencher --> |
-| **Dor** | <!-- A preencher --> |
-| **Tipo** | Proto-persona / Baseada em research |
+| **Nome e papel** | Rosa, vigilante da portaria, funcionária da empresa de segurança contratada pelo ISEP |
+| **Contexto** | Recebe os objetos entregues enquanto acumula outras tarefas da portaria, trabalha por turnos e atende pessoas ao balcão |
+| **Objetivo** | Registar e devolver objetos à pessoa certa, com pouco tempo e sem ficar com responsabilidade por uma entrega errada |
+| **Dor** | Tem de responder a quem pergunta por objetos, procurar o que está guardado e decidir se a pessoa é mesmo a dona, muitas vezes sem informação sobre o que foi entregue no turno anterior |
+| **Tipo** | Proto-persona. |
 
 ## Persona 3
 
 | | |
 |---|---|
-| **Nome e papel** | <!-- A preencher --> |
-| **Contexto** | <!-- A preencher --> |
-| **Objetivo** | <!-- A preencher --> |
-| **Dor** | <!-- A preencher --> |
-| **Tipo** | Proto-persona / Baseada em research |
+| **Nome e papel** | Tiago, estudante do ISEP que encontrou um objeto (membro da comunidade) |
+| **Contexto** | Encontrou um objeto no campus, entre aulas, e quer ajudar, mas não conhece o processo de perdidos e achados |
+| **Objetivo** | Devolver o objeto à pessoa sem grande esforço |
+| **Dor** | Não sabe onde o entregar nem se vai chegar ao dono |
+| **Tipo** | Proto-persona. |
