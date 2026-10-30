@@ -76,9 +76,9 @@ Cada pessoa é dona de uma **fatia vertical**: uma parte da jornada feita de pon
 | Fatia | Nome | O que inclui | Épicos | Sprint B | Sprint C |
 |---|---|---|---|---|---|
 | F1 | Perdas e acompanhamento | Registar a perda pelo assistente ou por formulário, acompanhar o registo, escolher o local no catálogo de espaços, participação, usabilidade e acessibilidade | EP-02, EP-09, EP-10 | US-05, US-06, US-30, US-31, EN-07, EN-09 · **20** | US-04, US-07, US-28, US-29, EV-03, EV-04 · **16** |
-| F2 | Portaria e identidade | Login e papéis, registo de encontrados, onde entregar, inventário e indicadores da portaria, logs | EP-01, EP-03, EP-08 | US-01, US-02, US-08, US-26, US-32, EN-05, EV-10 · **22** | US-03, US-09, US-10, US-27, EN-10 · **16** |
+| F2 | Portaria e identidade | Login e papéis, registo de encontrados, onde entregar, inventário e indicadores da portaria, logs | EP-01, EP-03, EP-08 | US-01, US-02, US-08, US-26, US-32, EN-05, EV-10 · **22** | US-03, US-09, US-10, US-27, US-34, EN-10 · **18** |
 | F3 | Confirmação e entrega | Confirmação de posse no balcão, entrega, retenção, proteção contra abuso (FB-01), deploy | EP-06, EP-07 | US-20, US-21, US-24, EN-03, EN-06 · **17** | US-23, US-25, EV-05 · **11** |
-| F4 | Correspondência e IA | Extração, sugestões, regras como fallback e baseline, salvaguardas da IA, modo degradado | EP-04 | US-11, US-12, US-13, US-15, EN-08 · **23** | US-14, US-16, EV-02, EV-08 · **12** |
+| F4 | Correspondência e IA | Extração, sugestões, regras como fallback e baseline, salvaguardas da IA, modo degradado | EP-04 | US-11, US-12, US-13, US-15, EN-08 · **23** | US-14, US-16, US-33, EV-02, EV-08 · **15** |
 | F5 | Notificações e plataforma | Emails e notificações, broker de eventos, CI, backups, desempenho, dataset de avaliação | EP-05, EP-11 | US-17, EN-02, EN-04, EV-01 · **18** | US-18, US-19, EN-11, EV-06 · **10** |
 | Todas | Entrega final | Limitações, roadmap, pitch e demonstração (o PO coordena) | EP-12 | — | EV-07, EV-09 · **5** |
 
@@ -100,11 +100,11 @@ O F4 tem mais pontos no Sprint B e menos no C, porque a IA é o maior risco e te
 | EP-01 | Identidade e acessos | Autenticação simulada, papéis, auditoria e gestão dos próprios dados | Must | B, C | F2 | 12 |
 | EP-02 | Registo de perdas | Quem perdeu descreve o objeto ao assistente (ou num formulário) e acompanha o caso | Must | B, C | F1 | 12 |
 | EP-03 | Objetos encontrados e custódia | O vigilante (ou quem encontrou) regista o objeto e o local onde está guardado; quem encontra sabe onde o entregar | Must | B, C | F2 | 12 |
-| EP-04 | Correspondência assistida por IA | Extração de atributos, sugestões com explicação, baseline por regras e salvaguardas | Must | B, C | F4 | 26 |
+| EP-04 | Correspondência assistida por IA | Extração de atributos, sugestões com explicação, baseline por regras e salvaguardas | Must | B, C | F4 | 29 |
 | EP-05 | Notificações | Avisar o dono de forma assíncrona, fiável e configurável | Must | B, C | F5 | 10 |
 | EP-06 | Confirmação de posse no balcão | O vigilante confirma presencialmente que o objeto é de quem o pede, sem nada exposto online (FB-01) | Must | B, C | F3 | 9 |
 | EP-07 | Entrega e retenção | Entregar no balcão, fechar os casos e aplicar prazos de retenção | Must | B, C | F3 | 8 |
-| EP-08 | Gestão da portaria | Inventário e indicadores para a portaria | Must | B, C | F2 | 8 |
+| EP-08 | Gestão da portaria | Inventário e indicadores para a portaria | Must | B, C | F2 | 10 |
 | EP-09 | Participação e reconhecimento | Mecanismo de participação construtiva (enunciado 5.5) | Must | C | F1 | 5 |
 | EP-10 | Integração com o catálogo de espaços | Locais do campus a partir de um simulador do sistema de gestão de espaços | Must | B | F1 | 5 |
 | EP-11 | Plataforma e operação | CI/CD, deploy em containers, eventos, observabilidade e modo degradado | Must | B, C | Todas (base: F5) | 33 |
@@ -244,6 +244,12 @@ Como responsável pela privacidade, quero que só a informação necessária che
 **US-16 · Detetar registos duplicados · 3 · Could · C · F4**
 Como vigilante, quero ser avisado quando o mesmo objeto foi registado duas vezes para não ter inventário duplicado.
 
+**US-33 · Pedir mais detalhes ao dono · 3 · Should · C · F4**
+Como vigilante, quando uma descrição é demasiado vaga para distinguir objetos parecidos, quero pedir mais detalhes a quem a registou para não o chamar ao balcão sem razão.
+- O membro recebe um aviso genérico e completa a descrição com o assistente; no fim, a correspondência volta a correr.
+- O pedido é sempre o mesmo texto genérico (marca, cor, conteúdo, marcas distintivas) e nunca usa informação do objeto encontrado, para não revelar o inventário (FB-01, T-19).
+- Limite de pedidos por registo de perda; cada pedido fica registado na auditoria (US-03).
+
 ### EP-05 Notificações
 
 **US-17 · Notificar por email uma possível correspondência · 5 · Must · B · F5**
@@ -304,6 +310,10 @@ Como vigilante, quero listar e filtrar os objetos em custódia para saber o que 
 Como responsável da segurança do ISEP, quero ver a taxa de devolução e o tempo até à devolução para saber se o serviço melhorou.
 - Mostra as métricas de sucesso definidas em [01-product-vision.md](01-product-vision.md), incluindo a percentagem de sugestões aceites (IA vs regras).
 
+**US-34 · Lembrete para completar o registo de um objeto · 2 · Could · C · F2**
+Como vigilante, quero ser avisado dos objetos em custódia a que falta o local ou os detalhes privados, para que todos possam ser confirmados no balcão.
+- Lista no inventário (US-26) os registos incompletos, com o que falta em cada um.
+
 ### EP-09 Participação e reconhecimento
 
 **US-28 · Agradecer a quem encontrou · 2 · Must · C · F1**
@@ -360,7 +370,7 @@ Como membro, quero escolher o edifício e a sala de uma lista para que a corresp
 |---|---|---|---|---|
 | A | 2026-11-01 | Mostrar que o problema é real e que o MVP proposto é a mais pequena experiência credível, com um walking skeleton a correr | EP-00 | 40 |
 | B | 2026-12-06 | Pôr a jornada principal a funcionar de ponta a ponta e em produção: perda pelo assistente → encontrado → sugestão ao vigilante → aviso → confirmação no balcão → entrega, com fallback sem IA | EP-01 a EP-08, EP-10, EP-11, EP-12 (EV-01, EV-10) | 100 |
-| C | 2027-01-03 | Avaliar, reforçar e apresentar: avaliação de IA, segurança contra abuso (FB-01), retenção, participação e operação | EP-01 a EP-09, EP-11, EP-12 | 70 |
+| C | 2027-01-03 | Avaliar, reforçar e apresentar: avaliação de IA, segurança contra abuso (FB-01), retenção, participação e operação | EP-01 a EP-09, EP-11, EP-12 | 75 |
 
 **Capacidade (hipótese):** o Sprint B tem 100 pontos planeados (95 `Must` e 5 `Should`). Se a velocidade medida a meio do sprint mostrar que não cabe, sai primeiro a única `Should` do Sprint B (US-11, 5 pts) e depois simplificam-se as `Must` sem as remover (por exemplo, US-26 sem filtros). O total do Sprint C é revisto com a velocidade real do Sprint B.
 
