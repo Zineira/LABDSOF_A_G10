@@ -4,7 +4,7 @@ Cada decisão de arquitetura ou tecnologia importante fica registada num ficheir
 
 | ADR | Título | Estado | Data |
 |---|---|---|---|
-| <!-- ADR-001 --> |  | Proposto / Aceite / Substituído |  |
+| [ADR-001](ADR-001-modelo-de-linguagem-local.md) | Modelo de linguagem local para o assistente | Proposto | 2026-10-30 |
 
 ## Decisões a registar no Sprint A
 

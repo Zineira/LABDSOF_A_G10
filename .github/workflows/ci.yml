@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# O código e as ferramentas (pnpm, Docker Compose) vivem na pasta code/.
+defaults:
+  run:
+    working-directory: code
+
+jobs:
+  build-and-test:
+    name: Lint, build e testes
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: lostfound
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: lostfound
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lostfound"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lostfound:ci-only-password@localhost:5432/lostfound
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: code/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: code/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm --filter api exec prisma migrate deploy
+      - run: pnpm test:e2e
+
+  containers:
+    name: Imagens e arranque em containers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      # Sem o Ollama: o modelo pesa cerca de 2 GB, e assim testa-se também o modo sem IA.
+      - run: docker compose up --build --detach --wait web worker
+      - name: Smoke test
+        run: |
+          curl --fail --silent http://localhost:3001/health
+          id=$(curl --fail --silent -X POST http://localhost:3001/lost-items \
+            -H 'Content-Type: application/json' \
+            -d '{"description":"Smoke test do CI"}' | jq -r .id)
+          curl --fail --silent "http://localhost:3001/lost-items/$id"
+          curl --fail --silent --output /dev/null http://localhost:3000
+          curl --fail --silent http://localhost:3002/health
+          curl --fail --silent -X POST http://localhost:3001/chat \
+            -H 'Content-Type: application/json' \
+            -d '{"message":"Perdi a minha mochila"}' | jq -e '.reply | length > 0'
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down --volumes
