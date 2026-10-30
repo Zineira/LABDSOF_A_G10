@@ -338,7 +338,7 @@ Como membro, quero escolher o edifício e a sala de uma lista para que a corresp
 | ID | Item | Resultado esperado | Pontos | Prioridade | Sprint | Fatia |
 |---|---|---|---|---|---|---|
 | EN-01 | Walking skeleton | Ver EP-00 | 5 | Must | A | F5 |
-| EN-02 | Pipeline de CI | Build, testes, análise estática, verificação de dependências e imagem de container em cada PR | 5 | Must | B | F5 |
+| EN-02 | Pipeline de CI | Build, testes, análise estática e imagem de container em cada PR. Verificação de dependências (enunciado 8.5, T-17): `pnpm audit` que falha o build com vulnerabilidades altas ou críticas, `.github/dependabot.yml` com atualizações semanais agrupadas (npm em `code/`, GitHub Actions e Docker) e Dependabot security updates ligados | 5 | Must | B | F5 |
 | EN-03 | Deploy contínuo | Deploy automático da `main` num ambiente acessível, com configuração por ambiente, segredos fora do repositório e rollback documentado | 5 | Must | B | F3 |
 | EN-04 | Infraestrutura de eventos | Broker com retries, dead-letter queue e consumidores idempotentes | 5 | Must | B | F5 |
 | EN-05 | Logs estruturados e correlation ID | Logs JSON com o mesmo correlation ID entre API, broker e worker | 3 | Must | B | F2 |
