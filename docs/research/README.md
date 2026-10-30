@@ -8,8 +8,8 @@
 
 | Método | Com quem | Pressupostos que valida | Estado |
 |---|---|---|---|
-|  |  |  | Planeado / Feito / Não feito |
-|  |  |  |  |
+| Inquérito online anónimo ([detalhe](inquerito-estudantes.md)) | Estudantes do ISEP | Perdem-se objetos com frequência; vai-se várias vezes à portaria; os estudantes aceitam avisos e sugestões automáticas com decisão humana | Em curso (até 2026-10-31, às 20:00) |
+| Relatos informais | 2 estudantes do ISEP | Os objetos chegam com atraso; ir perguntar várias vezes é o principal custo de quem perde | Feito (ver Entrevistas) |
 
 ## Entrevistas
 
@@ -23,7 +23,7 @@ R1 e R2 são relatos informais, contados de memória. Servem só para formular h
 
 ## Inquéritos
 
-<!-- A preencher: link, número de respostas, resultados principais. -->
+Inquérito anónimo a estudantes do ISEP, aberto de 2026-10-30 a 2026-10-31. Perguntas, objetivo e decisões de desenho em [inquerito-estudantes.md](inquerito-estudantes.md). Respostas: a preencher no fecho.
 
 ## Pesquisa sobre o domínio e trabalhos relacionados
 
@@ -49,4 +49,4 @@ R1 e R2 são relatos informais, contados de memória. Servem só para formular h
 
 ## Limitações
 
-<!-- A preencher: o que não conseguimos validar e porquê. -->
+**Research com utilizadores:** o inquérito usa uma amostra de conveniência, divulgada pela rede de contactos da equipa, por isso pode não representar todos os estudantes do ISEP. Não há controlo de resposta única, porque exigir início de sessão reduziria as respostas. As perguntas sobre perdas passadas dependem da memória de quem responde, e as perguntas 7 e 8 medem intenção, não comportamento real. Não foram feitas entrevistas com guião nem observação.
