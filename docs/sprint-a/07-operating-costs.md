@@ -15,6 +15,8 @@ Não há registo de quantos objetos são entregues no ISEP ([C1](../research/ent
 
 Preços sem IVA, consultados a 2026-10-30.
 
+Os fornecedores abaixo são uma referência para estimar a ordem de grandeza do custo, não decisões da equipa: o alojamento, o fornecedor de email e o modelo de linguagem ainda dependem de ADRs (ver [05](05-architecture-and-technology.md)). Só o PostgreSQL e o broker vêm da [avaliação de segurança](12-security-and-privacy.md), e o modelo local vem do ADR-001, ainda proposto.
+
 | Item | Fornecedor / plano | Base de cálculo | Custo mensal | Fonte do preço |
 |---|---|---|---|---|
 | Alojamento | Hetzner Cloud CX33: 4 vCPU, 8 GB de RAM, 80 GB SSD, IPv4 incluído | Um servidor para todos os containers. São precisos 8 GB por causa do modelo local, que ocupa cerca de 2,5 GB ([ADR-001](../adr/), proposto) | 8,99 € | [1] |
