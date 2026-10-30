@@ -33,12 +33,54 @@ services:
       db:
         condition: service_healthy
 
+  # Corre o modelo de linguagem localmente; os modelos ficam no volume ollama-models.
+  ollama:
+    image: ollama/ollama:0.40.12
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Descarrega o modelo (cerca de 2 GB na primeira vez) e termina.
+  ollama-pull:
+    image: ollama/ollama:0.40.12
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5:3b}"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  # Assistente de conversa. Não espera pelo modelo: sem ele, faz perguntas fixas (modo degradado).
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      PORT: 3002
+    ports:
+      - "127.0.0.1:3002:3002"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3002/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
   api:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
       DATABASE_URL: *database-url
+      WORKER_URL: http://worker:3002
       PORT: 3001
     ports:
       - "127.0.0.1:3001:3001"
@@ -66,3 +108,4 @@ services:
 
 volumes:
   db-data:
+  ollama-models:

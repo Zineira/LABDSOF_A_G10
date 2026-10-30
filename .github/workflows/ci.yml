@@ -57,7 +57,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: cp .env.example .env
-      - run: docker compose up --build --detach --wait web
+      # Sem o Ollama: o modelo pesa cerca de 2 GB, e assim testa-se também o modo sem IA.
+      - run: docker compose up --build --detach --wait web worker
       - name: Smoke test
         run: |
           curl --fail --silent http://localhost:3001/health
@@ -66,6 +67,10 @@ jobs:
             -d '{"description":"Smoke test do CI"}' | jq -r .id)
           curl --fail --silent "http://localhost:3001/lost-items/$id"
           curl --fail --silent --output /dev/null http://localhost:3000
+          curl --fail --silent http://localhost:3002/health
+          curl --fail --silent -X POST http://localhost:3001/chat \
+            -H 'Content-Type: application/json' \
+            -d '{"message":"Perdi a minha mochila"}' | jq -e '.reply | length > 0'
       - if: failure()
         run: docker compose logs
       - if: always()

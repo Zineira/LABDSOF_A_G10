@@ -8,7 +8,12 @@ export class LostItemsService {
 
   create(dto: CreateLostItemDto) {
     return this.prisma.lostItemReport.create({
-      data: { description: dto.description },
+      data: {
+        description: dto.description,
+        location: dto.location,
+        timeDescription: dto.timeDescription,
+        details: dto.details,
+      },
     });
   }
 

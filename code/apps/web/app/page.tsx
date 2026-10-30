@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ReportForm } from "./report-form";
 
 export default function Home() {
@@ -9,6 +10,10 @@ export default function Home() {
         base de dados.
       </p>
       <ReportForm />
+      <p>
+        Perdeste ou encontraste algo?{" "}
+        <Link href="/chat">Fala com o assistente</Link>
+      </p>
     </main>
   );
 }

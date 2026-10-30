@@ -4,8 +4,43 @@ const API_URL = process.env.API_URL ?? "http://localhost:3001";
 export type LostItemReport = {
   id: string;
   description: string;
+  location: string | null;
+  timeDescription: string | null;
+  details: string | null;
   createdAt: string;
 };
+
+/** O que o assistente já sabe do objeto. A web guarda-o e devolve-o a cada mensagem. */
+export type ChatDraft = {
+  kind?: "lost" | "found";
+  description?: string;
+  location?: string;
+  timeDescription?: string;
+  details?: string;
+  asking?: string;
+};
+
+export type ChatReply = {
+  reply: string;
+  draft: ChatDraft;
+  usedAi: boolean;
+  saved?: { kind: "lost" | "found"; id: string };
+};
+
+export async function sendChatMessage(
+  message: string,
+  draft: ChatDraft,
+): Promise<ChatReply> {
+  const res = await fetch(`${API_URL}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, draft }),
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
 
 export async function createLostItem(
   description: string,

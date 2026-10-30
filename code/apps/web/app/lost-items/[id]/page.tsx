@@ -17,6 +17,24 @@ export default async function LostItemPage({
       <dl>
         <dt>Descrição</dt>
         <dd>{report.description}</dd>
+        {report.location && (
+          <>
+            <dt>Local</dt>
+            <dd>{report.location}</dd>
+          </>
+        )}
+        {report.timeDescription && (
+          <>
+            <dt>Quando</dt>
+            <dd>{report.timeDescription}</dd>
+          </>
+        )}
+        {report.details && (
+          <>
+            <dt>Detalhes privados</dt>
+            <dd>{report.details}</dd>
+          </>
+        )}
         <dt>Registado em</dt>
         <dd>
           {new Date(report.createdAt).toLocaleString("pt-PT", {
