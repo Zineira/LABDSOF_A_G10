@@ -4,7 +4,25 @@ Plataforma de achados e perdidos para o campus do ISEP: a IA sugere correspondê
 
 Projeto da UC **LABDSOF 2026/27** (Laboratório de Desenvolvimento de Software), ISEP · Turma A · Grupo 10
 
-> **Estado:** Sprint A, descoberta e desenho. Ainda não existe código.
+> **Estado:** Sprint A, descoberta e desenho. Já existe um walking skeleton (web → API → base de dados).
+
+## Como correr
+
+```bash
+cd code
+cp .env.example .env   # e mudar a password
+docker compose up --build
+```
+
+A aplicação fica em <http://localhost:3000>. A instalação, o modo de desenvolvimento, os testes e os problemas comuns estão no guia [Como correr o projeto](docs/getting-started.md).
+
+## Estrutura do repositório
+
+| Pasta | Conteúdo |
+|---|---|
+| [`code/`](code/) | Código: as aplicações (`apps/web` e `apps/api`), o workspace pnpm e o Docker Compose |
+| [`docs/`](docs/README.md) | Documentação |
+| [`.github/`](.github/) | Pipeline de CI |
 
 ## Equipa
 
