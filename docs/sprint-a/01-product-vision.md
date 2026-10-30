@@ -1,6 +1,6 @@
 # Visão do produto
 
-**Estado:** Por preencher · **Responsável:** · **Última revisão:**
+**Estado:** Rascunho · **Responsável:** Lourenço Mendes (comunidade-alvo, problema e evidência) · **Última revisão:** 2026-10-30
 
 ## Visão
 
@@ -8,7 +8,9 @@
 
 ## Comunidade-alvo
 
-<!-- A preencher: que comunidade, onde e com que dimensão. Stakeholders em 02-personas.md. -->
+A comunidade do ISEP (Instituto Superior de Engenharia do Porto), no polo da Asprela, no Porto. O ISEP tem mais de 7 000 estudantes [E1], a que se juntam docentes, funcionários e visitantes. Os objetos perdem-se nos vários edifícios do campus (salas, laboratórios, salas de estudo, biblioteca e bar), e os que são encontrados ficam à guarda da portaria/segurança [E2].
+
+O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem encontra. Os vigilantes da portaria são o outro utilizador direto. Os stakeholders estão em [02-personas.md](02-personas.md#mapa-de-stakeholders).
 
 ## Product Vision Board
 
@@ -18,14 +20,42 @@
 
 ## Problema
 
-<!-- A preencher: o que acontece hoje, quem sofre com isso e quais as consequências de não resolver. -->
+Hoje, quem encontra um objeto no ISEP entrega-o na portaria, deixa-o onde está ou publica-o nos grupos de alunos. Quem o perdeu só sabe se foi entregue indo à portaria perguntar, e tem de voltar até o objeto aparecer ou até desistir [E5][E6]. Não há nenhuma página, regulamento ou listagem pública sobre perdidos e achados no ISEP [E3].
+
+**Quem sofre com isto:**
+
+- **Quem perde** gasta tempo em idas repetidas à portaria e muitas vezes não recupera o objeto, nem fica a saber se foi entregue [E5][E6].
+- **Quem encontra** não sabe a quem entregar nem se o objeto chega ao dono. [Hipótese] Por isso, muitas vezes deixa-o onde está.
+- **Os vigilantes da portaria** guardam os objetos e atendem quem pergunta por eles. [Hipótese] Não têm forma fácil de procurar o que está guardado nem de confirmar quem é o dono.
+
+**Consequências de não resolver:**
+
+- Objetos que não voltam ao dono: perda de dinheiro para os estudantes e, no caso dos documentos, o incómodo de pedir uma segunda via.
+- Tempo perdido em idas à portaria, para quem perdeu e para os vigilantes [E6].
+- Os grupos de alunos continuam a ser a alternativa, com fotos e dados expostos e risco de publicações falsas [E8].
+- [Hipótese] Objetos entregues à pessoa errada, sem registo de como se verificou a posse.
+- [Hipótese] Objetos acumulados na portaria sem destino definido.
+
+Os pressupostos por trás deste problema, e como os vamos validar, estão em [06-assumptions-and-dependencies.md](06-assumptions-and-dependencies.md).
 
 ## Evidência do problema
 
-| Evidência | Fonte | Tipo |
-|---|---|---|
-|  | <!-- ../research/, relatório, dados públicos --> | Evidência / Suposição |
-|  |  |  |
+Separamos o que já está confirmado do que ainda é suposição. A pesquisa completa está em [../research/](../research/README.md).
+
+| # | Evidência | Fonte | Tipo |
+|---|---|---|---|
+| E1 | O ISEP tem mais de 7 000 estudantes | [Manual de acolhimento do ISEP 2025/26](https://www.isep.ipp.pt/files/isep_manual_acolhimento_25_26.pdf) | Evidência |
+| E2 | A empresa de segurança contratada trata dos perdidos e achados segundo as determinações do ISEP, e a Portaria H tem vigilante 24 h | [Caderno de encargos de vigilância do ISEP, 2020, cl. 12.ª](https://portal.isep.ipp.pt/intranet/info/PublicDocumentDownload.aspx?f=986674) | Evidência (contrato de 2020; vigência por confirmar) |
+| E3 | Não há página, regulamento nem listagem pública sobre perdidos e achados no ISEP | Pesquisa em ipp.pt e isep.ipp.pt a 2026-10-29 ([research](../research/README.md)) | Evidência |
+| E4 | Outras faculdades portuguesas tiveram de criar regulamentos e listagens próprias (FEUP, FPCEUP, FCTUC): o problema é reconhecido em comunidades semelhantes | [FEUP](https://fe.up.pt/perdidoseachados/), [FPCEUP](https://sigarra.up.pt/fpceup/pt/web_gessi_docs.download_file?p_name=F1771905115/Regulamento_Perdidos_Achados_04022020.pdf), [FCTUC](https://pages.uc.pt/site/assets/files/1126410/regulamento_perdidos_e_achados_vf_signed.pdf) | Evidência |
+| E5 | Um estudante perdeu uma camisola numa sala e só deu pela falta ao fim do dia. No dia seguinte procurou na sala e na portaria e não a recuperou | Relato recolhido pela equipa ([research](../research/README.md#entrevistas)) | Relato informal (n=1) |
+| E6 | Um estudante perdeu um carregador numa sala de estudo e deu pela falta em duas horas. Foi à portaria quase todos os dias durante uma semana, e o carregador só lá apareceu ao fim dessa semana | Relato recolhido pela equipa ([research](../research/README.md#entrevistas)) | Relato informal (n=1) |
+| E7 | Os objetos que mais aparecem nos perdidos e achados de um campus são cartões, garrafas, roupa, carregadores e guarda-chuvas | [Northeastern University News (EUA, 2016)](https://news.northeastern.edu/2016/10/06/lost-and-found-guide-campus-locations-and-what-regularly-turns-up/) | Evidência (outro contexto) |
+| E8 | Há publicações falsas em grupos de Facebook e páginas falsas de perdidos e achados | [Full Fact](https://fullfact.org/online/facebook-hoax-posts-deception/) | Evidência (outro contexto) |
+| E9 | Com que frequência os estudantes perdem objetos, quanto tempo demoram a recuperá-los e quantas vezes voltam à portaria | Inquérito aos estudantes do ISEP (a decorrer) | Suposição, por validar |
+| E10 | Quantos objetos chegam à portaria, quantos voltam ao dono e como se verifica a posse | Por recolher junto da portaria | Suposição, por validar |
+
+Os relatos E5 e E6 foram contados de memória e servem para formular hipóteses, não para medir frequência. As evidências de outros contextos (E7, E8) mostram que o problema existe noutros sítios, mas não provam que se repete no ISEP.
 
 ## Proposta de valor
 
