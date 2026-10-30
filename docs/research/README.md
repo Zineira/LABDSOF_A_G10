@@ -17,9 +17,9 @@
 |---|---|---|---|---|
 | R1 | Estudante do ISEP (membro da equipa) | 2026-10-30 (relato de memória) | Real, relato informal | Perdeu uma camisola numa sala de aula, de manhã, e só deu pela falta em casa, ao fim do dia. No dia seguinte procurou na sala e perguntou na portaria, sem sucesso. Não recuperou a camisola. Corresponde a E5 em [01-product-vision.md](../sprint-a/01-product-vision.md#evidência-do-problema) |
 | R2 | Estudante do ISEP (colega de um membro da equipa) | 2026-10-30 (relato de memória, contado à equipa) | Real, relato informal | Perdeu um carregador numa sala de estudo e deu pela falta em cerca de duas horas. Foi à portaria, que não tinha nada, e voltou lá cerca de uma vez por dia durante uma semana. O carregador só apareceu na portaria ao fim dessa semana. Corresponde a E6 em [01-product-vision.md](../sprint-a/01-product-vision.md#evidência-do-problema) |
-|  |  |  |  |  |
 
-<!-- Guiões e notas detalhadas em ficheiros próprios nesta pasta. -->
+
+R1 e R2 são relatos informais, contados de memória. Servem só para formular hipóteses e não para medir a frequência de ocorrências.
 
 ## Inquéritos
 
