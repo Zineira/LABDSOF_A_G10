@@ -4,11 +4,20 @@
 
 > Não registar evidência inventada. Respostas simuladas, se usadas, ficam identificadas como tal e separadas de evidência real.
 
-As referências estão nas [fontes da análise de concorrência](analise-concorrencia.md#fontes), e a tabela completa está no mesmo ficheiro. [E1] é a [chamada de 2026-10-30](entrevista-e1-bloco-b.md). [O1] é uma observação pessoal do Leonardo em canais públicos de alunos, sem data registada e sem recolha sistemática. [Hipótese] significa que ainda não foi verificado.
+**Códigos usados neste documento:**
+
+| Código | Significado |
+|---|---|
+| [1]–[53] | [Fontes da análise de concorrência](analise-concorrencia.md#fontes), onde também está a tabela completa |
+| C1 | [Chamada com o Bloco B (2026-10-30)](entrevista-c1-bloco-b.md) |
+| R1, R2 | Relatos informais, na [tabela de entrevistas](#entrevistas) |
+| O1 | Observação pessoal do Leonardo em canais públicos de alunos, sem data registada e sem recolha sistemática |
+| E1–E10 | [Evidência do problema](../sprint-a/01-product-vision.md#evidência-do-problema) |
+| [Hipótese] | Ainda não verificado |
 
 ## Resumo
 
-- **No ISEP, o processo é só presencial:** os objetos ficam em vários locais, sem registo e sem nada online [E1].
+- **No ISEP, o processo é só presencial:** os objetos ficam em vários locais, sem registo e sem nada online [C1].
 - **Registo com IA e matching já existem** noutros produtos, por isso não nos distinguem [17][25][44].
 - **A verificação de quem reclama é o ponto fraco do mercado,** e as instituições portuguesas analisadas só têm formulários, listas ou fóruns [5][30][31][32].
 - **A oportunidade é um registo único, adaptado ao ISEP,** com verificação obrigatória e registada, e com regras portuguesas no fluxo.
@@ -16,7 +25,7 @@ As referências estão nas [fontes da análise de concorrência](analise-concorr
 
 ## Processo atual do ISEP
 
-Segundo uma funcionária responsável pelos perdidos e achados do Bloco B [E1]:
+Segundo uma funcionária responsável pelos perdidos e achados do Bloco B [C1]:
 
 | Tema | O que acontece hoje |
 |---|---|
@@ -34,7 +43,7 @@ O caderno de encargos de 2020 atribui à empresa de segurança o cumprimento das
 
 | Alternativa | Tipo | O que faz | Verificação de posse | Preço |
 |---|---|---|---|---|
-| Processo atual do ISEP | Não digital | Guarda e devolve presencialmente [E1] | Perguntas sobre o objeto [E1] | Sem custo próprio identificado |
+| Processo atual do ISEP | Não digital | Guarda e devolve presencialmente [C1] | Perguntas sobre o objeto [C1] | Sem custo próprio identificado |
 | Grupos de alunos | Indireto | Publicações de "perdi/encontrei" em canais públicos [O1] | Perguntas informais sobre o objeto [O1] | Grátis |
 | Portal do MAI | Indireto, público | Pesquisa dos objetos entregues à PSP/GNR; estruturas como a do ISEP ficam de fora [4][39] | Prova de propriedade obrigatória [3][39] | Serviço público |
 | FCTUC | Não digital | Formulário com assinatura e página web [5] | Prova não definida [5] | Processo interno |
@@ -54,7 +63,7 @@ O caderno de encargos de 2020 atribui à empresa de segurança o cumprimento das
 
 | Alternativa | Pontos fortes | Pontos fracos |
 |---|---|---|
-| Processo atual do ISEP | Presencial e já com verificação de posse [E1] | Sem registo nem números; procura só presencial, com objetos em vários locais [E1] |
+| Processo atual do ISEP | Presencial e já com verificação de posse [C1] | Sem registo nem números; procura só presencial, com objetos em vários locais [C1] |
 | Grupos de alunos | Grátis e já usados [O1]; [Hipótese] rápidos | [Hipótese] Dispersos e sem registo; fotos e dados expostos; publicações falsas documentadas noutros contextos [2] |
 | Portal do MAI | Nacional, grátis e com prazos claros [39] | Só abrange objetos entregues à PSP/GNR, deixando de fora estruturas como a do ISEP [4][39]; não publica estatísticas [39] |
 | FCTUC | Processo formal, com prazos e destino definidos [5] | Registo em formulário; prova de propriedade não definida [5] |
@@ -81,9 +90,9 @@ O caderno de encargos de 2020 atribui à empresa de segurança o cumprimento das
 
 **Pode distinguir-nos**
 
-- **Verificação obrigatória e registada.** A ficha pública mostra só o essencial, quem reclama responde a perguntas sobre características escondidas e há confirmação humana na entrega. O Bloco B já faz perguntas [E1], por isso o produto apoia essa prática em vez de a substituir.
+- **Verificação obrigatória e registada.** A ficha pública mostra só o essencial, quem reclama responde a perguntas sobre características escondidas e há confirmação humana na entrega. O Bloco B já faz perguntas [C1], por isso o produto apoia essa prática em vez de a substituir.
 - **Declaração de perda e notificações.** Nenhuma das instituições portuguesas analisadas tem estas funcionalidades [5][30][31][32].
-- **Adaptação ao ISEP.** Um registo único com o local de cada objeto responde ao processo atual [E1]. Os concorrentes servem outros setores ou universidades fora de Portugal [22][25][28][44].
+- **Adaptação ao ISEP.** Um registo único com o local de cada objeto responde ao processo atual [C1]. Os concorrentes servem outros setores ou universidades fora de Portugal [22][25][28][44].
 - **Regras portuguesas no fluxo.** Prazos configuráveis, aviso RGPD e um tratamento próprio para o Cartão de Cidadão, que não pode ser reproduzido sem consentimento do titular e tem de ser encaminhado de imediato [53].
 
 Os localizadores não substituem o serviço: só ajudam se a etiqueta já estiver no objeto, e muitos objetos frequentes num campus raramente a têm [33][36] [Hipótese]. A evidência completa está na [análise de concorrência](analise-concorrencia.md#diferenciação-evidência).
@@ -117,15 +126,17 @@ As notas sobre a verificação de cada fonte estão na [análise de concorrênci
 |---|---|---|---|
 | Pesquisa de alternativas (sites, lojas de apps, legislação, regulamentos) | Fontes públicas | Existem alternativas que resolvem o problema para a comunidade do ISEP? | Feito (1.ª ronda a 2026-10-27, 2.ª ronda e verificação de fontes a 2026-10-29) |
 | Observação de grupos de alunos | Grupos do ISEP/P.Porto onde a equipa está | A comunidade usa canais informais para objetos perdidos? Há verificação de quem reclama? | Planeado; por agora, só existe a observação pessoal O1 |
-| Chamada telefónica com a portaria/segurança (a deslocação ao ISEP não foi possível) | Funcionária responsável pelos perdidos e achados do Bloco B | Como funciona hoje o processo no ISEP? | Feito (2026-10-30): ver E1 |
+| Chamada telefónica com a portaria/segurança (a deslocação ao ISEP não foi possível) | Funcionária responsável pelos perdidos e achados do Bloco B | Como funciona hoje o processo no ISEP? | Feito (2026-10-30): ver C1 |
 
 ## Entrevistas
 
 | ID | Perfil | Data | Real ou simulada | Notas |
 |---|---|---|---|---|
-| [E1](entrevista-e1-bloco-b.md) | Funcionária responsável pelos perdidos e achados do Bloco B (chamada telefónica) | 2026-10-30 | Real | Sem registo dos objetos; procura só presencial; verificação com perguntas sobre o objeto; guarda até ao fim do semestre; vários locais |
+| [C1](entrevista-c1-bloco-b.md) | Funcionária responsável pelos perdidos e achados do Bloco B (chamada telefónica) | 2026-10-30 | Real | Sem registo dos objetos; procura só presencial; verificação com perguntas sobre o objeto; guarda até ao fim do semestre; vários locais |
+| R1 | Estudante do ISEP (membro da equipa) | 2026-10-30 (relato de memória) | Real, relato informal | Perdeu uma camisola numa sala de aula, de manhã, e só deu pela falta em casa, ao fim do dia. No dia seguinte procurou na sala e perguntou na portaria, sem sucesso. Não recuperou a camisola. Corresponde a E5 em [01-product-vision.md](../sprint-a/01-product-vision.md#evidência-do-problema) |
+| R2 | Estudante do ISEP (colega de um membro da equipa) | 2026-10-30 (relato de memória, contado à equipa) | Real, relato informal | Perdeu um carregador numa sala de estudo e deu pela falta em cerca de duas horas. Foi à portaria, que não tinha nada, e voltou lá cerca de uma vez por dia durante uma semana. O carregador só apareceu na portaria ao fim dessa semana. Corresponde a E6 em [01-product-vision.md](../sprint-a/01-product-vision.md#evidência-do-problema) |
 
-<!-- Guiões e notas detalhadas em ficheiros próprios nesta pasta. -->
+R1 e R2 são relatos informais, contados de memória. Servem só para formular hipóteses e não para medir a frequência de ocorrências.
 
 ## Inquéritos
 

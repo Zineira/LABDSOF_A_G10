@@ -1,4 +1,4 @@
-# E1: chamada com o Bloco B
+# C1: chamada com o Bloco B
 
 **Data:** 2026-10-30, 15:30 · **Formato:** chamada telefónica · **Real ou simulada:** real · **Feita por:** Leonardo Gomes
 
