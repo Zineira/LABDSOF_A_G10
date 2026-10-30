@@ -1,10 +1,10 @@
 # Visão do produto
 
-**Estado:** Rascunho · **Responsável:** Lourenço Mendes (comunidade-alvo, problema e evidência) · **Última revisão:** 2026-10-30
+**Estado:** Rascunho · **Responsável:** Lourenço Mendes (comunidade-alvo, problema e evidência), Leonardo Gomes (restantes secções) · **Última revisão:** 2026-10-30
 
 ## Visão
 
-<!-- A preencher: uma ou duas frases. Porque existe o produto e que mudança positiva queremos criar? -->
+No ISEP, perder um objeto não deve significar voltar várias vezes à portaria sem saber se ele apareceu. O Lost&Found avisa quem perdeu quando pode haver uma correspondência, com a ajuda da IA, e deixa a decisão de entrega nas mãos de pessoas.
 
 ## Comunidade-alvo
 
@@ -16,7 +16,7 @@ O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem e
 
 | Público-alvo | Necessidades | Produto | Objetivos de negócio |
 |---|---|---|---|
-| <!-- Quem são os utilizadores e quem é o cliente? --> | <!-- Que problema resolve? O mais importante primeiro. --> | <!-- O que é? Que 3 a 5 funcionalidades o distinguem? --> | <!-- Como gera valor para quem o desenvolve? --> |
+| **Utilizadores:** quem perde, quem encontra e quem guarda os objetos. **Cliente:** [Hipótese] o ISEP | 1. Saber se o objeto apareceu sem ir várias vezes à portaria. 2. Entregar o objeto à pessoa certa. 3. Saber onde entregar o que se encontrou | Serviço web de perdidos e achados do campus: registo de perda por conversa; registo único dos objetos guardados; sugestão de correspondências com IA e alternativa por regras; aviso sem detalhes do objeto; confirmação de posse no balcão | Objetivo académico: validar um produto credível para a comunidade. [Hipótese] A longo prazo, um serviço interno pago pela instituição, sem custos para os membros |
 
 ## Problema
 
@@ -59,51 +59,109 @@ Os relatos E5 e E6 foram contados de memória e servem para formular hipóteses,
 
 ## Proposta de valor
 
-<!-- A preencher: para quem, que problema resolve, como, e em que difere das alternativas. -->
+Para quem perde objetos no campus do ISEP, o Lost&Found substitui as idas repetidas à portaria e as publicações em grupos por um único registo de perda e um aviso quando pode haver correspondência. A IA sugere e as pessoas decidem: a posse é confirmada no balcão, e os membros nunca veem os objetos encontrados nem os seus detalhes privados.
+
+Ao contrário das listas e formulários de outras instituições portuguesas, tem registo de perda online e avisos. Ao contrário dos produtos internacionais, é pensado para o processo do ISEP e para as regras portuguesas.
 
 ## Benefício para a comunidade
 
-<!-- A preencher: que resultado mensurável melhora (ver métricas de sucesso). -->
+| Quem beneficia | O que melhora | Métrica |
+|---|---|---|
+| Quem perde | Menos idas à portaria e mais objetos recuperados | M1, M2 |
+| Quem guarda os objetos | Passa a haver registo do que está guardado e menos perguntas ao balcão, desde que registar seja rápido | M4 |
+| Quem encontra | Sabe onde entregar o objeto | Sem métrica no MVP |
+| Comunidade | Menos exposição de fotos e dados em canais públicos, e entregas com verificação registada | M5 |
+
+Estes benefícios são objetivos, ainda por demonstrar.
 
 ## Alternativas e diferenciação
 
-<!-- A preencher: o que existe hoje (concorrentes, redes sociais, processo manual da segurança) e o que nos distingue. Detalhe em ../research/. -->
+A comparação completa e as fontes estão em [../research/](../research/README.md).
+
+| Alternativa | O que resolve | O que falta |
+|---|---|---|
+| Processo atual do ISEP | Guarda os objetos e faz perguntas para confirmar o dono ([C1](../research/entrevista-c1-bloco-b.md)) | Sem registo nem nada online, e com objetos em vários locais (C1) |
+| Grupos de alunos | Grátis e já usados | Dispersos, sem registo e com dados expostos |
+| Portal do MAI | Pesquisa nacional dos objetos entregues à PSP/GNR | Não abrange estruturas locais como a do ISEP |
+| Listas e regulamentos de outras faculdades (FEUP, FPCEUP, FCTUC) | Regras e prazos definidos | Sem registo de perda online nem avisos |
+| Produtos internacionais (Pixit, NotLost, FoundFastApp e outros) | Registo com IA e correspondência | Não são pensados para o ISEP nem para as regras portuguesas, e a verificação é pouco descrita |
+| Localizadores (AirTag e semelhantes) | Encontrar um objeto que já tenha etiqueta | Não cobrem o que não tem etiqueta |
+
+**O que já não nos distingue:** registo com IA, correspondência automática e gestão de vários locais.
+
+**O que nos pode distinguir:**
+
+- **Privacidade contra reclamações falsas:** os membros nunca veem os objetos encontrados, e a posse é confirmada no balcão com detalhes privados ([12-security-and-privacy.md](12-security-and-privacy.md)).
+- **Adaptação ao ISEP:** um registo único responde a um processo que hoje não tem registo e está espalhado por vários locais (C1).
+- **Regras portuguesas no fluxo:** prazos configuráveis, aviso RGPD e tratamento próprio para o Cartão de Cidadão.
 
 ## Modelo de negócio
 
-<!-- A preencher: quem paga, como, e para onde pode crescer. -->
+[Hipótese] Nenhuma destas opções foi discutida com o ISEP.
+
+- **Quem usa:** os membros da comunidade usam o serviço sem pagar. Cobrar a quem perdeu um objeto criaria uma barreira e iria contra o objetivo de devolver mais objetos.
+- **Quem paga:** o ISEP, como serviço interno, à semelhança de outros serviços do campus.
+- **Custos:** alojamento, email e chamadas ao fornecedor de LLM. A alternativa por regras permite funcionar sem IA se o custo for um problema.
+- **Referência de mercado:** a FoundFastApp publica 5 000 USD/ano por localização, e a Pixit começa em 35 USD/utilizador/mês.
+- **Para onde pode crescer:** outras faculdades com o mesmo problema, como as do P.Porto. Exigiria adaptar o produto ao processo de cada uma.
 
 ## Viabilidade
 
-<!-- A preencher: porque é que é possível construir e adotar. -->
+| Dimensão | Porque parece viável | O que pode falhar |
+|---|---|---|
+| Técnica | Os produtos concorrentes mostram que registo com IA e correspondência são possíveis; a alternativa por regras mantém a jornada a funcionar sem IA | 98 pontos no Sprint B podem exceder a capacidade da equipa, e o chatbot acrescenta trabalho que ainda não está no backlog |
+| Adoção | Hoje já há quem guarde os objetos e faça perguntas para confirmar o dono (C1), por isso o produto apoia uma prática existente | **É o maior risco:** hoje não se regista nada (C1), por isso registar é trabalho novo. Ainda não sabemos se quem guarda os objetos o aceita |
+| Operação | Um registo único pode cobrir os vários locais | Os locais podem funcionar de formas diferentes, e só falámos com o Bloco B (C1) |
+| Legal e privacidade | Minimização de dados, retenção configurável e controlo de acessos definidos em [12-security-and-privacy.md](12-security-and-privacy.md) | Envio de texto a um LLM externo, e regras próprias para documentos de identificação |
 
 ## MVP
 
 > Pergunta da review do Sprint A: o MVP proposto é a mais pequena experiência de produto credível?
 
-<!-- A preencher: que hipótese o MVP testa. Riscos do produto em 06-assumptions-and-dependencies.md. -->
+**Hipótese que testa:** se quem guarda os objetos os registar e quem perdeu receber um aviso, os objetos voltam ao dono com menos idas à portaria e sem expor o que está guardado. Os riscos do produto estão em [06-assumptions-and-dependencies.md](06-assumptions-and-dependencies.md).
+
+**Porque é a mais pequena experiência credível:** retirar qualquer passo da jornada abaixo impede que um objeto volte ao dono, ou deixa de testar a hipótese. Quase tudo o resto fica para o Sprint C. A exceção é a extração de atributos (US-11), que é o primeiro item a sair se faltar capacidade.
+
+**Jornada:** o membro regista a perda → quem guarda regista o objeto → o sistema sugere a correspondência → o membro recebe um aviso sem detalhes → a posse é confirmada no balcão → o objeto é entregue.
 
 | Dentro do MVP | Fora do MVP |
 |---|---|
-|  |  |
-|  |  |
+| Login e papéis (US-01, US-02) | Catálogo ou listagem de objetos encontrados para membros |
+| Registo de perda por conversa com o chatbot, sem acesso ao inventário | Comunicação de objetos por quem os encontrou (US-09) |
+| Acompanhamento dos próprios registos (US-06) | Limite de tentativas e auditoria (US-23, US-03) |
+| Registo e inventário dos objetos, com o local onde estão guardados (US-08, US-26) | Retenção automática (US-25) |
+| Escolha do local a partir do catálogo de espaços (US-30) | Mecanismo de participação (US-28, US-29) |
+| Sugestão com IA e alternativa por regras (US-11, US-12, US-13, US-15) | Indicadores e dashboard operacional (US-27, EN-10) |
+| Aviso sem detalhes do objeto (US-17) | |
+| Confirmação de posse e entrega no balcão (US-21, US-24) | |
+| Informação simples sobre onde entregar um objeto encontrado | |
+
+**Por alinhar com o backlog:** este MVP segue a resposta ao FB-01 em [12-security-and-privacy.md](12-security-and-privacy.md). O backlog ainda prevê um registo de perda por formulário (US-05), sugestões visíveis para o membro e reclamação online (US-20), e não tem histórias para o chatbot nem para a informação sobre onde entregar. O US-08 também não guarda o local onde o objeto fica nem quem o entregou, e o mecanismo de participação precisa deste último dado. O backlog tem de ser revisto antes de este critério ficar fechado.
 
 ## Métricas de sucesso
 
-| Métrica | Baseline | Alvo | Como medir |
-|---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+Hoje não há registos nem números no ISEP (C1), por isso a maioria das baselines só existe depois de o produto começar a ser usado. Os alvos são propostas da equipa, a rever com os primeiros dados.
+
+| # | Métrica | Baseline | Alvo | Como medir |
+|---|---|---|---|---|
+| M1 | Objetos registados que voltam ao dono | Desconhecida: sem registos (C1) | Definir após 4 semanas de uso; deve subir | Dados do produto |
+| M2 | Idas à portaria até recuperar um objeto | Por medir no inquérito (E9); um relato de cerca de uma ida por dia durante uma semana (E6, n=1) | No máximo 1, depois do aviso | Inquérito antes e depois do uso |
+| M3 | Tempo entre registar um objeto e o aviso, quando há correspondência | Não existe: hoje não há aviso (C1) | Até 5 minutos em 95% dos casos | Dados do produto |
+| M4 | Tempo para registar um objeto | Hoje não há registo (C1) | Até 1 minuto | Teste com quem guarda os objetos |
+| M5 | Entregas contestadas | Desconhecida: sem registos (C1) | 0 | Dados do produto e casos reportados |
+
+A qualidade das sugestões da IA é avaliada em [11-responsible-ai.md](11-responsible-ai.md).
 
 ## Mecanismo de participação
 
 > O enunciado (5.5) pede pelo menos um mecanismo que incentive participação construtiva.
 
+**Mecanismo:** agradecimento de quem recuperou o objeto (US-28) e histórico pessoal de contribuições (US-29). Fica para o Sprint C, porque não é necessário para testar a hipótese do MVP.
+
 | Pergunta | Resposta |
 |---|---|
-| Que comportamento incentiva? | <!-- A preencher --> |
-| Porque beneficia o utilizador ou a comunidade? |  |
-| Como se evita abuso ou manipulação? |  |
-| Pode excluir, expor ou desencorajar utilizadores? |  |
-| Como pode o utilizador controlar ou desativar? |  |
+| Que comportamento incentiva? | Entregar os objetos encontrados, em vez de os deixar onde estão ou de os publicar em grupos |
+| Porque beneficia o utilizador ou a comunidade? | Quem entrega fica a saber que o objeto chegou ao dono, que é uma das suas dores. Mais objetos entregues significa mais objetos devolvidos |
+| Como se evita abuso ou manipulação? | Só quem concluiu uma entrega registada pode agradecer, uma vez por entrega. O histórico conta só entregas confirmadas no balcão, e não há pontos, prémios nem rankings que valha a pena manipular |
+| Pode excluir, expor ou desencorajar utilizadores? | Não revela identidades em nenhum sentido e o histórico só é visível para o próprio, por isso não expõe nem compara ninguém. Quem entrega sem conta não tem histórico, mas continua a poder entregar objetos |
+| Como pode o utilizador controlar ou desativar? | O agradecimento é opcional. O histórico é opt-in e pode ser desativado a qualquer momento |
