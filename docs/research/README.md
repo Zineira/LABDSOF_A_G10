@@ -90,7 +90,7 @@ O caderno de encargos de 2020 atribui à empresa de segurança o cumprimento das
 
 **Pode distinguir-nos**
 
-- **Verificação obrigatória e registada.** A ficha pública mostra só o essencial, quem reclama responde a perguntas sobre características escondidas e há confirmação humana na entrega. O Bloco B já faz perguntas [C1], por isso o produto apoia essa prática em vez de a substituir.
+- **Verificação obrigatória e registada.** Os membros nunca veem os objetos encontrados: recebem um aviso sem detalhes, e a posse é confirmada no balcão com perguntas sobre detalhes privados. O Bloco B já faz perguntas [C1], por isso o produto apoia essa prática em vez de a substituir.
 - **Declaração de perda e notificações.** Nenhuma das instituições portuguesas analisadas tem estas funcionalidades [5][30][31][32].
 - **Adaptação ao ISEP.** Um registo único com o local de cada objeto responde ao processo atual [C1]. Os concorrentes servem outros setores ou universidades fora de Portugal [22][25][28][44].
 - **Regras portuguesas no fluxo.** Prazos configuráveis, aviso RGPD e um tratamento próprio para o Cartão de Cidadão, que não pode ser reproduzido sem consentimento do titular e tem de ser encaminhado de imediato [53].
