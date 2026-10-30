@@ -31,9 +31,9 @@ Os nomes são fictícios. Estas personas ainda não foram validadas com utilizad
 | | |
 |---|---|
 | **Nome e papel** | Rosa, vigilante da portaria, funcionária da empresa de segurança contratada pelo ISEP |
-| **Contexto** | Recebe os objetos entregues enquanto acumula outras tarefas da portaria, trabalha por turnos e atende pessoas ao balcão |
-| **Objetivo** | Registar e devolver objetos à pessoa certa, com pouco tempo e sem ficar com responsabilidade por uma entrega errada |
-| **Dor** | Tem de responder a quem pergunta por objetos, procurar o que está guardado e decidir se a pessoa é mesmo a dona, muitas vezes sem informação sobre o que foi entregue no turno anterior |
+| **Contexto** | Guarda os objetos entregues enquanto acumula outras tarefas da portaria e atende pessoas ao balcão. Os objetos ficam em vários locais do campus e não há registo do que está guardado |
+| **Objetivo** | Devolver os objetos à pessoa certa, com pouco tempo e sem ficar com responsabilidade por uma entrega errada |
+| **Dor** | Tem de responder a quem pergunta por objetos, procurar o que está guardado sem qualquer registo e decidir, só com perguntas, se a pessoa é mesmo a dona |
 | **Tipo** | Proto-persona. |
 
 ## Persona 3
