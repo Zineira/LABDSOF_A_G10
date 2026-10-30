@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState, useTransition } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import type { ChatDraft } from "@/lib/api";
 import { sendMessage } from "./actions";
 
@@ -19,6 +25,11 @@ export function ChatBox() {
   const [aiDown, setAiDown] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  const transcript = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    transcript.current?.scrollTo({ top: transcript.current.scrollHeight });
+  }, [messages, pending]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,31 +67,47 @@ export function ChatBox() {
   }
 
   return (
-    <section className="chat" aria-label="Conversa com o assistente">
-      <ol aria-live="polite">
+    <section className="panel chat" aria-labelledby="chat-title">
+      <h2 id="chat-title" className="panel-bar">
+        Assistente
+      </h2>
+      <ol ref={transcript} className="transcript" aria-live="polite">
         {messages.map((message, index) => (
           <li key={index} className={`message ${message.from}`}>
-            <span className="visually-hidden">
-              {message.from === "user" ? "Tu:" : "Assistente:"}
+            <span className="message-from">
+              {message.from === "user" ? "Tu" : "Assistente"}
             </span>
-            {message.text}
-            {message.link && (
-              <>
-                {" "}
-                <Link href={message.link}>Ver o registo</Link>
-              </>
-            )}
+            <span className="message-text">
+              {message.text}
+              {message.link && (
+                <>
+                  {" "}
+                  <Link href={message.link} className="message-link">
+                    Ver o registo <span aria-hidden="true">→</span>
+                  </Link>
+                </>
+              )}
+            </span>
           </li>
         ))}
-        {pending && <li className="message assistant">A pensar…</li>}
+        {pending && (
+          <li className="message assistant">
+            <span className="message-from">Assistente</span>
+            <span className="message-text thinking">A pensar…</span>
+          </li>
+        )}
       </ol>
       {aiDown && (
-        <p className="note">
+        <p className="chat-status">
           A IA não está disponível de momento: o assistente faz perguntas fixas.
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      {error && (
+        <p role="alert" className="chat-status error">
+          {error}
+        </p>
+      )}
+      <form onSubmit={submit} className="chat-form">
         <label htmlFor="message" className="visually-hidden">
           Mensagem
         </label>
@@ -90,13 +117,21 @@ export function ChatBox() {
           value={input}
           onChange={(event) => setInput(event.target.value)}
           maxLength={1000}
+          placeholder="Escreve uma mensagem…"
           autoComplete="off"
-          autoFocus
         />
-        <button type="submit" disabled={pending || !input.trim()}>
+        <button
+          type="submit"
+          className="button"
+          disabled={pending || !input.trim()}
+        >
           Enviar
         </button>
       </form>
+      <p className="chat-note">
+        Pode perceber mal o que escreves. Não escrevas números de documentos ou
+        de cartões.
+      </p>
     </section>
   );
 }

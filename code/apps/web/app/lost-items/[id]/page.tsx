@@ -12,41 +12,51 @@ export default async function LostItemPage({
   }
 
   return (
-    <main>
-      <h1>Registo de perda criado</h1>
-      <dl>
-        <dt>Descrição</dt>
-        <dd>{report.description}</dd>
+    <main className="page page-width">
+      <h1 className="page-title">Registo de perda criado</h1>
+      <dl className="record">
+        <div>
+          <dt>Descrição</dt>
+          <dd>{report.description}</dd>
+        </div>
         {report.location && (
-          <>
+          <div>
             <dt>Local</dt>
             <dd>{report.location}</dd>
-          </>
+          </div>
         )}
         {report.timeDescription && (
-          <>
+          <div>
             <dt>Quando</dt>
             <dd>{report.timeDescription}</dd>
-          </>
+          </div>
         )}
         {report.details && (
-          <>
+          <div>
             <dt>Detalhes privados</dt>
             <dd>{report.details}</dd>
-          </>
+          </div>
         )}
-        <dt>Registado em</dt>
-        <dd>
-          {new Date(report.createdAt).toLocaleString("pt-PT", {
-            timeZone: "Europe/Lisbon",
-          })}
-        </dd>
-        <dt>Identificador</dt>
-        <dd>
-          <code>{report.id}</code>
-        </dd>
+        <div>
+          <dt>Registado em</dt>
+          <dd>
+            {new Date(report.createdAt).toLocaleString("pt-PT", {
+              timeZone: "Europe/Lisbon",
+            })}
+          </dd>
+        </div>
+        <div>
+          <dt>Identificador</dt>
+          <dd>
+            <code>{report.id}</code>
+          </dd>
+        </div>
       </dl>
-      <Link href="/">Registar outra perda</Link>
+      <div className="actions">
+        <Link href="/" className="button">
+          Registar outra perda
+        </Link>
+      </div>
     </main>
   );
 }
