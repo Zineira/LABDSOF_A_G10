@@ -24,15 +24,15 @@ Hoje, quem encontra um objeto no ISEP entrega-o na portaria, deixa-o onde está 
 
 **Quem sofre com isto:**
 
-- **Quem perde** gasta tempo em idas repetidas à portaria, pode não recuperar o objeto e não sabe se foi entregue sem lá ir perguntar [E5][E6].
+- **Quem perde** gasta tempo em idas repetidas à portaria e muitas vezes não recupera o objeto, nem fica a saber se foi entregue [E5][E6].
 - **Quem encontra** não sabe a quem entregar nem se o objeto chega ao dono. [Hipótese] Por isso, muitas vezes deixa-o onde está.
-- **Quem guarda os objetos** atende quem pergunta por eles. No Bloco B não há registo do que está guardado e o dono é confirmado só com perguntas [E11].
+- **Os vigilantes da portaria** guardam os objetos e atendem quem pergunta por eles. [Hipótese] Não têm forma fácil de procurar o que está guardado nem de confirmar quem é o dono.
 
 **Consequências de não resolver:**
 
 - Objetos que não voltam ao dono: perda de dinheiro para os estudantes e, no caso dos documentos, o incómodo de pedir uma segunda via.
 - Tempo perdido em idas à portaria, para quem perdeu e para os vigilantes [E6].
-- Os grupos de alunos continuam a ser uma alternativa. [Hipótese] Expõem fotos e dados, e noutros contextos há publicações falsas [E8].
+- Os grupos de alunos continuam a ser a alternativa, com fotos e dados expostos e risco de publicações falsas [E8].
 - [Hipótese] Objetos entregues à pessoa errada, sem registo de como se verificou a posse.
 - [Hipótese] Objetos acumulados na portaria sem destino definido.
 
@@ -53,8 +53,7 @@ Separamos o que já está confirmado do que ainda é suposição. A pesquisa com
 | E7 | Os objetos que mais aparecem nos perdidos e achados de um campus são cartões, garrafas, roupa, carregadores e guarda-chuvas | [Northeastern University News (EUA, 2016)](https://news.northeastern.edu/2016/10/06/lost-and-found-guide-campus-locations-and-what-regularly-turns-up/) | Evidência (outro contexto) |
 | E8 | Há publicações falsas em grupos de Facebook e páginas falsas de perdidos e achados | [Full Fact](https://fullfact.org/online/facebook-hoax-posts-deception/) | Evidência (outro contexto) |
 | E9 | Com que frequência os estudantes perdem objetos, quanto tempo demoram a recuperá-los e quantas vezes voltam à portaria | Inquérito aos estudantes do ISEP (a decorrer) | Suposição, por validar |
-| E10 | Quantos objetos chegam aos locais de guarda e quantos voltam ao dono | Sem dados, porque não há registo (E11) | Desconhecido |
-| E11 | No Bloco B, os objetos são guardados sem registo e a procura é só presencial. Há vários locais, como os Blocos B e H, o dono é confirmado com perguntas sobre o objeto e não há números | [Chamada C1](../research/entrevista-c1-bloco-b.md) | Evidência (relato de uma pessoa, não observado) |
+| E10 | Quantos objetos chegam à portaria, quantos voltam ao dono e como se verifica a posse | Por recolher junto da portaria | Suposição, por validar |
 
 Os relatos E5 e E6 foram contados de memória e servem para formular hipóteses, não para medir frequência. As evidências de outros contextos (E7, E8) mostram que o problema existe noutros sítios, mas não provam que se repete no ISEP.
 

@@ -12,7 +12,7 @@
 | C1 | [Chamada com o Bloco B (2026-10-30)](entrevista-c1-bloco-b.md) |
 | R1, R2 | Relatos informais, na [tabela de entrevistas](#entrevistas) |
 | O1 | Observação pessoal do Leonardo em canais públicos de alunos, sem data registada e sem recolha sistemática |
-| E1–E11 | [Evidência do problema](../sprint-a/01-product-vision.md#evidência-do-problema) |
+| E1–E10 | [Evidência do problema](../sprint-a/01-product-vision.md#evidência-do-problema) |
 | [Hipótese] | Ainda não verificado |
 
 ## Resumo
