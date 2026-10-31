@@ -16,7 +16,7 @@ O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem e
 
 | Público-alvo | Necessidades | Produto | Objetivos de negócio |
 |---|---|---|---|
-| **Utilizadores:** quem perde, quem encontra e quem guarda os objetos. **Cliente:** [Hipótese] o ISEP | 1. Saber se o objeto apareceu sem ir várias vezes à portaria. 2. Entregar o objeto à pessoa certa. 3. Saber onde entregar o que se encontrou | Serviço web de perdidos e achados do campus: registo de perda por conversa; registo único dos objetos guardados; sugestão de correspondências com IA e alternativa por regras; aviso sem detalhes do objeto; confirmação de posse no balcão | Objetivo académico: validar um produto credível para a comunidade. [Hipótese] A longo prazo, um serviço interno pago pela instituição, sem custos para os membros |
+| **Utilizadores:** quem perde, quem encontra e quem guarda os objetos. **Cliente:** o ISEP | 1. Saber se o objeto apareceu sem ir várias vezes à portaria. 2. Entregar o objeto à pessoa certa. 3. Saber onde entregar o que se encontrou | Serviço web de perdidos e achados do campus: registo de perda por conversa; registo único dos objetos guardados; sugestão de correspondências com IA e alternativa por regras; aviso sem detalhes do objeto; confirmação de posse no balcão | Objetivo académico: validar um produto credível para a comunidade. A longo prazo, um serviço interno pago pela instituição, sem custos para os membros |
 
 ## Problema
 
@@ -24,15 +24,15 @@ Hoje, quem encontra um objeto no ISEP entrega-o na portaria, deixa-o onde está 
 
 **Quem sofre com isto:**
 
-- **Quem perde** gasta tempo em idas repetidas à portaria e muitas vezes não recupera o objeto, nem fica a saber se foi entregue [E5][E6].
+- **Quem perde** gasta tempo em idas repetidas à portaria, pode não recuperar o objeto e não sabe se foi entregue sem lá ir perguntar [E5][E6].
 - **Quem encontra** não sabe a quem entregar nem se o objeto chega ao dono. [Hipótese] Por isso, muitas vezes deixa-o onde está.
-- **Os vigilantes da portaria** guardam os objetos e atendem quem pergunta por eles. [Hipótese] Não têm forma fácil de procurar o que está guardado nem de confirmar quem é o dono.
+- **Quem guarda os objetos** atende quem pergunta por eles. No Bloco B não há registo do que está guardado e o dono é confirmado só com perguntas [E11].
 
 **Consequências de não resolver:**
 
 - Objetos que não voltam ao dono: perda de dinheiro para os estudantes e, no caso dos documentos, o incómodo de pedir uma segunda via.
 - Tempo perdido em idas à portaria, para quem perdeu e para os vigilantes [E6].
-- Os grupos de alunos continuam a ser a alternativa, com fotos e dados expostos e risco de publicações falsas [E8].
+- Os grupos de alunos continuam a ser uma alternativa. [Hipótese] Expõem fotos e dados, e noutros contextos há publicações falsas [E8].
 - [Hipótese] Objetos entregues à pessoa errada, sem registo de como se verificou a posse.
 - [Hipótese] Objetos acumulados na portaria sem destino definido.
 
@@ -53,7 +53,8 @@ Separamos o que já está confirmado do que ainda é suposição. A pesquisa com
 | E7 | Os objetos que mais aparecem nos perdidos e achados de um campus são cartões, garrafas, roupa, carregadores e guarda-chuvas | [Northeastern University News (EUA, 2016)](https://news.northeastern.edu/2016/10/06/lost-and-found-guide-campus-locations-and-what-regularly-turns-up/) | Evidência (outro contexto) |
 | E8 | Há publicações falsas em grupos de Facebook e páginas falsas de perdidos e achados | [Full Fact](https://fullfact.org/online/facebook-hoax-posts-deception/) | Evidência (outro contexto) |
 | E9 | Com que frequência os estudantes perdem objetos, quanto tempo demoram a recuperá-los e quantas vezes voltam à portaria | Inquérito aos estudantes do ISEP (a decorrer) | Suposição, por validar |
-| E10 | Quantos objetos chegam à portaria, quantos voltam ao dono e como se verifica a posse | Por recolher junto da portaria | Suposição, por validar |
+| E10 | Quantos objetos chegam aos locais de guarda e quantos voltam ao dono | Sem dados, porque não há registo (E11) | Desconhecido |
+| E11 | No Bloco B, os objetos são guardados sem registo e a procura é só presencial. Há vários locais, como os Blocos B e H, o dono é confirmado com perguntas sobre o objeto e não há números | [Chamada C1](../research/entrevista-c1-bloco-b.md) | Evidência (relato de uma pessoa, não observado) |
 
 Os relatos E5 e E6 foram contados de memória e servem para formular hipóteses, não para medir frequência. As evidências de outros contextos (E7, E8) mostram que o problema existe noutros sítios, mas não provam que se repete no ISEP.
 
@@ -81,7 +82,7 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 | Alternativa | O que resolve | O que falta |
 |---|---|---|
 | Processo atual do ISEP | Guarda os objetos e faz perguntas para confirmar o dono ([C1](../research/entrevista-c1-bloco-b.md)) | Sem registo nem nada online, e com objetos em vários locais (C1) |
-| Grupos de alunos | Grátis e já usados | Dispersos, sem registo e com dados expostos |
+| Grupos de alunos | Grátis e já usados | [Hipótese] Dispersos, sem registo e com dados expostos |
 | Portal do MAI | Pesquisa nacional dos objetos entregues à PSP/GNR | Não abrange estruturas locais como a do ISEP |
 | Listas e regulamentos de outras faculdades (FEUP, FPCEUP, FCTUC) | Regras e prazos definidos | Sem registo de perda online nem avisos |
 | Produtos internacionais (Pixit, NotLost, FoundFastApp e outros) | Registo com IA e correspondência | Não são pensados para o ISEP nem para as regras portuguesas, e a verificação é pouco descrita |
@@ -93,15 +94,13 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 
 - **Privacidade contra reclamações falsas:** os membros nunca veem os objetos encontrados, e a posse é confirmada no balcão com detalhes privados ([12-security-and-privacy.md](12-security-and-privacy.md)).
 - **Adaptação ao ISEP:** um registo único responde a um processo que hoje não tem registo e está espalhado por vários locais (C1).
-- **Regras portuguesas no fluxo:** prazos configuráveis, aviso RGPD e tratamento próprio para o Cartão de Cidadão.
+- **Regras portuguesas no fluxo (depois do MVP):** prazos configuráveis (US-25, Sprint C), aviso RGPD e tratamento próprio para o Cartão de Cidadão, estes dois ainda sem história no backlog.
 
 ## Modelo de negócio
 
-[Hipótese] Nenhuma destas opções foi discutida com o ISEP.
-
 - **Quem usa:** os membros da comunidade usam o serviço sem pagar. Cobrar a quem perdeu um objeto criaria uma barreira e iria contra o objetivo de devolver mais objetos.
 - **Quem paga:** o ISEP, como serviço interno, à semelhança de outros serviços do campus.
-- **Custos:** alojamento, email e chamadas ao fornecedor de LLM. A alternativa por regras permite funcionar sem IA se o custo for um problema.
+- **Custos:** alojamento, email e modelo de linguagem: hardware, se for local, ou pedidos, se for externo (ADR-001, em proposta). A alternativa por regras permite funcionar sem IA se o custo for um problema.
 - **Referência de mercado:** a FoundFastApp publica 5 000 USD/ano por localização, e a Pixit começa em 35 USD/utilizador/mês.
 - **Para onde pode crescer:** outras faculdades com o mesmo problema, como as do P.Porto. Exigiria adaptar o produto ao processo de cada uma.
 
@@ -112,7 +111,7 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 | Técnica | Os produtos concorrentes mostram que registo com IA e correspondência são possíveis; a alternativa por regras mantém a jornada a funcionar sem IA | 98 pontos no Sprint B podem exceder a capacidade da equipa, e o chatbot acrescenta trabalho que ainda não está no backlog |
 | Adoção | Hoje já há quem guarde os objetos e faça perguntas para confirmar o dono (C1), por isso o produto apoia uma prática existente | **É o maior risco:** hoje não se regista nada (C1), por isso registar é trabalho novo. Ainda não sabemos se quem guarda os objetos o aceita |
 | Operação | Um registo único pode cobrir os vários locais | Os locais podem funcionar de formas diferentes, e só falámos com o Bloco B (C1) |
-| Legal e privacidade | Minimização de dados, retenção configurável e controlo de acessos definidos em [12-security-and-privacy.md](12-security-and-privacy.md) | Envio de texto a um LLM externo, e regras próprias para documentos de identificação |
+| Legal e privacidade | Minimização de dados, retenção configurável e controlo de acessos definidos em [12-security-and-privacy.md](12-security-and-privacy.md) | Envio de texto para fora da plataforma, se o modelo for externo, e regras próprias para documentos de identificação |
 
 ## MVP
 
