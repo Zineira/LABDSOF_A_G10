@@ -33,7 +33,7 @@ Resumo do modelo em que o backlog se baseia. O detalhe fica em [04-domain-model.
 
 - A IA sugere e as pessoas decidem: nenhuma entrega acontece sem a confirmação do vigilante no balcão.
 - Se a IA falhar, o assistente passa a perguntas fixas e a correspondência passa a regras (fallback); as regras servem de baseline na avaliação.
-- **FB-01 (bots e pedidos visíveis):** os membros nunca veem objetos encontrados, nem num catálogo, nem nas sugestões, nem nos avisos. O assistente não tem acesso ao inventário. A posse é confirmada presencialmente com detalhes privados que nunca são mostrados nem pedidos online. Detalhe em [12-security-and-privacy.md](12-security-and-privacy.md) e em [investor-feedback.md](../feedback/investor-feedback.md).
+- **FB-01 (bots e pedidos visíveis):** os membros nunca veem objetos encontrados, nem num catálogo, nem nas sugestões, nem nos avisos. O assistente não tem acesso ao inventário. A posse é confirmada presencialmente com os detalhes privados do objeto encontrado, que nunca são mostrados nem pedidos online; online só se pede ao dono a descrição do que perdeu. Detalhe em [12-security-and-privacy.md](12-security-and-privacy.md) e em [investor-feedback.md](../feedback/investor-feedback.md).
 
 ## Base em evidência
 
@@ -223,6 +223,8 @@ Como vigilante, quero ver as possíveis correspondências de cada objeto e de ca
 - O processamento é idempotente: o mesmo evento recebido duas vezes não cria sugestões duplicadas.
 - A sugestão é apresentada como "possível correspondência", nunca como confirmação.
 - Só o vigilante vê as sugestões. O dono recebe apenas o aviso para ir ao balcão (US-17), sem nenhum detalhe do objeto encontrado.
+- Na triagem, o vigilante vê do registo de perda só a descrição, a categoria, o local e a data, sem o nome nem o email do dono; a identidade só aparece quando a pessoa vem ao balcão (US-20).
+- Cada consulta de um registo de perda pelo vigilante fica na auditoria (US-03, T-09).
 
 **US-13 · Correspondência por regras como baseline e fallback · 5 · Must · B · F4**
 Como vigilante, quero que a correspondência continue quando a IA está indisponível para que o serviço não pare.
@@ -233,6 +235,7 @@ Como vigilante, quero que a correspondência continue quando a IA está indispon
 
 **US-14 · Rejeitar uma sugestão · 2 · Should · C · F4**
 Como vigilante, quero marcar uma sugestão como "não corresponde" antes de chamar o dono, para não o fazer vir ao balcão sem razão.
+- A triagem usa a mesma vista sem identidade do dono da US-12.
 - A rejeição é guardada e usada como dado de avaliação.
 
 **US-15 · Proteger o prompt e os dados pessoais · 3 · Must · B · F4**
@@ -247,7 +250,9 @@ Como vigilante, quero ser avisado quando o mesmo objeto foi registado duas vezes
 **US-33 · Pedir mais detalhes ao dono · 3 · Should · C · F4**
 Como vigilante, quando uma descrição é demasiado vaga para distinguir objetos parecidos, quero pedir mais detalhes a quem a registou para não o chamar ao balcão sem razão.
 - O membro recebe um aviso genérico e completa a descrição com o assistente; no fim, a correspondência volta a correr.
-- O pedido é sempre o mesmo texto genérico (marca, cor, conteúdo, marcas distintivas) e nunca usa informação do objeto encontrado, para não revelar o inventário (FB-01, T-19).
+- Pede-se mais descrição do que o dono perdeu (por exemplo, "a tua garrafa azul tem algum detalhe que a identifique?"), nunca se pergunta por detalhes do objeto encontrado ("tem um autocolante na tampa?"). Os detalhes privados do objeto encontrado continuam só no balcão.
+- O pedido é sempre o mesmo texto genérico e nunca usa informação do objeto encontrado, para não revelar o inventário (FB-01, T-19).
+- Risco que fica: quem recebe o pedido pode deduzir que há algo parecido em custódia (T-19). Para o pedido não ser um sinal fiável, o vigilante também o pode enviar para registos vagos sem nenhuma correspondência.
 - Limite de pedidos por registo de perda; cada pedido fica registado na auditoria (US-03).
 
 ### EP-05 Notificações
@@ -257,7 +262,7 @@ Como quem perdeu um objeto, quero ser avisado por email quando houver uma possí
 - Disparado de forma assíncrona pelo evento `MatchSuggested`, depois de o vigilante não ter rejeitado a sugestão.
 - Retries com backoff; ao falhar sempre, a mensagem vai para uma dead-letter queue e fica visível nos logs.
 - Não envia duas vezes a mesma notificação (idempotência).
-- O email não contém detalhes do objeto: diz só que pode haver correspondência, onde e quando ir ao balcão, e tem um link para a aplicação. Avisa que a plataforma nunca pede passwords nem pagamentos.
+- O email não contém detalhes do objeto: diz só que pode haver correspondência, onde e quando ir ao balcão, e tem um link para a aplicação. Inclui o código do caso, que a pessoa mostra no balcão (US-20). Avisa que a plataforma nunca pede passwords nem pagamentos.
 
 **US-18 · Centro de notificações na aplicação · 3 · Should · C · F5**
 Como membro, quero ver as notificações na aplicação para não depender do email.
@@ -269,7 +274,7 @@ Como membro, quero escolher como e quando sou notificado para não receber mensa
 
 **US-20 · Abrir o caso no balcão · 3 · Must · B · F3**
 Como vigilante, quando alguém vem ao balcão por causa de um aviso, quero encontrar o caso dessa pessoa para ter à frente o registo de perda e o objeto sugerido.
-- Pesquisa pelo utilizador autenticado ou por um código que vem no aviso.
+- Pesquisa pelo código do caso que vem no aviso (US-17) ou pelo utilizador autenticado.
 - Mostra o registo de perda lado a lado com o objeto encontrado e os seus detalhes privados, só ao vigilante.
 - Sugere perguntas a fazer a partir dos detalhes privados, que o vigilante faz oralmente; a pessoa nunca os vê.
 
@@ -292,7 +297,8 @@ Como vigilante, quero que contas ou bots que criem registos em massa para sondar
 
 **US-24 · Registar a entrega no balcão · 3 · Must · B · F3**
 Como vigilante, quero registar a entrega depois de confirmar a posse para fechar o caso.
-- Regista que vigilante entregou, a quem e quando.
+- Regista que vigilante entregou, a quem, quando e com que código do caso; a entrega exige o código do caso e a identidade confirmada (US-21).
+- A confirmação e a entrega acontecem na mesma ida ao balcão, por isso não há código de levantamento separado; o código do caso substitui-o como mitigação de T-01, T-08 e T-09.
 - Fecha a sugestão (Confirmada), o objeto encontrado (Entregue) e o registo de perda (Resolvido).
 
 **US-25 · Aplicar prazos de retenção · 5 · Should · C · F3**
