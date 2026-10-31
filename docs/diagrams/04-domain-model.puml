@@ -1,0 +1,115 @@
+@startuml 04-domain-model
+title Lost&Found - Modelo de domínio
+left to right direction
+hide empty methods
+skinparam classAttributeIconSize 0
+
+class User <<Aggregate root>> {
+  UserId id
+  String externalId
+  String displayName
+  Email email
+  Role role
+}
+
+class LostReport <<Aggregate root>> {
+  LostReportId id
+  UserId owner
+  ItemDescription description
+  SpaceRef location
+  TimeDescription lostAt
+  String details
+  ReportSource source
+  LostReportStatus status
+  DateTime lastActivityAt
+}
+
+class FoundItem <<Aggregate root>> {
+  FoundItemId id
+  CustodyCode custodyCode
+  UserId registeredBy
+  UserId handedInBy
+  ItemDescription description
+  PrivateDetails privateDetails
+  SpaceRef foundLocation
+  TimeDescription foundAt
+  DropOffPointId custodyPoint
+  Photo[] photos
+  FoundItemStatus status
+  Date retentionUntil
+}
+
+class MatchSuggestion <<Aggregate root>> {
+  MatchSuggestionId id
+  LostReportId lostReport
+  FoundItemId foundItem
+  Score score
+  String explanation
+  MatchOrigin origin
+  String modelVersion
+  SuggestionStatus status
+}
+
+class DeskConfirmation <<Aggregate root>> {
+  DeskConfirmationId id
+  MatchSuggestionId suggestion
+  CaseCode caseCode
+  UserId guard
+  ConfirmationResult result
+  String rejectionReason
+  IdentityCheck identityCheck
+}
+
+class Handover <<Entity>> {
+  UserId handedOverBy
+  DateTime handedOverAt
+}
+
+class DropOffPoint <<Entity>> {
+  DropOffPointId id
+  String name
+  String openingHours
+}
+
+class DetailsRequest <<Entity>> {
+  LostReportId lostReport
+  UserId requestedBy
+  DateTime requestedAt
+}
+
+class Notification <<Aggregate root>> {
+  NotificationId id
+  UserId recipient
+  NotificationType type
+  DeliveryStatus status
+  Int attempts
+  String dedupKey
+}
+
+class AuditEntry <<Aggregate root>> {
+  UserId actor
+  String action
+  String targetId
+  DateTime at
+  String correlationId
+}
+
+class Space <<Entity>> {
+  SpaceId id
+  String building
+  String room
+}
+
+User "1" --> "0..*" LostReport : regista (assistente ou formulário)
+User "1" --> "0..*" FoundItem : regista (vigilante)
+LostReport "1" --> "0..*" MatchSuggestion : recebe
+FoundItem "1" --> "0..*" MatchSuggestion : aparece em
+MatchSuggestion "1" --> "0..1" DeskConfirmation : confirmada no balcão
+DeskConfirmation "1" *-- "0..1" Handover : termina com
+FoundItem "0..*" --> "1" DropOffPoint : guardado em
+LostReport "1" --> "0..*" DetailsRequest : pedidos de detalhe
+LostReport ..> Space
+FoundItem ..> Space
+User "1" --> "0..*" Notification : recebe
+User "1" --> "0..*" AuditEntry : gera
+@enduml
