@@ -182,7 +182,7 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 | `CustodyCode` | Value object | Código para etiquetar o objeto (US-08) | Não |
 | `MatchSuggestion` | Aggregate root | Par (perda, encontrado) com pontuação, explicação e origem (`AI` ou `RULES`). Só o vigilante a vê (US-12) | Não (só referências) |
 | `DeskConfirmation` | Aggregate root | Resultado da confirmação de posse no balcão (US-20, US-21) | Sim |
-| `CaseCode` | Value object | Código que vem no aviso e que o vigilante usa para abrir o caso (US-20) | Não |
+| `CaseCode` | Value object | Código do caso que vem no aviso, que a pessoa mostra no balcão e que a entrega exige. Substitui um código de levantamento separado (US-17, US-20, US-21) | Não |
 | `IdentityCheck` | Value object | Que a identidade foi confirmada e como (ex.: cartão do ISEP), sem copiar o número do documento | Não |
 | `Handover` | Entity (dentro de `DeskConfirmation`) | Registo da entrega (US-24) | Sim |
 | `DetailsRequest` | Entity | Pedido genérico de mais detalhes ao dono, sem informação do objeto encontrado (US-33) | Não |
@@ -201,13 +201,13 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 
 4. Os membros **nunca veem objetos encontrados**: não há catálogo, nem sugestões, nem detalhes nos avisos (US-22 passou a Won't).
 5. O assistente não tem acesso ao inventário e nunca diz se há correspondência.
-6. Os `PrivateDetails` e as fotos só são vistos pelo vigilante. Nunca são enviados ao modelo de linguagem (US-15).
-7. Um pedido de mais detalhes ao dono é sempre o mesmo texto genérico e nunca usa informação do objeto encontrado (US-33).
+6. Os `PrivateDetails` e as fotos só são vistos pelo vigilante. Nunca são enviados ao modelo de linguagem (US-15). Na triagem, o vigilante vê do registo de perda só a descrição, a categoria, o local e a data, sem o nome nem o email do dono; a identidade só aparece quando a pessoa vem ao balcão (US-12, US-20).
+7. Um pedido de mais detalhes ao dono pede só mais descrição do que ele perdeu, é sempre o mesmo texto genérico e nunca usa informação do objeto encontrado (US-33). O vigilante também o pode enviar a registos vagos sem correspondência, para o pedido não denunciar que há algo parecido em custódia (T-19).
 
 **Correspondência**
 
 8. Uma sugestão nunca muda sozinha o estado de uma perda ou de um objeto. A IA sugere, o vigilante decide.
-9. O dono só é avisado depois de o vigilante não ter rejeitado a sugestão (US-14, US-17).
+9. O dono só é avisado depois de o vigilante validar a sugestão, mesmo quando a IA tem confiança alta. Nenhuma sugestão gera um aviso automático (decisão da equipa, 2026-10-31; US-14, US-17).
 10. Cada sugestão indica a origem (`AI` ou `RULES`). O mesmo evento processado duas vezes não cria sugestões duplicadas (par único).
 
 **Confirmação e entrega**
@@ -215,7 +215,7 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 11. Só se entrega um objeto depois de uma `DeskConfirmation` aprovada, com perguntas sobre os detalhes privados e identidade confirmada.
 12. Rejeitar exige motivo, e o objeto continua em custódia.
 13. Um objeto só pode ter uma confirmação aprovada. Na entrega: o objeto passa a `HANDED_OVER`, a perda a `RESOLVED` e as outras sugestões desse objeto a `OBSOLETE`.
-14. Ver detalhes privados, confirmar ou rejeitar a posse, entregar e pedir detalhes geram sempre um `AuditEntry`.
+14. Ver detalhes privados, consultar um registo de perda, confirmar ou rejeitar a posse, entregar e pedir detalhes geram sempre um `AuditEntry` (US-03, T-09).
 
 **Retenção**
 
