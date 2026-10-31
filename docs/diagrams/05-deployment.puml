@@ -1,0 +1,29 @@
+@startuml 05-deployment
+title Lost&Found - Deployment
+left to right direction
+
+node "Browser" as browser
+
+node "Servidor (Docker Compose)" {
+  component "web :3000" as web
+  component "api :3001" as api
+  component "worker :3002" as worker
+  component "ollama :11434" as ollama
+  database "db" as db
+  queue "rabbitmq (Sprint B)" as mq
+  component "spaces-sim (Sprint B)" as spaces
+  component "migrate\n(corre e termina)" as migrate
+  component "ollama-pull\n(corre e termina)" as pull
+}
+
+browser --> web : :3000
+web --> api
+api --> db
+api --> worker
+worker --> ollama
+api --> mq
+mq --> worker
+api --> spaces
+migrate ..> db
+pull ..> ollama
+@enduml
