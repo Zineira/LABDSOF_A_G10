@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_EntregarObjeto" targetNamespace="https://github.com/Zineira/LABDSOF_A_G10/bpmn">
+  <bpmn:collaboration id="Collaboration_EntregarObjeto">
+    <bpmn:participant id="Participant_LostFound" name="Entregar um objeto encontrado" processRef="Process_EntregarObjeto" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_EntregarObjeto" name="Entregar um objeto encontrado" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Atores">
+      <bpmn:lane id="Lane_QuemEncontra" name="Quem encontra">
+        <bpmn:flowNodeRef>Start_Encontra</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Consultar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Antes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PreRegisto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Junta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Levar</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_QuemGuarda" name="Quem guarda">
+        <bpmn:flowNodeRef>Gateway_JaRegistado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Confirmar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Registar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_JuntaGuarda</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Identificar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistarQuem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Custodia</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Encontra" name="Encontra um objeto" />
+    <bpmn:userTask id="Task_Consultar" name="Consultar onde e quando entregar" />
+    <bpmn:exclusiveGateway id="Gateway_Antes" name="Registar antes de entregar?" />
+    <bpmn:userTask id="Task_PreRegisto" name="Registar o objeto na plataforma" />
+    <bpmn:exclusiveGateway id="Gateway_Junta" />
+    <bpmn:manualTask id="Task_Levar" name="Levar o objeto ao balcão" />
+    <bpmn:exclusiveGateway id="Gateway_JaRegistado" name="Já está registado?" />
+    <bpmn:userTask id="Task_Confirmar" name="Confirmar a receção, completar os dados e etiquetar" />
+    <bpmn:userTask id="Task_Registar" name="Registar e etiquetar o objeto" />
+    <bpmn:exclusiveGateway id="Gateway_JuntaGuarda" />
+    <bpmn:exclusiveGateway id="Gateway_Identificar" name="Quer ficar registado?" />
+    <bpmn:userTask id="Task_RegistarQuem" name="Registar quem entregou" />
+    <bpmn:endEvent id="End_Custodia" name="O objeto entra no sistema, em custódia" />
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="Start_Encontra" targetRef="Task_Consultar" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_Consultar" targetRef="Gateway_Antes" />
+    <bpmn:sequenceFlow id="Flow_03" name="Não" sourceRef="Gateway_Antes" targetRef="Gateway_Junta" />
+    <bpmn:sequenceFlow id="Flow_04" name="Sim" sourceRef="Gateway_Antes" targetRef="Task_PreRegisto" />
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_PreRegisto" targetRef="Gateway_Junta" />
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Gateway_Junta" targetRef="Task_Levar" />
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_Levar" targetRef="Gateway_JaRegistado" />
+    <bpmn:sequenceFlow id="Flow_08" name="Sim" sourceRef="Gateway_JaRegistado" targetRef="Task_Confirmar" />
+    <bpmn:sequenceFlow id="Flow_09" name="Não" sourceRef="Gateway_JaRegistado" targetRef="Task_Registar" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_Confirmar" targetRef="Gateway_JuntaGuarda" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_Registar" targetRef="Gateway_JuntaGuarda" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Gateway_JuntaGuarda" targetRef="Gateway_Identificar" />
+    <bpmn:sequenceFlow id="Flow_13" name="Não" sourceRef="Gateway_Identificar" targetRef="End_Custodia" />
+    <bpmn:sequenceFlow id="Flow_14" name="Sim" sourceRef="Gateway_Identificar" targetRef="Task_RegistarQuem" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_RegistarQuem" targetRef="End_Custodia" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_EntregarObjeto">
+    <bpmndi:BPMNPlane id="Plane_EntregarObjeto" bpmnElement="Collaboration_EntregarObjeto">
+      <bpmndi:BPMNShape id="Participant_LostFound_di" bpmnElement="Participant_LostFound" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1360" height="460" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_QuemEncontra_di" bpmnElement="Lane_QuemEncontra" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1330" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_QuemGuarda_di" bpmnElement="Lane_QuemGuarda" isHorizontal="true">
+        <dc:Bounds x="190" y="280" width="1330" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Encontra_di" bpmnElement="Start_Encontra">
+        <dc:Bounds x="222" y="122" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="224" y="165" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Consultar_di" bpmnElement="Task_Consultar">
+        <dc:Bounds x="300" y="100" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Antes_di" bpmnElement="Gateway_Antes" isMarkerVisible="true">
+        <dc:Bounds x="470" y="115" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="450" y="85" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PreRegisto_di" bpmnElement="Task_PreRegisto">
+        <dc:Bounds x="560" y="190" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Junta_di" bpmnElement="Gateway_Junta" isMarkerVisible="true">
+        <dc:Bounds x="700" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Levar_di" bpmnElement="Task_Levar">
+        <dc:Bounds x="790" y="100" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_JaRegistado_di" bpmnElement="Gateway_JaRegistado" isMarkerVisible="true">
+        <dc:Bounds x="825" y="335" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="753" y="369" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirmar_di" bpmnElement="Task_Confirmar">
+        <dc:Bounds x="930" y="320" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Registar_di" bpmnElement="Task_Registar">
+        <dc:Bounds x="930" y="430" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_JuntaGuarda_di" bpmnElement="Gateway_JuntaGuarda" isMarkerVisible="true">
+        <dc:Bounds x="1100" y="335" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Identificar_di" bpmnElement="Gateway_Identificar" isMarkerVisible="true">
+        <dc:Bounds x="1190" y="335" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1175" y="302" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistarQuem_di" bpmnElement="Task_RegistarQuem">
+        <dc:Bounds x="1270" y="430" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Custodia_di" bpmnElement="End_Custodia">
+        <dc:Bounds x="1440" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1410" y="295" width="96" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="258" y="140" />
+        <di:waypoint x="300" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="420" y="140" />
+        <di:waypoint x="470" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="520" y="140" />
+        <di:waypoint x="700" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="530" y="122" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="495" y="165" />
+        <di:waypoint x="495" y="230" />
+        <di:waypoint x="560" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="501" y="190" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="680" y="230" />
+        <di:waypoint x="725" y="230" />
+        <di:waypoint x="725" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="750" y="140" />
+        <di:waypoint x="790" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="850" y="180" />
+        <di:waypoint x="850" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="875" y="360" />
+        <di:waypoint x="930" y="360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="880" y="364" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="850" y="385" />
+        <di:waypoint x="850" y="470" />
+        <di:waypoint x="930" y="470" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="856" y="420" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1050" y="360" />
+        <di:waypoint x="1100" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1050" y="470" />
+        <di:waypoint x="1125" y="470" />
+        <di:waypoint x="1125" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1150" y="360" />
+        <di:waypoint x="1190" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1240" y="360" />
+        <di:waypoint x="1440" y="360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1250" y="342" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="1215" y="385" />
+        <di:waypoint x="1215" y="470" />
+        <di:waypoint x="1270" y="470" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1221" y="420" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="1390" y="470" />
+        <di:waypoint x="1458" y="470" />
+        <di:waypoint x="1458" y="378" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
