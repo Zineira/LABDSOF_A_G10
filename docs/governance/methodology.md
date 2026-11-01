@@ -4,7 +4,7 @@
 
 ## Framework
 
-<!-- A preencher: Scrum, Kanban ou outro, e porquê. -->
+Scrum, porque o projeto está dividido em três sprints com objetivos e entregas definidos, e a equipa tem Product Owner e Scrum Master ([Equipa e responsabilidades](team.md)).
 
 ## Sprints
 
@@ -18,7 +18,12 @@ Cada sprint corresponde a uma iteração com o mesmo nome no campo **Iteration**
 
 ## Eventos
 
-<!-- A preencher: planning, daily, review, retrospetiva. -->
+| Evento | Quando | Como |
+|---|---|---|
+| Planning | No início de cada sprint | A equipa faz o refinement das issues e escolhe as que estão em Ready para entrar no sprint |
+| Daily | Nos dias úteis | Assíncrona, no Discord: o que fiz, o que vou fazer e o que me bloqueia |
+| Review | Na última semana de cada sprint, antes da entrega | Demonstração do que ficou pronto |
+| Retrospetiva | Logo a seguir à review | O que manter, o que mudar e uma ação concreta |
 
 ## Adaptação a imprevistos
 
