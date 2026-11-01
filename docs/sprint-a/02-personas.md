@@ -33,9 +33,9 @@ O administrador, o responsável pela privacidade (US-15) e o responsável da seg
 |---|---|
 | **Nome e papel** | Marta, estudante de licenciatura no ISEP (membro da comunidade) |
 | **Contexto** | Passa o dia entre salas, biblioteca e bar, e anda com portátil, carregador, garrafa e cartão de estudante. Usa sobretudo o telemóvel e os grupos de alunos para pedir ajuda |
-| **Objetivo** | Recuperar o que perdeu depressa, sem ter de voltar várias vezes à portaria e sem expor os seus dados |
-| **Dor** | Não sabe onde perdeu o objeto nem a quem perguntar, e só descobre se foi entregue indo à portaria. Publicar nos grupos é pouco fiável e expõe-na a respostas falsas |
-| **Tipo** | Proto-persona. |
+| **Objetivo** | Recuperar o que perdeu e saber se apareceu, sem ter de ir perguntar ao balcão e sem expor os seus dados |
+| **Dor** | Muitas vezes só dá pela falta horas ou dias depois, e não sabe ao certo onde perdeu o objeto nem a quem perguntar. Para saber se foi entregue, tem de ir perguntar, e pode nunca o recuperar: 10 dos 19 inquiridos que perderam algo não o recuperaram. Publicar nos grupos é pouco fiável e expõe-na a respostas falsas |
+| **Tipo** | Proto-persona. O objetivo e a dor usam o [inquérito aos estudantes (I1)](../research/README.md#inquéritos), com 41 respostas e uma amostra de conveniência. |
 
 ## Persona 2
 
