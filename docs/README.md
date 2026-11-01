@@ -32,6 +32,6 @@ Documentação do projeto Lost&Found (LABDSOF 2026/27).
 
 ## Regras
 
-- Cada documento indica no topo o seu **estado**: `Por preencher`, `Rascunho`, `Em revisão` ou `Aprovado`.
+- Cada documento indica no topo o seu **estado**: `Por preencher`, `Rascunho`, `Em revisão`, `Aprovado`, `Aceite` (acordos e decisões da equipa, como a governança e os ADRs) ou `Concluído` (entregue no fim de um sprint).
 - As secções a preencher estão assinaladas com `<!-- A preencher -->`.
 - O que for suposição e não evidência fica identificado como tal.

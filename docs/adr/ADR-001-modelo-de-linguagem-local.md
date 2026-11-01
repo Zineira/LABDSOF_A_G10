@@ -49,4 +49,4 @@ Usar o [Ollama](https://ollama.com) 0.40.12 em Docker com o modelo `qwen2.5:3b`,
 - **Mais difícil:** cada máquina precisa de cerca de 11 GB de disco e 2,5 GB de RAM livre. Com o modelo fora de memória, a primeira resposta demora 6 a 8 s.
 - **Mais difícil:** sem GPU, a latência deve subir com vários utilizadores ao mesmo tempo. Ainda não foi medida (EV-06).
 - **Risco aceite:** a qualidade é inferior à de um modelo grande, o que obriga às salvaguardas descritas no [walking skeleton](../sprint-a/13-walking-skeleton.md#salvaguardas).
-- **A rever:** a [avaliação de segurança](../sprint-a/12-security-and-privacy.md) já foi atualizada para o modelo local. Os [custos de operação](../sprint-a/07-operating-costs.md) ainda tratam esta decisão como proposta e têm de passar a usar a opção A (modelo local).
+- **A rever:** a [avaliação de segurança](../sprint-a/12-security-and-privacy.md) já foi atualizada para o modelo local. Os [custos de operação](../sprint-a/07-operating-costs.md) também já usam o modelo local.

@@ -1,6 +1,6 @@
 # Product backlog
 
-**Estado:** Rascunho · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-10-30
+**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
 
 O backlog vivo está no GitHub Projects: [Backlog](https://github.com/users/Zineira/projects/3). Este documento resume os épicos, as histórias, a escala de estimativa e o plano de release. Cada história abaixo está escrita para poder ser copiada diretamente para uma issue.
 
@@ -27,7 +27,7 @@ Resumo do modelo em que o backlog se baseia. O detalhe fica em [04-domain-model.
 | Sugestão de correspondência | Proposta → Confirmada no balcão · Rejeitada · Obsoleta (origem: IA ou regras) |
 | Confirmação no balcão | Aprovada → Entregue · Rejeitada (com motivo) |
 
-**Fluxo principal:** o membro descreve a perda ao assistente → o vigilante regista o objeto encontrado → a correspondência é sugerida de forma assíncrona e só o vigilante a vê → o membro recebe um aviso sem detalhes do objeto para ir ao balcão → o vigilante confirma a posse com perguntas sobre os detalhes privados e a identidade → entrega no balcão.
+**Fluxo principal:** o membro descreve a perda ao assistente → o vigilante regista o objeto encontrado → a correspondência é sugerida de forma assíncrona e só o vigilante a vê → o vigilante valida a sugestão → o membro recebe um aviso sem detalhes do objeto para ir ao balcão → o vigilante confirma a posse com perguntas sobre os detalhes privados e a identidade → entrega no balcão.
 
 **Princípios que vêm do enunciado e do feedback:**
 
@@ -43,7 +43,7 @@ Ligação entre a [investigação](../research/README.md) e o backlog. `[n]` é 
 |---|---|
 | No ISEP os objetos são guardados sem registo, em vários locais (Blocos B e H), e a procura é só presencial [C1]; o contrato de segurança atribui à empresa contratada os perdidos e achados, com um vigilante 24 h na Portaria H [1] | Registo único dos objetos com o local onde estão (US-08, US-26) e informação sobre onde entregar (US-32). A adoção por quem recebe os objetos é o maior risco por validar |
 | Metade de quem perdeu algo no ISEP não o recuperou (10 de 19), muitos só dão pela falta no dia seguinte ou mais tarde (10 de 19), e nenhum dos 13 que responderam voltou ao balcão mais de uma vez ([inquérito I1](../research/README.md#inquéritos), 41 respostas) | Registo de perda com hora e local aproximados, e aviso quando pode haver correspondência (EP-02, EP-05). A métrica principal é a taxa de recuperação |
-| Metade de quem encontra um objeto publica-o em grupos em vez de o entregar (12 de 29, I1) | US-32 no MVP, com o link divulgado nos grupos onde já se publicam objetos |
+| 41% de quem encontra um objeto publica-o em grupos em vez de o entregar (12 de 29, I1) | US-32 no MVP, com o link divulgado nos grupos onde já se publicam objetos |
 | O Bloco B já confirma o dono com perguntas sobre o objeto [C1] | A confirmação de posse fica no balcão e o produto apoia essa prática em vez de a substituir (EP-06) |
 | Há publicações e páginas falsas de "perdidos e achados" em redes sociais [2] | FB-01: os membros nunca veem objetos encontrados; não há catálogo, chat entre pessoas nem reclamação online (US-12, US-17, US-20, US-21) |
 | O portal do MAI exige prova de propriedade [3][39] | Detalhes privados que só o vigilante vê e usa no balcão (US-08, US-21) |
@@ -88,8 +88,8 @@ O F4 tem mais pontos no Sprint B e menos no C, porque a IA é o maior risco e te
 **Regras para não criar dependências entre fatias**
 
 1. **A base comum fica feita antes do Sprint B.** O walking skeleton (EN-01) deixa prontos a aplicação web, a API, a base de dados, o worker do assistente, o CI e os containers; cada fatia constrói em cima disso. O broker (EN-04) e o login simulado (US-01) não fazem parte do skeleton: entram na primeira semana do Sprint B e, até lá, as outras fatias usam eventos simulados e um utilizador de teste fixo.
-2. **Primeiro os contratos, depois o código.** No 1.º dia do Sprint B, cada fatia publica a API que expõe (OpenAPI) e os eventos que produz: `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` (F4), `ClaimDecided` (F3). Uma alteração a um contrato publicado obriga a avisar quem o consome.
-3. **Ninguém espera pelo trabalho de outra fatia: usa dados de teste ou um stub.** O F4 testa com eventos falsos antes de o F1 e o F2 estarem prontos, o F3 parte de sugestões criadas por seed e o F5 consome um `MatchSuggested` simulado.
+2. **Primeiro os contratos, depois o código.** No 1.º dia do Sprint B, cada fatia publica a API que expõe (OpenAPI) e os eventos que produz: `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4), `ClaimDecided` (F3). O `SuggestionValidated` é consumido pelo F5, que envia o aviso (US-17). Uma alteração a um contrato publicado obriga a avisar quem o consome.
+3. **Ninguém espera pelo trabalho de outra fatia: usa dados de teste ou um stub.** O F4 testa com eventos falsos antes de o F1 e o F2 estarem prontos, o F3 parte de sugestões criadas por seed e o F5 consome um `SuggestionValidated` simulado.
 4. **Cada fatia trata dos seus dados.** Só escreve nas suas tabelas; aos dados das outras acede por API ou por evento, nunca diretamente.
 5. **O que é transversal tem um dono, mas segue regras comuns.** O F2 define o formato dos logs e do correlation ID, o F3 os health checks e o F5 o CI. Cada fatia aplica essas regras ao seu próprio código.
 
@@ -227,11 +227,11 @@ Como vigilante, quero ver as possíveis correspondências de cada objeto e de ca
 - A sugestão é apresentada como "possível correspondência", nunca como confirmação.
 - Só o vigilante vê as sugestões. O dono recebe apenas o aviso para ir ao balcão (US-17), sem nenhum detalhe do objeto encontrado.
 - Na triagem, o vigilante vê do registo de perda só a descrição, a categoria, o local e a data, sem o nome nem o email do dono; a identidade só aparece quando a pessoa vem ao balcão (US-20).
-- Cada consulta de um registo de perda pelo vigilante fica na auditoria (US-03, T-09).
+- No Sprint C, com a auditoria (US-03), cada consulta de um registo de perda pelo vigilante passa a ficar registada (T-09).
 
 **US-13 · Correspondência por regras como baseline e fallback · 5 · Must · B · F4**
 Como vigilante, quero que a correspondência continue quando a IA está indisponível para que o serviço não pare.
-- Regras: mesma categoria, local próximo, janela temporal e palavras-chave em comum.
+- Regras: mesma categoria, local próximo, janela temporal e palavras-chave em comum. Um local marcado como aproximado (US-30) conta menos.
 - Se o fornecedor de IA falhar ou exceder o tempo limite, usa as regras e marca a origem.
 - A interface indica "sugestões sem IA" enquanto o fallback está ativo.
 - As mesmas regras servem de baseline na avaliação (EV-02).
@@ -241,6 +241,7 @@ Como vigilante, quero validar uma sugestão antes de o dono ser avisado, ou marc
 - Nenhuma sugestão gera um aviso automático, mesmo com pontuação alta: o aviso (US-17) só sai depois de o vigilante a validar.
 - O registo de perda só passa a "Possível correspondência" quando a sugestão é validada; até lá o dono continua a ver "Aberto", para o estado não revelar que há algo parecido em custódia (FB-01, T-19).
 - A triagem usa a mesma vista sem identidade do dono da US-12.
+- A validação gera o código do caso e publica o evento `SuggestionValidated`.
 - A rejeição é guardada e usada como dado de avaliação.
 
 **US-15 · Proteger o prompt e os dados pessoais · 3 · Must · B · F4**
@@ -264,7 +265,7 @@ Como vigilante, quando uma descrição é demasiado vaga para distinguir objetos
 
 **US-17 · Notificar por email uma possível correspondência · 5 · Must · B · F5**
 Como quem perdeu um objeto, quero ser avisado por email quando houver uma possível correspondência para ir ao balcão o quanto antes.
-- Disparado de forma assíncrona depois de o vigilante validar a sugestão (US-14), nunca diretamente pelo evento `MatchSuggested`.
+- Disparado de forma assíncrona pelo evento `SuggestionValidated`, depois de o vigilante validar a sugestão (US-14), nunca diretamente pelo `MatchSuggested`.
 - Retries com backoff; ao falhar sempre, a mensagem vai para uma dead-letter queue e fica visível nos logs.
 - Não envia duas vezes a mesma notificação (idempotência).
 - O email não contém detalhes do objeto: diz só que pode haver correspondência, onde e quando ir ao balcão, e tem um link para a aplicação. Inclui o código do caso, que a pessoa mostra no balcão (US-20). Avisa que a plataforma nunca pede passwords nem pagamentos.

@@ -1,6 +1,6 @@
 # Visão do produto
 
-**Estado:** Rascunho · **Responsável:** Lourenço Mendes (comunidade-alvo, problema e evidência), Leonardo Gomes (restantes secções) · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Lourenço Mendes (comunidade-alvo, problema e evidência), Leonardo Gomes (restantes secções) · **Última revisão:** 2026-11-01
 
 ## Visão
 
@@ -102,7 +102,7 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 
 - **Quem usa:** os membros da comunidade usam o serviço sem pagar. Cobrar a quem perdeu um objeto criaria uma barreira e iria contra o objetivo de devolver mais objetos.
 - **Quem paga:** o ISEP, como serviço interno, à semelhança de outros serviços do campus.
-- **Custos:** alojamento, email e modelo de linguagem: hardware, se for local, ou pedidos, se for externo (ADR-001, em proposta). A alternativa por regras permite funcionar sem IA se o custo for um problema.
+- **Custos:** alojamento, email e o hardware para o modelo de linguagem, que é local (ADR-001, aceite). A alternativa por regras permite funcionar sem IA se o custo for um problema.
 - **Referência de mercado:** a FoundFastApp publica 5 000 USD/ano por localização, e a Pixit começa em 35 USD/utilizador/mês.
 - **Para onde pode crescer:** outras faculdades com o mesmo problema, como as do P.Porto. Exigiria adaptar o produto ao processo de cada uma.
 

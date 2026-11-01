@@ -5,7 +5,7 @@
   </bpmn:collaboration>
   <bpmn:process id="Process_BalcaoSemAviso" name="Ir ao balcão sem ter recebido aviso" isExecutable="false">
     <bpmn:laneSet id="LaneSet_Atores">
-      <bpmn:lane id="Lane_Pessoa" name="Membro ou visitante">
+      <bpmn:lane id="Lane_Pessoa" name="Membro">
         <bpmn:flowNodeRef>Start_Vai</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_Descrever</bpmn:flowNodeRef>
       </bpmn:lane>
