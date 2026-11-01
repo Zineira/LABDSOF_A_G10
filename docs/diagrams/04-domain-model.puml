@@ -18,7 +18,7 @@ class LostReport <<Aggregate root>> {
   ItemDescription description
   SpaceRef location
   TimeDescription lostAt
-  String details
+  String additionalDescription
   ReportSource source
   LostReportStatus status
   DateTime lastActivityAt
@@ -28,7 +28,7 @@ class FoundItem <<Aggregate root>> {
   FoundItemId id
   CustodyCode custodyCode
   UserId registeredBy
-  UserId handedInBy
+  UserId [0..1] handedInBy
   ItemDescription description
   PrivateDetails privateDetails
   SpaceRef foundLocation
@@ -48,12 +48,18 @@ class MatchSuggestion <<Aggregate root>> {
   MatchOrigin origin
   String modelVersion
   SuggestionStatus status
+  UserId [0..1] validatedBy
+  DateTime [0..1] validatedAt
+  CaseCode [0..1] caseCode
 }
 
 class DeskConfirmation <<Aggregate root>> {
   DeskConfirmationId id
-  MatchSuggestionId suggestion
-  CaseCode caseCode
+  FoundItemId foundItem
+  LostReportId lostReport
+  MatchSuggestionId [0..1] suggestion
+  CaseCode [0..1] caseCode
+  Boolean withoutNotice
   UserId guard
   ConfirmationResult result
   String rejectionReason
@@ -100,11 +106,36 @@ class Space <<Entity>> {
   String room
 }
 
+class Category <<Aggregate root>> {
+  CategoryId id
+  String name
+}
+
+class ItemAttributes <<Value object>> {
+  String type
+  String color
+  String brand
+  String features
+  AttributeOrigin origin
+}
+
+class MatchingProjection <<Read model>> {
+  String category
+  String description
+  String location
+  String date
+}
+
+class Thanks <<Aggregate root>> {
+  DeskConfirmationId handover
+}
+
 User "1" --> "0..*" LostReport : regista (assistente ou formulário)
 User "1" --> "0..*" FoundItem : regista (vigilante)
 LostReport "1" --> "0..*" MatchSuggestion : recebe
 FoundItem "1" --> "0..*" MatchSuggestion : aparece em
-MatchSuggestion "1" --> "0..1" DeskConfirmation : confirmada no balcão
+MatchSuggestion "0..1" --> "0..1" DeskConfirmation : confirmada no balcão
+FoundItem "1" --> "0..*" DeskConfirmation : confirmado no balcão
 DeskConfirmation "1" *-- "0..1" Handover : termina com
 FoundItem "0..*" --> "1" DropOffPoint : guardado em
 LostReport "1" --> "0..*" DetailsRequest : pedidos de detalhe
@@ -112,4 +143,10 @@ LostReport ..> Space
 FoundItem ..> Space
 User "1" --> "0..*" Notification : recebe
 User "1" --> "0..*" AuditEntry : gera
+Category "1" --> "0..*" LostReport : categoria
+Category "1" --> "0..*" FoundItem : categoria
+LostReport ..> ItemAttributes : atributos (US-11)
+FoundItem ..> ItemAttributes : atributos (US-11)
+MatchingProjection ..> MatchSuggestion : compara
+DeskConfirmation "1" --> "0..1" Thanks : agradecimento (Sprint C)
 @enduml

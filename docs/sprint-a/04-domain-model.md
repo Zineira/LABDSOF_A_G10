@@ -32,7 +32,7 @@ classDiagram
         ItemDescription description
         SpaceRef location
         TimeDescription lostAt
-        String details
+        String additionalDescription
         ReportSource source
         LostReportStatus status
         DateTime lastActivityAt
@@ -43,7 +43,7 @@ classDiagram
         FoundItemId id
         CustodyCode custodyCode
         UserId registeredBy
-        UserId handedInBy
+        Optional~UserId~ handedInBy
         ItemDescription description
         PrivateDetails privateDetails
         SpaceRef foundLocation
@@ -64,13 +64,19 @@ classDiagram
         MatchOrigin origin
         String modelVersion
         SuggestionStatus status
+        Optional~UserId~ validatedBy
+        Optional~DateTime~ validatedAt
+        Optional~CaseCode~ caseCode
     }
 
     class DeskConfirmation {
         <<Aggregate root>>
         DeskConfirmationId id
-        MatchSuggestionId suggestion
-        CaseCode caseCode
+        FoundItemId foundItem
+        LostReportId lostReport
+        Optional~MatchSuggestionId~ suggestion
+        Optional~CaseCode~ caseCode
+        Boolean withoutNotice
         UserId guard
         ConfirmationResult result
         String rejectionReason
@@ -123,11 +129,40 @@ classDiagram
         String room
     }
 
+    class Category {
+        <<Aggregate root>>
+        CategoryId id
+        String name
+    }
+
+    class ItemAttributes {
+        <<Value object>>
+        String type
+        String color
+        String brand
+        String features
+        AttributeOrigin origin
+    }
+
+    class MatchingProjection {
+        <<Read model>>
+        String category
+        String description
+        String location
+        String date
+    }
+
+    class Thanks {
+        <<Aggregate root>>
+        DeskConfirmationId handover
+    }
+
     User "1" --> "0..*" LostReport : regista (assistente ou formulário)
     User "1" --> "0..*" FoundItem : regista (vigilante)
     LostReport "1" --> "0..*" MatchSuggestion : recebe
     FoundItem "1" --> "0..*" MatchSuggestion : aparece em
-    MatchSuggestion "1" --> "0..1" DeskConfirmation : confirmada no balcão
+    MatchSuggestion "0..1" --> "0..1" DeskConfirmation : confirmada no balcão
+    FoundItem "1" --> "0..*" DeskConfirmation : confirmado no balcão
     DeskConfirmation "1" *-- "0..1" Handover : termina com
     FoundItem "0..*" --> "1" DropOffPoint : guardado em
     LostReport "1" --> "0..*" DetailsRequest : pedidos de detalhe
@@ -135,6 +170,12 @@ classDiagram
     FoundItem ..> Space
     User "1" --> "0..*" Notification : recebe
     User "1" --> "0..*" AuditEntry : gera
+    Category "1" --> "0..*" LostReport : categoria
+    Category "1" --> "0..*" FoundItem : categoria
+    LostReport ..> ItemAttributes : atributos (US-11)
+    FoundItem ..> ItemAttributes : atributos (US-11)
+    MatchingProjection ..> MatchSuggestion : compara
+    DeskConfirmation "1" --> "0..1" Thanks : agradecimento (Sprint C)
 ```
 
 Fonte em PlantUML: [`04-domain-model.puml`](../diagrams/04-domain-model.puml).
@@ -159,11 +200,12 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 |---|---|---|---|
 | Identidade e auditoria | Quem é o utilizador, que papel tem, registo de ações sensíveis | `User`, `AuditEntry` | F2 |
 | Perdas | Registo de perdas pelo assistente ou formulário, e acompanhamento | `LostReport`, `DetailsRequest` | F1 |
-| Custódia | Objetos encontrados, locais de entrega, retenção | `FoundItem`, `DropOffPoint` | F2 (registo), F3 (retenção) |
+| Custódia | Objetos encontrados, locais de entrega, categorias, retenção | `FoundItem`, `DropOffPoint`, `Category` | F2 (registo), F3 (retenção) |
 | Espaços | Cópia local do catálogo de espaços do ISEP (sistema externo simulado) | `Space` | F1 |
-| Correspondência | Candidatos, pontuação (IA ou regras), sugestões para o vigilante | `MatchSuggestion` | F4 |
+| Correspondência | Candidatos, pontuação (IA ou regras), sugestões para o vigilante validar | `MatchingProjection` (worker), `MatchSuggestion` | F4 |
 | Confirmação e entrega | Confirmação de posse no balcão e entrega | `DeskConfirmation` (com `Handover`) | F3 |
 | Notificações | Aviso ao membro, sem detalhes do objeto | `Notification` | F5 |
+| Participação | Agradecimento a quem entregou o objeto (Sprint C) | `Thanks` | F1 |
 
 ## Entidades e value objects
 
@@ -173,21 +215,26 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 | `Role` | Value object | `MEMBER`, `GUARD` (vigilante ou funcionário que guarda os objetos), `ADMIN` | Não |
 | `LostReport` | Aggregate root | Registo de que um membro perdeu um objeto (US-05, US-31). Só o dono o vê | Sim (dono, texto livre) |
 | `ReportSource` | Value object | `ASSISTANT` ou `FORM` | Não |
-| `FoundItem` | Aggregate root | Objeto entregue no balcão (US-08). Os membros nunca o veem | Pode ter (fotos, nome num cartão) |
+| `additionalDescription` | Atributo de `LostReport` | O que a pessoa acrescenta para descrever o objeto (cor, marca, autocolantes, conteúdo). É a resposta à pergunta dos detalhes do assistente; nunca vai para o modelo de linguagem. Não são dados pessoais nem os `PrivateDetails` do objeto encontrado | Pode ter |
+| `FoundItem` | Aggregate root | Objeto entregue no balcão (US-08). Os membros nunca o veem. `handedInBy` é opcional: quem entrega pode não ter conta ou não querer ficar registado | Pode ter (fotos, nome num cartão) |
 | `PrivateDetails` | Value object | Marcas, conteúdo, número de série. Só o vigilante os vê. Nunca vão para o modelo de linguagem nem são pedidos online | Pode ter |
 | `ItemDescription` | Value object | Categoria, objeto e descrição | Pode ter |
+| `Category` | Aggregate root | Categoria do objeto (cartões, periféricos, carregadores, guarda-chuvas…), gerida pelo administrador; no MVP vem de um seed | Não |
+| `ItemAttributes` | Value object | Tipo, cor, marca e características extraídos pela IA ou introduzidos por uma pessoa, com a origem (`AI` ou `HUMAN`) (US-11) | Não |
 | `TimeDescription` | Value object | Hora ou intervalo, como a pessoa o disse ("ontem à tarde") | Não |
 | `SpaceRef` / `Space` | Value object / Entity | Edifício e sala do catálogo de espaços. Se o catálogo falhar, texto livre assinalado (US-30) | Não |
 | `DropOffPoint` | Entity | Local de entrega e custódia, com horário (Bloco B, Portaria H). Configurado pelo administrador (US-32) | Não |
 | `CustodyCode` | Value object | Código para etiquetar o objeto (US-08) | Não |
-| `MatchSuggestion` | Aggregate root | Par (perda, encontrado) com pontuação, explicação e origem (`AI` ou `RULES`). Só o vigilante a vê (US-12) | Não (só referências) |
-| `DeskConfirmation` | Aggregate root | Resultado da confirmação de posse no balcão (US-20, US-21) | Sim |
-| `CaseCode` | Value object | Código do caso que vem no aviso, que a pessoa mostra no balcão e que a entrega exige. Substitui um código de levantamento separado (US-17, US-20, US-21) | Não |
+| `MatchingProjection` | Read model (worker) | Cópia só com os campos públicos de perdas e objetos, que o worker usa para calcular candidatos. Sem identidade nem `PrivateDetails` | Não |
+| `MatchSuggestion` | Aggregate root | Par (perda, encontrado) com pontuação, explicação e origem (`AI` ou `RULES`). Só o vigilante a vê (US-12). Guarda quem a validou e quando, e o código do caso gerado na validação (US-14) | Não (só referências) |
+| `DeskConfirmation` | Aggregate root | Resultado da confirmação de posse no balcão (US-20, US-21). Liga sempre ao objeto e à perda; a sugestão e o código do caso são opcionais, porque a pessoa pode vir ao balcão sem aviso e o caso ser aberto a partir do inventário (`withoutNotice`) | Sim |
+| `CaseCode` | Value object | Gerado quando o vigilante valida a sugestão. Vem no aviso, a pessoa mostra-o no balcão e a entrega exige-o, exceto num caso aberto sem aviso. Substitui um código de levantamento separado (US-17, US-20, US-21) | Não |
 | `IdentityCheck` | Value object | Que a identidade foi confirmada e como (ex.: cartão do ISEP), sem copiar o número do documento | Não |
 | `Handover` | Entity (dentro de `DeskConfirmation`) | Registo da entrega (US-24) | Sim |
 | `DetailsRequest` | Entity | Pedido genérico de mais detalhes ao dono, sem informação do objeto encontrado (US-33) | Não |
 | `Notification` | Aggregate root | Aviso a enviar, com tentativas e chave de deduplicação (US-17) | Sim (destinatário) |
 | `AuditEntry` | Aggregate root | Registo imutável de ações sensíveis (US-03) | Sim (ator) |
+| `Thanks` | Aggregate root | Agradecimento a quem entregou o objeto, depois da entrega (US-28, Sprint C) | Não |
 
 ## Regras de negócio
 
@@ -212,7 +259,7 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 
 **Confirmação e entrega**
 
-11. Só se entrega um objeto depois de uma `DeskConfirmation` aprovada, com perguntas sobre os detalhes privados e identidade confirmada.
+11. Só se entrega um objeto depois de uma `DeskConfirmation` aprovada, com perguntas sobre os detalhes privados e identidade confirmada. Com aviso, a entrega exige o código do caso; sem aviso, o vigilante abre o caso a partir do inventário e a entrega fica registada como «sem aviso» (US-20, US-24).
 12. Rejeitar exige motivo, e o objeto continua em custódia.
 13. Um objeto só pode ter uma confirmação aprovada. Na entrega: o objeto passa a `HANDED_OVER`, a perda a `RESOLVED` e as outras sugestões desse objeto a `OBSOLETE`.
 14. Ver detalhes privados, consultar um registo de perda, confirmar ou rejeitar a posse, entregar e pedir detalhes geram sempre um `AuditEntry` (US-03, T-09).
@@ -223,13 +270,13 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 
 ## Ciclo de vida
 
-Os estados seguem o [backlog](09-product-backlog.md#abstração-do-produto) (versão alinhada com o FB-01, PR #89).
+Os estados seguem o [backlog](09-product-backlog.md#abstração-do-produto), alinhado com o FB-01.
 
 | Entidade | Estados | Transições | Quem as faz |
 |---|---|---|---|
-| `LostReport` | `OPEN` (Aberto), `POSSIBLE_MATCH` (Possível correspondência), `RESOLVED`, `CANCELLED`, `EXPIRED` | `OPEN → POSSIBLE_MATCH` quando o dono é avisado · `POSSIBLE_MATCH → OPEN` se a posse for rejeitada · `POSSIBLE_MATCH → RESOLVED` na entrega · `→ CANCELLED` pelo dono · `→ EXPIRED` sem atividade | Sistema, vigilante, dono |
+| `LostReport` | `OPEN` (Aberto), `POSSIBLE_MATCH` (Possível correspondência), `RESOLVED`, `CANCELLED`, `EXPIRED` | `OPEN → POSSIBLE_MATCH` quando o vigilante valida a sugestão e o dono é avisado (até lá o dono vê «Aberto») · `POSSIBLE_MATCH → OPEN` se a posse for rejeitada · `POSSIBLE_MATCH → RESOLVED` na entrega · `→ CANCELLED` pelo dono · `→ EXPIRED` sem atividade | Sistema, vigilante, dono |
 | `FoundItem` | `PENDING_CONFIRMATION`, `IN_CUSTODY` (Em custódia), `IN_CONFIRMATION` (Em confirmação), `HANDED_OVER` (Entregue), `DONATED`, `DISCARDED` | `PENDING_CONFIRMATION → IN_CUSTODY` quando o vigilante recebe · `IN_CUSTODY → IN_CONFIRMATION` ao abrir o caso no balcão · `IN_CONFIRMATION → IN_CUSTODY` se rejeitada · `IN_CONFIRMATION → HANDED_OVER` na entrega · `IN_CUSTODY → DONATED/DISCARDED` no fim da retenção | Vigilante, sistema |
-| `MatchSuggestion` | `PROPOSED`, `CONFIRMED` (Confirmada no balcão), `REJECTED`, `OBSOLETE` | `PROPOSED → REJECTED` pelo vigilante ("não corresponde") · `PROPOSED → CONFIRMED` com a posse aprovada · `→ OBSOLETE` quando a perda ou o objeto deixa de estar ativo | Vigilante, sistema |
+| `MatchSuggestion` | `PROPOSED`, `CONFIRMED` (Confirmada no balcão), `REJECTED`, `OBSOLETE` | `PROPOSED → REJECTED` pelo vigilante ("não corresponde") · `PROPOSED` validada pelo vigilante gera o código do caso e o aviso, e fica com `validatedBy` e `validatedAt` · `PROPOSED → CONFIRMED` com a posse aprovada · `→ OBSOLETE` quando a perda ou o objeto deixa de estar ativo | Vigilante, sistema |
 | `DeskConfirmation` | `APPROVED`, `REJECTED`, `HANDED_OVER` | `APPROVED → HANDED_OVER` na entrega | Vigilante |
 | `Notification` | `PENDING`, `SENT`, `FAILED` | `PENDING → SENT` · `PENDING → FAILED` depois das tentativas (dead-letter queue) | Sistema |
 
@@ -258,9 +305,10 @@ Retenção e eliminação: ver [12-security-and-privacy.md](12-security-and-priv
 | Agregado | Componente dono | Consistência necessária | Justificação |
 |---|---|---|---|
 | `User`, `AuditEntry` | API (serviço de casos) | Forte | O papel decide o que cada um pode fazer. A auditoria não pode perder registos |
-| `LostReport`, `FoundItem`, `DropOffPoint`, `Space`, `DetailsRequest` | API (serviço de casos) | Forte | O estado de um objeto não pode ficar ambíguo |
+| `LostReport`, `FoundItem`, `DropOffPoint`, `Space`, `Category`, `DetailsRequest`, `Thanks` | API (serviço de casos) | Forte | O estado de um objeto não pode ficar ambíguo |
 | `DeskConfirmation` (com `Handover`) | API (serviço de casos) | Forte | Não entregar o mesmo objeto duas vezes (regra 13): confirmação e entrega numa transação, com controlo de concorrência otimista sobre o `FoundItem` |
-| `MatchSuggestion` | Worker de IA (módulo de correspondência) | Eventual | Uma sugestão que chega segundos ou minutos depois não prejudica ninguém, porque o vigilante a revê antes de avisar o dono |
+| `MatchingProjection` | Worker de IA (módulo de correspondência) | Eventual | Atualizada pelos eventos; pode ser reconstruída a partir dos registos |
+| `MatchSuggestion` | Criada pelo worker (`MatchSuggested`) e guardada pela API, onde o vigilante a valida ou rejeita | Eventual na criação, forte na validação | Uma sugestão que chega segundos ou minutos depois não prejudica ninguém, porque o vigilante a valida antes de avisar o dono. A validação gera o código do caso numa transação da API |
 | `Notification` | API (módulo de notificações) | Eventual | Envio em segundo plano, com novas tentativas e sem duplicados |
 
 O worker recebe apenas o necessário para comparar (categoria, descrição, local, hora). Nunca recebe `PrivateDetails`, fotos nem dados do utilizador (US-15, T-05).
