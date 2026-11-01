@@ -4,7 +4,7 @@
 
 > A IA tem de responder a uma necessidade demonstrada (ver `../research/`), não apenas cumprir um requisito técnico. Conteúdo incerto gerado pela IA não pode ser apresentado como facto verificado.
 
-Entregável 6 do Sprint A (secção 7.1.2 do enunciado). As histórias referidas estão em [09-product-backlog.md](09-product-backlog.md) e as ameaças (T-n) em [12-security-and-privacy.md](12-security-and-privacy.md). C1 é a [chamada com o Bloco B](../research/entrevista-c1-bloco-b.md) e E-n a [evidência do problema](01-product-vision.md#evidência-do-problema).
+Entregável 6 do Sprint A (secção 7.1.2 do enunciado). As histórias referidas estão em [09-product-backlog.md](09-product-backlog.md) e as ameaças (T-n) em [12-security-and-privacy.md](12-security-and-privacy.md). C1 é a [chamada com o Bloco B](../research/entrevista-c1-bloco-b.md), I1 o [inquérito aos estudantes](../research/README.md#inquéritos) e E-n a [evidência do problema](01-product-vision.md#evidência-do-problema).
 
 ## Workflow proposto
 
@@ -42,15 +42,15 @@ flowchart LR
 | **Entrada** | A categoria, a descrição, o local e a data dos registos de perda e dos objetos encontrados. Sem identidade e sem os detalhes privados (US-15) |
 | **Saída** | Atributos estruturados (tipo, cor, marca, características), marcados como "sugerido pela IA", e uma lista de candidatos com pontuação, explicação e origem (IA ou regras) |
 | **Quem usa o resultado** | Só o vigilante. O membro recebe apenas um aviso de que pode haver correspondência e de que deve ir ao balcão (US-17) |
-| **Decisão humana** | O vigilante corrige atributos (US-11), rejeita sugestões (US-14) e confirma ou rejeita a posse no balcão (US-21). Nenhuma entrega acontece sem essa confirmação |
+| **Decisão humana** | O vigilante corrige atributos (US-11), valida ou rejeita cada sugestão antes de o dono ser avisado (US-14) e confirma ou rejeita a posse no balcão (US-21). Nenhuma entrega acontece sem essa confirmação |
 | **Síncrono ou assíncrono** | Assíncrono: o worker consome `LostItemReported` e `FoundItemRegistered` do broker e publica `MatchSuggested` |
 
 ## Necessidade e valor esperado
 
 **Necessidade demonstrada**
 
-- No ISEP os objetos são guardados sem registo, em vários locais, e a procura é só presencial [C1]. Quem perdeu volta à portaria várias vezes sem saber se o objeto apareceu: num dos relatos, cerca de uma vez por dia durante uma semana (E6).
-- Para cruzar perdas com objetos encontrados é preciso comparar descrições livres, escritas por pessoas diferentes e com palavras diferentes ("carregador" e "transformador com cabo USB-C", "chapéu de chuva" e "guarda-chuva"). Os objetos mais comuns são parecidos entre si: cartões, periféricos, carregadores e guarda-chuvas [C1].
+- No ISEP os objetos são guardados sem registo, em vários locais, e a procura é só presencial [C1]. Quem perdeu só sabe se o objeto apareceu indo perguntar, e muitas vezes não o recupera: 10 dos 19 inquiridos que perderam algo não o recuperaram [I1].
+- Para cruzar perdas com objetos encontrados é preciso comparar descrições livres, escritas por pessoas diferentes e com palavras diferentes ("carregador" e "transformador com cabo USB-C", "chapéu de chuva" e "guarda-chuva"). Os objetos mais comuns são parecidos entre si: cartões, periféricos, carregadores e guarda-chuvas no Bloco B [C1], e chaves, roupa e garrafas entre os estudantes [I1].
 - Registar tem de ser rápido para quem guarda os objetos, que hoje não regista nada [C1], e para quem perdeu, que hoje não tem onde registar (E3).
 
 **Valor esperado face ao processo sem IA**
@@ -72,7 +72,7 @@ Se a avaliação mostrar que a IA não melhora as regras, a correspondência fic
 | Conteúdo nocivo ou inadequado | Baixo | O único texto livre gerado é a pergunta sobre os detalhes, aceite só se for uma pergunta com até 300 caracteres; as outras perguntas e todas as mensagens de estado são fixas; a explicação das sugestões só a vê o vigilante | Se a pergunta gerada for rejeitada, usa-se uma pergunta fixa |
 | Enviesamento e tratamento injusto | Sim | Quem escreve de forma diferente (português informal, abreviaturas, erros, inglês de estudantes em mobilidade) pode ter piores sugestões. O dataset inclui estas variantes e os resultados são reportados por grupo; as regras continuam a correr como rede de segurança; o vigilante vê sempre o inventário completo (US-26) e não depende só das sugestões | O formulário (US-31) está sempre disponível como alternativa ao assistente |
 | Proveniência da informação | Sim | Cada sugestão guarda a origem (IA ou regras), o modelo e a versão do prompt; os atributos guardam se foram introduzidos por uma pessoa ou sugeridos pela IA | "Sugerido pela IA" nos atributos; "sugestões sem IA" quando o fallback está ativo |
-| Correção pelo utilizador | Sim | O membro corrige o resumo antes de gravar e edita o registo depois (US-07); o vigilante corrige atributos (US-11) e rejeita sugestões (US-14). As correções e rejeições ficam guardadas e entram na avaliação | Os campos sugeridos são editáveis na interface |
+| Correção pelo utilizador | Sim | O membro corrige o resumo antes de gravar e edita o registo depois (US-07); o vigilante corrige atributos (US-11) e valida ou rejeita sugestões (US-14). As correções e rejeições ficam guardadas e entram na avaliação | Os campos sugeridos são editáveis na interface |
 | Aprovação humana para ações com consequências | Sim | A única ação com consequências é a entrega, que exige a confirmação do vigilante no balcão (US-21, US-24). O aviso ao membro diz apenas que pode haver correspondência | O aviso pede para ir ao balcão confirmar, sem prometer que o objeto é dele |
 
 ## Abordagem de avaliação
@@ -84,7 +84,7 @@ A avaliação é feita offline, antes do uso real, e repetida no Sprint C (EV-02
 | | |
 |---|---|
 | **Origem** | Criado pela equipa (EV-01). É sintético: não usa dados pessoais nem relatos reais além dos já anonimizados na research |
-| **Tamanho e âmbito** | Proposta: 150 registos de perda e 150 objetos encontrados, dos quais 100 formam pares verdadeiros; 40 conversas com o assistente; 20 casos adversos. Cobre as categorias mais comuns [C1], locais reais do ISEP e descrições com sinónimos, abreviaturas, erros, inglês e pouco detalhe |
+| **Tamanho e âmbito** | Proposta: 150 registos de perda e 150 objetos encontrados, dos quais 100 formam pares verdadeiros; 40 conversas com o assistente; 20 casos adversos. Cobre as categorias mais comuns [C1][I1] (chaves, roupa, garrafas, guarda-chuvas, carregadores, cartões e periféricos), locais reais do ISEP e descrições com sinónimos, abreviaturas, erros, inglês e pouco detalhe |
 | **Limitações** | Escrito pela equipa, por isso pode ser mais "limpo" do que a realidade; não sabemos a proporção real de cada categoria nem o volume de objetos, porque hoje não há registo [C1]; não inclui fotos |
 
 ### Casos de avaliação
@@ -122,7 +122,7 @@ Os critérios são propostas da equipa, a rever com os resultados da primeira ex
 | | Descrição |
 |---|---|
 | **Baseline** (para comparar com a IA) | Correspondência por regras (US-13): mesma categoria, local próximo, janela temporal e palavras-chave em comum. Para o assistente, a baseline é o formulário (US-31), comparado no teste de usabilidade (EV-03) |
-| **Fallback** (o workflow continua sem IA) | Se o modelo não responder ou exceder o tempo limite, o assistente continua com perguntas fixas e a correspondência passa a regras, com a origem marcada. Se o worker estiver em baixo, o membro usa o formulário e os eventos esperam no broker. Já demonstrado no walking skeleton ([13-walking-skeleton.md](13-walking-skeleton.md)) |
+| **Fallback** (o workflow continua sem IA) | Se o modelo não responder ou exceder o tempo limite, o assistente continua com perguntas fixas e a correspondência passa a regras, com a origem marcada. Se o worker estiver em baixo, o membro usa o formulário e os eventos esperam no broker. O formulário e as regras ficam sempre disponíveis também para quem não quer IA: 15% dos inquiridos (6 de 41) rejeitam a sugestão automática, mesmo com confirmação humana [I1]. Já demonstrado no walking skeleton ([13-walking-skeleton.md](13-walking-skeleton.md)) |
 
 ## Limitações conhecidas
 
@@ -138,6 +138,8 @@ Os critérios são propostas da equipa, a rever com os resultados da primeira ex
 
 | Decisão | Opções | Onde fica |
 |---|---|---|
-| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), proposto: modelo local. Falta a equipa aceitá-lo e decidir se a correspondência usa o mesmo modelo |
-| Quando é enviado o aviso ao membro | Proposta: só depois de o vigilante ver a sugestão e não a rejeitar, para que um falso positivo não leve ninguém ao balcão sem razão. Custo: o aviso depende de o vigilante rever as sugestões a tempo da meta M3 | Regra 9 do [modelo de domínio](04-domain-model.md) e US-17; a confirmar no refinement |
+| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), aceite pela equipa a 2026-11-01: modelo local. Falta decidir se a correspondência usa o mesmo modelo |
 | Limiar de pontuação para sugerir | A fixar com os resultados da primeira avaliação | Relatório EV-02 |
+| Vários candidatos para a mesma perda ou o mesmo objeto | Mostrar ao vigilante só o melhor candidato, ou os 3 primeiros ordenados pela pontuação (como no Recall@3). Em qualquer caso, só é avisado o dono da sugestão que o vigilante validar, e nunca mais do que um por objeto | Relatório EV-02 e refinement da US-14 |
+
+Já decidido: o aviso ao membro só sai depois de o vigilante validar a sugestão (US-14, US-17), para que um falso positivo não leve ninguém ao balcão sem razão. O custo é o aviso depender de o vigilante validar as sugestões a tempo da meta M3.
