@@ -1,6 +1,6 @@
 # Âmbito do Sprint B (1.º de desenvolvimento; Sprint 2 no enunciado)
 
-**Estado:** Rascunho · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
+**Estado:** Concluído (Sprint A) · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
 
 ## Objetivo do sprint
 
