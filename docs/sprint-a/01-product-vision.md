@@ -27,7 +27,7 @@ Hoje, quem encontra um objeto no ISEP entrega-o num dos locais onde se guardam o
 **Quem sofre com isto:**
 
 - **Quem perde** muitas vezes só dá pela falta horas ou dias depois e não sabe onde perdeu o objeto. Para saber se foi entregue, tem de ir perguntar, e muitas vezes não o recupera: 10 de 19 não o recuperaram [E5][E6][E9].
-- **Quem encontra** não sabe a quem entregar nem se o objeto chega ao dono. [Hipótese] Por isso, muitas vezes deixa-o onde está.
+- **Quem encontra** não sabe a quem entregar nem se o objeto chega ao dono. Muitos publicam-no em grupos em vez de o entregar: 12 de 29 fizeram-no, e 3 deixaram-no onde estava [E9].
 - **Quem guarda os objetos** (funcionários e vigilantes) atende quem pergunta por eles sem registo do que está guardado, e confirma quem é o dono só com perguntas sobre o objeto [E10].
 
 **Consequências de não resolver:**
@@ -54,7 +54,7 @@ Separamos o que já está confirmado do que ainda é suposição. A pesquisa com
 | E6 | Um estudante perdeu um carregador numa sala de estudo e deu pela falta em duas horas. Foi à portaria quase todos os dias durante uma semana, e o carregador só lá apareceu ao fim dessa semana | Relato recolhido pela equipa ([research](../research/README.md#entrevistas)) | Relato informal (n=1) |
 | E7 | Os objetos que mais aparecem no Bloco B são cartões, periféricos, carregadores e guarda-chuvas | [Chamada com o Bloco B (C1)](../research/entrevista-c1-bloco-b.md), pergunta 6 | Evidência (relato de uma funcionária) |
 | E8 | Há publicações falsas em grupos de Facebook e páginas falsas de perdidos e achados | [Full Fact](https://fullfact.org/online/facebook-hoax-posts-deception/) | Evidência (outro contexto) |
-| E9 | 19 de 41 estudantes já perderam um objeto no ISEP, e 10 desses 19 não o recuperaram. 10 só deram pela falta no dia seguinte ou mais tarde, e nenhum foi ao balcão mais de uma vez | [Inquérito aos estudantes (I1)](../research/README.md#inquéritos), 41 respostas | Evidência (amostra de conveniência) |
+| E9 | 19 de 41 estudantes já perderam um objeto no ISEP, e 10 desses 19 não o recuperaram. 10 só deram pela falta no dia seguinte ou mais tarde, e nenhum dos 13 que responderam foi ao balcão mais de uma vez. Dos 29 que já encontraram um objeto, 12 publicaram-no em grupos e 3 deixaram-no onde estava | [Inquérito aos estudantes (I1)](../research/README.md#inquéritos), 41 respostas | Evidência (amostra de conveniência) |
 | E10 | No Bloco B não há registo dos objetos e a procura é só presencial. A posse confirma-se com perguntas sobre o objeto, os objetos ficam guardados até ao fim do semestre e há vários locais (Blocos B e H) | [Chamada com o Bloco B (C1)](../research/entrevista-c1-bloco-b.md), perguntas 1 a 4 e 7 | Evidência (relato de uma funcionária; não observado) |
 | E11 | Quantos objetos chegam aos locais de recolha e quantos voltam ao dono | Não há números, porque não há registo ([C1](../research/entrevista-c1-bloco-b.md), pergunta 5) | Suposição, por validar |
 

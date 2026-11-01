@@ -120,9 +120,9 @@ As notas sobre a verificação de cada fonte estão na [análise de concorrênci
 
 | Decisão | Baseada em | Onde ficou refletida |
 |---|---|---|
-| Medir o sucesso pela taxa de recuperação dos objetos, e não pelo número de idas ao balcão | I1: 53% de quem perdeu não recuperou o objeto, e ninguém foi ao balcão mais de uma vez | Proposta para as métricas de [01-product-vision.md](../sprint-a/01-product-vision.md) |
+| Medir o sucesso pela taxa de recuperação dos objetos, e não pelo número de idas ao balcão | I1: 53% de quem perdeu não recuperou o objeto, e nenhum dos 13 que responderam à pergunta 4 foi ao balcão mais de uma vez | Proposta para as métricas de [01-product-vision.md](../sprint-a/01-product-vision.md) |
 | O registo de perda aceita um intervalo de tempo e um local aproximado | I1: 10 de 19 só deram pela falta no dia seguinte ou mais tarde; R1 | Proposta para o registo de perda no [backlog](../sprint-a/09-product-backlog.md) |
-| Informar quem encontra sobre onde entregar e reavaliar a comunicação de objetos encontrados (US-09) | I1: 12 de 29 publicaram em grupos em vez de entregar | Proposta para o MVP e o backlog |
+| Divulgar onde entregar um objeto encontrado (US-32) nos grupos onde já se publicam objetos. A US-09 não muda, porque o objeto só entra na correspondência quando chega ao balcão | I1: 12 de 29 publicaram em grupos em vez de entregar | [Backlog](../sprint-a/09-product-backlog.md) (base em evidência) |
 | Manter o aviso ao dono no MVP | I1: 83% dão importância 4 ou 5 ao aviso | US-17, já no MVP |
 | A IA só sugere, a decisão final é sempre humana e há sempre uma alternativa sem IA | I1: 76% aceitam a sugestão automática com confirmação humana, mas 15% rejeitam-na | [11-responsible-ai.md](../sprint-a/11-responsible-ai.md) (baseline e fallback) |
 | Priorizar chaves, roupa, garrafas, guarda-chuvas e carregadores nas categorias e no dataset de avaliação | I1, pergunta 2; C1 | Dataset de avaliação (EV-01) |
@@ -164,7 +164,7 @@ Inquérito anónimo a estudantes do ISEP (I1), de 2026-10-30 a 2026-11-01, com *
 
 **O que aprendemos:**
 
-- **O principal problema é não recuperar o objeto,** e não ir várias vezes ao balcão: 53% de quem perdeu não o recuperou, e ninguém voltou ao balcão mais de uma vez. O relato R2 (uma ida por dia durante uma semana) é uma exceção.
+- **O principal problema é não recuperar o objeto,** e não ir várias vezes ao balcão: 53% de quem perdeu não o recuperou, e nenhum dos 13 que responderam à pergunta 4 voltou ao balcão mais de uma vez. O relato R2 (uma ida por dia durante uma semana) é uma exceção.
 - **Dá-se pela falta tarde:** 10 de 19 só no dia seguinte ou depois, como no relato R1. Muitas vezes, quem perdeu não sabe ao certo onde nem quando.
 - **Quem encontra divide-se:** tantos entregam num balcão como publicam em grupos, onde não há registo nem verificação.
 - **Os avisos são muito valorizados,** e a IA é aceite desde que a decisão final seja humana, mas uma minoria rejeita-a.
