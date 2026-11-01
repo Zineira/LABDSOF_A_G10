@@ -345,6 +345,7 @@ Como quem entrega objetos encontrados, quero ver quantos objetos ajudei a devolv
 Como membro, quero escolher o edifício e a sala de uma lista para que a correspondência por local seja fiável.
 - Os espaços vêm de um simulador do sistema de gestão de espaços do ISEP (integração externa).
 - Os dados são guardados em cache; se o sistema estiver indisponível ou devolver dados inválidos, usa a cache ou aceita texto livre e assinala-o.
+- Quem não sabe ao certo onde perdeu pode escolher só o edifício ou vários espaços; o local fica marcado como aproximado e a correspondência dá-lhe menos peso (US-05, US-13, US-15).
 
 ### EP-11 Plataforma e operação
 
