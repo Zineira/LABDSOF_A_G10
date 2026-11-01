@@ -1,6 +1,6 @@
 # Walking skeleton
 
-**Estado:** Rascunho · **Responsável:** Francisco Leal · **Última revisão:** 2026-10-30
+**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-11-01
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,7 @@ Os prompts, com exemplos de pergunta e resposta, estão em [`prompts.ts`](../../
 | Risco | Medida | Referência |
 |---|---|---|
 | O modelo inventa valores | O objeto, o local e a hora vindos do modelo só são aceites se as palavras com 3 ou mais letras estiverem na mensagem da pessoa, e o mesmo texto não preenche dois campos. O tipo vem das palavras «perdi» ou «encontrei» e, se faltarem, do modelo, sem esta verificação. A pergunta dos detalhes só é usada se for uma pergunta com até 300 caracteres | Enunciado 5.6.3 |
-| Texto enviado ao modelo | O modelo corre localmente, por isso nenhum texto sai da máquina. A resposta sobre os detalhes nunca é enviada ao modelo: fica guardada como a pessoa a escreveu (só cortada aos 500 caracteres) | T-05, US-15 |
+| Texto enviado ao modelo | O modelo corre localmente, por isso nenhum texto sai da máquina. Durante a conversa, a resposta sobre os detalhes não é enviada ao modelo: fica guardada como a pessoa a escreveu (só cortada aos 500 caracteres). Essa resposta faz parte da descrição da perda que a correspondência vai comparar no Sprint B, sem identidade. Os detalhes privados do objeto encontrado nunca vão para o modelo | T-05, US-15 |
 | Prompt injection | O texto da pessoa vai delimitado e marcado como dados; o Ollama obriga a resposta a seguir um esquema JSON; o modelo não tem ferramentas nem acesso à base de dados | T-06 |
 | Pedidos malformados ou com campos desconhecidos | DTOs validados com `class-validator` (`whitelist`) na API e no worker | T-15 |
 
@@ -74,6 +74,33 @@ Os prompts, com exemplos de pergunta e resposta, estão em [`prompts.ts`](../../
 | Worker em baixo | `POST /chat` responde 503 | Uma mensagem de erro que aponta para o formulário, que continua a funcionar |
 
 Os dois casos foram testados à mão a 2026-10-30, parando os containers. O CI corre sempre o assistente sem o Ollama ([Build e CI](#build-e-ci)).
+
+## Limitações
+
+O skeleton prova a ligação entre os componentes, e não o produto do MVP. Estas diferenças ficam resolvidas no Sprint B, salvo indicação em contrário:
+
+| Limitação | O que muda no produto |
+|---|---|
+| **Regista objetos encontrados pelo assistente.** Parece contrariar o FB-01, mas o registo não mostra nem consulta o inventário | Só quem guarda os objetos os regista (US-08). O assistente passa a registar só perdas (US-05) |
+| **Não tem login nem papéis.** Qualquer pessoa com o identificador pode ler um registo em `GET /lost-items/:id` | Login simulado e autorização por papel (US-01, US-02) |
+| **Grava no fim da conversa, sem resumo para confirmar** | A pessoa confirma o resumo antes de gravar (US-05) |
+| **Prompt injection:** no [teste do ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md#alternativas-consideradas), uma tentativa mudou o tipo e o objeto em todos os modelos testados. Sem o resumo, um valor errado pode ficar gravado | A salvaguarda é a confirmação humana, e não o modelo. Os casos adversos entram no dataset de avaliação (EV-01) |
+| **A pergunta dos detalhes não passa por um filtro de dados pessoais**, além do limite de 300 caracteres | Proteção do prompt e dos dados pessoais (US-15) |
+| **O texto do assistente e um comentário no código dizem que os detalhes servem para confirmar o dono.** A regra atual distingue a descrição da perda dos detalhes privados do objeto encontrado, que só quem guarda conhece | Texto e comentário a alinhar com a regra (US-05, US-15) |
+| **Sem correspondência, aviso nem balcão.** Não há broker, sugestões, email, confirmação de posse ou entrega | Jornada principal do Sprint B ([03-user-journeys.md](03-user-journeys.md)) |
+| **Latência com vários utilizadores por medir.** O modelo corre no processador, a 1 a 6 s por mensagem no teste do ADR-001 | Medir no EV-06 (Sprint C) |
+
+## Demo da review
+
+**Dizer antes de mostrar:** "O skeleton ainda regista objetos encontrados pelo assistente e não tem login. Isso muda no Sprint B: só quem guarda os objetos os regista, e os membros nunca os veem."
+
+**Preparar antes da review:** arrancar com `docker compose up --build` ([Deploy em containers](#deploy-em-containers)) e esperar que o `ollama-pull` termine, para o modelo já estar descarregado.
+
+1. Em <http://localhost:3000>, registar uma perda pelo formulário e abrir a página do registo criado.
+2. Em <http://localhost:3000/chat>, escrever «perdi a minha mochila azul na B201 ontem à tarde». O assistente só pergunta os detalhes. Responder, e o registo fica gravado.
+3. Correr `docker compose stop ollama` e iniciar uma nova conversa. Aparece o aviso de que a IA não está disponível, e a conversa chega ao fim com perguntas fixas.
+4. Correr `docker compose stop worker` e enviar outra mensagem. Aparece um erro que aponta para o formulário, e o formulário continua a funcionar.
+5. Correr `docker compose start ollama worker` para repor o sistema.
 
 ## Como correr
 
@@ -115,7 +142,7 @@ pnpm test        # unitários: API e worker
 pnpm test:e2e    # integração da API; precisa da base de dados a correr e das migrações aplicadas
 ```
 
-- **Worker:** a conversa com e sem modelo, a verificação contra valores inventados e a garantia de que os detalhes nunca vão para o modelo.
+- **Worker:** a conversa com e sem modelo, a verificação contra valores inventados e a garantia de que, durante a conversa, a resposta sobre os detalhes não vai para o modelo.
 - **API:** `POST /chat` grava a perda ou o objeto encontrado no fim da conversa, rejeita mensagens vazias e campos desconhecidos no rascunho, e responde 503 sem o worker. Nos testes de integração, o worker é substituído por um duplo, para testar a API e a base de dados sem depender do modelo.
 
 ### Build e CI

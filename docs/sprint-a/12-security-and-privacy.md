@@ -1,6 +1,6 @@
 # Avaliação de segurança e privacidade
 
-**Estado:** Rascunho · **Responsável:** Francisco Leal · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-11-01
 
 Entregável 9 do Sprint A (secção 7.1.2 do enunciado). Avalia o desenho proposto para o MVP: modelo de ameaças inicial, dados sensíveis, requisitos de controlo de acessos, medidas de minimização de dados e considerações de retenção.
 
@@ -18,17 +18,16 @@ Entregável 9 do Sprint A (secção 7.1.2 do enunciado). Avalia o desenho propos
 
 | Componente | O que faz | Dados pessoais |
 |---|---|---|
-| Frontend (Next.js) | Ecrãs do membro (conversa com o chatbot), do vigilante e do administrador. Só o servidor Next.js comunica com a API | Em trânsito |
-| Backend (NestJS) | Registos de perda, objetos encontrados, confirmações e entregas no balcão, autorização e auditoria | Sim |
-| Chatbot  | Conversa com o membro para recolher a descrição do que perdeu e cria o registo de perda. Não tem acesso ao inventário e nunca diz se há correspondência | Conversa |
-| Base de dados (PostgreSQL) | Persistência dos dados | Sim |
-| Broker de eventos | Transporta `LostItemReported`, `FoundItemRegistered`, `MatchSuggested` e `ClaimDecided` | Só IDs  |
-| Worker de correspondência | Extrai atributos e sugere correspondências com IA ou, em fallback, com regras | Descrições, sem identidade |
-| Notificações | Avisa o membro de que há uma possível correspondência e de que deve ir ao balcão | Email do destinatário |
-| Login  | Identifica o utilizador e o papel | Identidade |
-| Modelo de linguagem (Ollama, local, [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md)) | Corre o modelo na mesma máquina; nenhum texto sai da plataforma | Texto minimizado, sem identidade |
+| web (Next.js) | Páginas do membro (assistente, formulário e estado do registo), do vigilante e do administrador. Só o servidor Next.js chama a api | Em trânsito |
+| api (NestJS) | Registos de perda, objetos encontrados, confirmações e entregas no balcão, login simulado, notificações, auditoria e autorização por papel. Grava o registo de perda no fim da conversa | Sim |
+| worker (NestJS) | Conduz a conversa do assistente, sem acesso ao inventário e sem nunca dizer se há correspondência. No Sprint B, extrai atributos e calcula candidatos com IA ou, em fallback, com regras | Conversa e descrições, sem identidade |
+| PostgreSQL | Um schema por componente: `cases` (api) e `matching` (worker). O worker só escreve no seu schema, a projeção e as pontuações; as sugestões publicadas ficam na api ([ADR-004](../adr/ADR-004-base-de-dados.md)) | Em `cases`; `matching` só tem campos públicos |
+| RabbitMQ (Sprint B) | Transporta `LostItemReported`, `FoundItemRegistered`, `MatchSuggested`, `SuggestionValidated` e `ClaimDecided` | IDs e campos públicos, sem identidade nem detalhes privados |
+| ollama ([ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md)) | Corre o modelo na mesma máquina; nenhum texto sai da plataforma | Texto minimizado, sem identidade |
+| Catálogo de espaços (simulado) | Lista de edifícios e salas, para normalizar o local | Não |
 | Fornecedor de email (externo) | Entrega os emails | Email do destinatário |
 
+Os componentes são os do [doc 05](05-architecture-and-technology.md#containers-e-componentes). O login simulado e as notificações são responsabilidades da api, e o assistente é uma responsabilidade do worker. Por isso aparecem nas ameaças, mas não têm componente próprio.
 
 ### Diagrama de fluxo de dados
 
@@ -41,34 +40,31 @@ flowchart LR
     AD[Administrador]
   end
   subgraph P["Plataforma (rede interna)"]
-    W[Aplicação web<br/>Next.js]
-    A[Serviço de casos<br/>NestJS]
-    CB[Chatbot]
+    W[web<br/>Next.js]
+    A[api<br/>NestJS]
     DB[(PostgreSQL)]
-    Q[[Broker]]
-    WK[Worker de correspondência]
-    N[Notificações]
-    L[Login]
-    LLM[Modelo de linguagem<br/>Ollama, local]
+    Q[[RabbitMQ]]
+    WK[worker<br/>NestJS]
+    LLM[ollama<br/>modelo local]
+    SP[Catálogo de espaços<br/>simulado]
   end
   subgraph X["Serviços externos"]
     MAIL[Fornecedor de email]
   end
   M -- "pedidos (HTTPS)" --> W
-  V -- "objetos, fotos, confirmações, entregas" --> W
+  V -- "objetos, fotos, validações, confirmações, entregas" --> W
   AD -- "papéis, auditoria" --> W
-  W -- "login" --> L
-  W -- "pedidos com o token do utilizador" --> A
-  W -- "mensagens da conversa" --> CB
-  CB -- "conversa, sem identidade" --> LLM
-  CB -- "registo de perda" --> A
-  A -- "SQL" --> DB
-  A -- "eventos" --> Q
-  Q --> WK
-  WK -- "sugestões" --> DB
+  W -- "login e pedidos com o token do utilizador" --> A
+  A -- "POST /chat: mensagem e rascunho, sem identidade" --> WK
+  WK -- "conversa e descrições, sem identidade" --> LLM
+  A -- "SQL (schema cases)" --> DB
+  WK -- "SQL (só schema matching)" --> DB
+  A -- "LostItemReported, FoundItemRegistered, SuggestionValidated, ClaimDecided" --> Q
+  Q -- "LostItemReported, FoundItemRegistered, ClaimDecided" --> WK
   WK -- "MatchSuggested" --> Q
-  Q --> N
-  N -- "email só com link" --> MAIL
+  Q -- "MatchSuggested, SuggestionValidated, ClaimDecided" --> A
+  A -- "edifícios e salas" --> SP
+  A -- "SuggestionValidated: email com o balcão e o código do caso" --> MAIL
 ```
 
 ### Ameaças
@@ -77,42 +73,42 @@ flowchart LR
 
 | ID | Ameaça | Onde | Impacto | Prob. | Mitigação | Backlog |
 |---|---|---|---|---|---|---|
-| T-01 | **S** · Reclamação fraudulenta: alguém descreve um objeto que não é seu | Balcão, entrega | Alto | Média | O vigilante faz a confirmação final no balcão, com perguntas sobre detalhes privados que nunca são mostrados nem pedidos pelo chatbot; entrega só com código do caso e identidade confirmada; bloqueio depois de tentativas falhadas | US-21, US-23, US-24 |
-| T-02 | **I** · (FB-01) Bots ou contas recolhem o inventário de objetos encontrados para preparar reclamações falsas | Aplicação web, chatbot, API | Alto | Alta, sem medidas | Os membros nunca veem objetos encontrados: não há catálogo nem listagens; o chatbot não tem acesso ao inventário; o aviso de correspondência não tem detalhes do objeto; login obrigatório; limites por utilizador e por IP | US-01, US-02, US-17, US-23; chatbot (por criar) |
+| T-01 | **S** · Reclamação fraudulenta: alguém descreve um objeto que não é seu | Balcão, entrega | Alto | Média | O vigilante faz a confirmação final no balcão, com perguntas sobre detalhes privados que nunca são mostrados nem pedidos pelo assistente; entrega com código do caso e identidade confirmada ou, se a pessoa vier sem aviso, sem código, registada como "sem aviso" e com a posse e a identidade confirmadas; bloqueio depois de tentativas falhadas | US-21, US-23, US-24 |
+| T-02 | **I** · (FB-01) Bots ou contas recolhem o inventário de objetos encontrados para preparar reclamações falsas | Aplicação web, assistente, API | Alto | Alta, sem medidas | Os membros nunca veem objetos encontrados: não há catálogo nem listagens; o assistente não tem acesso ao inventário; o aviso de correspondência não tem detalhes do objeto; login obrigatório; limites por utilizador e por IP | US-01, US-02, US-05, US-17, US-23 |
 | T-03 | **I** · (FB-01) Registos de perda visíveis permitem contactar o dono como falso achador e pedir-lhe dinheiro ou dados, como fazem as páginas falsas de perdidos e achados nas redes sociais [R2] | Registos de perda | Alto | Média | Os registos de perda só são visíveis para o dono; não há chat entre pessoas nem troca de contactos; os avisos chegam só pela plataforma | US-02, US-06, US-17 |
 | T-04 | **I** · Detalhes privados ou fotos (com documentos, cartões ou caras) ficam visíveis para membros | API, avisos | Alto | Média | Objetos encontrados, detalhes privados e fotos só para o vigilante, com as regras na API (403); avisos sem detalhes do objeto | US-02, US-17 |
-| T-05 | **I** · Dados pessoais ou detalhes privados enviados ao fornecedor de LLM, que os pode guardar ou usar para treino | Chatbot → LLM, worker → LLM | Médio | Baixa com o modelo local; volta a Média se se adotar um fornecedor externo (ADR-001) | Só a conversa, a categoria, a descrição e os atributos vão para o LLM, sem identidade; o chatbot não pede detalhes privados e avisa para não escrever n.ºs de documentos ou de cartões, nem dados de saúde; o modelo corre na plataforma (ADR-001). Se se adotar um fornecedor externo: sem treino com os dados do cliente e, se possível, com processamento na UE | US-15; ADR-001; chatbot (por criar) |
-| T-06 | **T** · Prompt injection: uma mensagem ao chatbot ou uma descrição com instruções tenta forçar uma correspondência ou extrair dados | Chatbot → LLM, worker → LLM | Médio | Média | O texto do utilizador é tratado como dado; a resposta é validada contra um esquema; o chatbot e o modelo não têm ferramentas nem acesso ao inventário; a correspondência nunca é uma confirmação e quem decide é o vigilante no balcão; casos adversos no dataset de avaliação | US-12, US-15, US-21, EV-01, EV-02; chatbot (por criar) |
-| T-07 | **E** · Um membro acede a registos de perda ou avisos de outra pessoa (trocando o ID no pedido) ou a funções do vigilante ou do administrador | Serviço de casos | Alto | Média | Autorização na API em todos os endpoints (papel e dono do recurso), negada por omissão; IDs não sequenciais (UUID); testes de integração por papel | US-02, EV-10 |
-| T-08 | **R** · Disputa sobre quem levantou um objeto, quem confirmou a posse no balcão ou quem viu os detalhes privados | Entrega, decisão | Médio | Baixa | Entrega com código do caso e vigilante autenticado; correlation ID nos logs; auditoria que a aplicação não consegue alterar | US-03, US-24, EN-05 |
-| T-09 | **E** · Abuso interno: um vigilante (de uma empresa externa [R1]) consulta detalhes privados sem necessidade, entrega o objeto a quem não devia ou cede a engenharia social na portaria | Portaria | Alto | Baixa | Entrega só com código do caso e identidade confirmada; a rejeição exige motivo; auditoria das consultas, aprovações e entregas; o administrador não vê detalhes privados | US-03, US-21, US-24 |
-| T-10 | **D** · Conversas ou registos falsos em massa, que poluem as correspondências e fazem subir o custo da IA | Chatbot, worker, LLM | Médio | Média | Login obrigatório; limites por utilizador e por IP; limite de mensagens por conversa ; teto diário de pedidos ao LLM, acima do qual se usam as regras ; objetos comunicados por membros só entram na correspondência depois de o vigilante os receber | US-01, US-09, US-13, US-23 |
-| T-11 | **S** · O login simulado fica ativo fora da demonstração, ou uma sessão é roubada | Login, aplicação web | Alto | Baixa | Login simulado só com uma flag de ambiente de desenvolvimento ou demonstração; HTTPS; cookies `HttpOnly`, `Secure` e `SameSite`; a troca pelo SSO fica descrita no ADR de autenticação. O login simulado é um risco aceite no MVP | US-01 |
-| T-12 | **T** · Eventos forjados, repetidos ou duplicados no broker (ex.: um `ClaimDecided` falso) | Broker, worker, notificações | Médio | Baixa | Broker só na rede interna, com credenciais por serviço; payload validado; consumidores idempotentes; o que falha sempre vai para a dead-letter queue | EN-04, US-12, US-17 |
-| T-13 | **I** · Dados pessoais em logs, na dead-letter queue, em backups ou no dashboard | Logs, broker, backups | Médio | Média | Logs JSON só com IDs e correlation ID, sem o conteúdo dos registos; eventos só com IDs; backups com acesso restrito e rotação; dashboard só com valores agregados | EN-04, EN-05, EN-10, EN-11 |
-| T-14 | **T** · O catálogo de espaços devolve dados inválidos ou está em baixo | Serviço de casos → catálogo de espaços | Baixo | Média | A resposta é validada; usa-se a cache; se o sistema falhar, aceita-se texto livre, assinalado como tal | US-30 |
-| T-15 | **T** · Injeção de SQL ou dados malformados nos pedidos à API | Serviço de casos, BD | Alto | Baixa | Queries parametrizadas pelo Prisma; todos os DTOs são validados (`class-validator` com `whitelist`) e os campos desconhecidos são rejeitados | EN-01 |
-| T-16 | **I** · Segredos (password da BD, chaves do LLM e do email) no repositório, nas imagens ou nos logs | Repositório, CI, containers | Alto | Média | `.env` fora do git, com `.env.example` sem valores reais; containers com utilizador não-root; segredos do deploy fora do repositório | EN-01, EN-03 |
+| T-05 | **I** · Dados pessoais ou detalhes privados enviados ao fornecedor de LLM, que os pode guardar ou usar para treino | Worker → LLM | Médio | Baixa com o modelo local; volta a Média se se adotar um fornecedor externo (ADR-001) | Só a conversa, a categoria, as descrições e os atributos vão para o LLM, sem identidade nem os detalhes privados do objeto encontrado. Na conversa, a resposta sobre os detalhes não vai para o modelo; na correspondência, faz parte da descrição da perda; o assistente não pede detalhes privados e avisa para não escrever n.ºs de documentos ou de cartões, nem dados de saúde; o modelo corre na plataforma (ADR-001). Se se adotar um fornecedor externo: sem treino com os dados do cliente e, se possível, com processamento na UE | US-05, US-15; ADR-001 |
+| T-06 | **T** · Prompt injection: uma mensagem ao assistente ou uma descrição com instruções tenta forçar uma correspondência ou extrair dados | Worker → LLM | Médio | Média | O texto do utilizador é tratado como dado; a resposta é validada contra um esquema; o assistente e o modelo não têm ferramentas nem acesso ao inventário; a correspondência nunca é uma confirmação e quem decide é o vigilante no balcão; casos adversos no dataset de avaliação | US-05, US-12, US-15, US-21, EV-01, EV-02 |
+| T-07 | **E** · Um membro acede a registos de perda ou avisos de outra pessoa (trocando o ID no pedido) ou a funções do vigilante ou do administrador | api | Alto | Média | Autorização na API em todos os endpoints (papel e dono do recurso), negada por omissão; IDs não sequenciais (UUID); testes de integração por papel | US-02, EV-10 |
+| T-08 | **R** · Disputa sobre quem levantou um objeto, quem confirmou a posse no balcão ou quem viu os detalhes privados | Entrega, decisão | Médio | Baixa | Entrega com vigilante autenticado e com código do caso ou, sem aviso, registada como "sem aviso"; correlation ID nos logs; a partir do Sprint C, auditoria que a aplicação não consegue alterar | US-03, US-24, EN-05 |
+| T-09 | **E** · Abuso interno: um vigilante (de uma empresa externa [R1]) consulta detalhes privados sem necessidade, entrega o objeto a quem não devia ou cede a engenharia social na portaria | Portaria | Alto | Baixa | Entrega com identidade confirmada e com código do caso ou, sem aviso, registada como "sem aviso"; a rejeição exige motivo; a partir do Sprint C, auditoria das consultas, aprovações e entregas; o administrador não vê detalhes privados | US-03, US-21, US-24 |
+| T-10 | **D** · Conversas ou registos falsos em massa, que poluem as correspondências e fazem subir o custo da IA | Assistente, worker, LLM | Médio | Média | Login obrigatório; limites por utilizador e por IP; limite de mensagens por conversa ; teto diário de pedidos ao LLM, acima do qual se usam as regras ; objetos comunicados por membros só entram na correspondência depois de o vigilante os receber | US-01, US-09, US-13, US-23 |
+| T-11 | **S** · O login simulado fica ativo fora da demonstração, ou uma sessão é roubada | Login, aplicação web | Alto | Baixa | Login simulado só com uma flag de ambiente de desenvolvimento ou demonstração; HTTPS; cookies `HttpOnly`, `Secure` e `SameSite`; a troca pelo SSO fica descrita no [ADR-007](../adr/ADR-007-autenticacao.md). O login simulado é um risco aceite no MVP | US-01 |
+| T-12 | **T** · Eventos forjados, repetidos ou duplicados no broker (ex.: um `ClaimDecided` falso) | RabbitMQ, worker, api | Médio | Baixa | Broker só na rede interna, com credenciais por serviço; payload validado; consumidores idempotentes; o que falha sempre vai para a dead-letter queue | EN-04, US-12, US-17 |
+| T-13 | **I** · Dados pessoais em logs, na dead-letter queue, em backups ou no dashboard | Logs, broker, backups | Médio | Média | Logs JSON só com IDs e correlation ID, sem o conteúdo dos registos; eventos só com IDs e campos públicos, sem identidade nem detalhes privados; backups com acesso restrito e rotação; dashboard só com valores agregados | EN-04, EN-05, EN-10, EN-11 |
+| T-14 | **T** · O catálogo de espaços devolve dados inválidos ou está em baixo | api → catálogo de espaços | Baixo | Média | A resposta é validada; usa-se a cache; se o sistema falhar, aceita-se texto livre, assinalado como tal | US-30 |
+| T-15 | **T** · Injeção de SQL ou dados malformados nos pedidos à API | api, BD | Alto | Baixa | Queries parametrizadas pelo Prisma; todos os DTOs são validados (`class-validator` com `whitelist`) e os campos desconhecidos são rejeitados | EN-01 |
+| T-16 | **I** · Segredos (password da BD e credenciais do email) no repositório, nas imagens ou nos logs | Repositório, CI, containers | Alto | Média | `.env` fora do git, com `.env.example` sem valores reais; containers com utilizador não-root; segredos do deploy fora do repositório | EN-01, EN-03 |
 | T-17 | **T** · Dependência maliciosa ou comprometida (supply chain) | Build, CI | Alto | Baixa | Lockfiles; o npm só corre os install scripts aprovados (`allowScripts`); verificação de dependências no CI | EN-01, EN-02 |
-| T-18 | **S** · Phishing: emails falsos que imitam os avisos da plataforma para roubar credenciais | Notificações | Médio | Baixa | Os emails não têm detalhes do objeto, só um link para a aplicação, e avisam que a plataforma nunca pede passwords nem pagamentos | US-17 |
-| T-19 | **I** · (FB-01) Sondagem pelo chatbot: um bot ou uma conta cria muitos registos de perda com descrições diferentes e usa os avisos de correspondência para descobrir que objetos estão em custódia | Chatbot, notificações | Médio | Média | O chatbot nunca diz durante a conversa se há correspondência; o aviso só sai depois de o vigilante validar a sugestão (US-14), o que trava a sondagem em massa; o aviso não tem detalhes do objeto; limite de registos de perda abertos por utilizador ; limites por utilizador e por IP; saber que um objeto existe não chega, porque a entrega exige os detalhes privados e a identidade no balcão | US-14, US-17, US-21, US-23, US-24; chatbot (por criar) |
-| T-20 | **I** · Quem guarda os objetos vê descrições de perdas de outras pessoas ao validar sugestões | Fila de sugestões | Médio | Média | Vê só a descrição, a categoria, o local e a data, sem nome nem email (US-12), e cada consulta fica na auditoria (US-03) | US-03, US-12, US-14 |
+| T-18 | **S** · Phishing: emails falsos que imitam os avisos da plataforma para roubar credenciais | Notificações | Médio | Baixa | Os emails não têm detalhes do objeto, só o balcão, o código do caso e um link para a aplicação, e avisam que a plataforma nunca pede passwords nem pagamentos | US-17 |
+| T-19 | **I** · (FB-01) Sondagem pelo assistente: um bot ou uma conta cria muitos registos de perda com descrições diferentes e usa os avisos de correspondência para descobrir que objetos estão em custódia | Assistente, notificações | Médio | Média | O assistente nunca diz durante a conversa se há correspondência; o aviso só sai depois de o vigilante validar a sugestão (US-14), o que trava a sondagem em massa; o aviso não tem detalhes do objeto; limite de registos de perda abertos por utilizador ; limites por utilizador e por IP; saber que um objeto existe não chega, porque a entrega exige os detalhes privados e a identidade no balcão | US-05, US-14, US-17, US-21, US-23, US-24 |
+| T-20 | **I** · Quem guarda os objetos vê descrições de perdas de outras pessoas ao validar sugestões | Fila de sugestões | Médio | Média | Vê só a descrição, a categoria, o local e a data, sem nome nem email (US-12), e, a partir do Sprint C, cada consulta fica na auditoria (US-03) | US-03, US-12, US-14 |
 
 ## Sensitive data
 
 | Dado | Onde | Para quê | Quem vê | Sensibilidade |
 |---|---|---|---|---|
 | Identidade (nome, email institucional, papel) | BD, a partir do login (US-01) | Associar registos de perda e entregas; notificar | O próprio; o vigilante, no balcão; o administrador | Média |
-| Conversa com o chatbot  | Modelo local, só em memória (ADR-001); não é guardada depois de criado o registo de perda  | Recolher a descrição do que se perdeu | O próprio; o LLM, sem identidade | Média: o membro pode escrever mais do que devia (dados de terceiros, de saúde, n.ºs de documentos) |
-| Registo de perda, criado pelo chatbot: categoria, descrição, local, data, foto opcional (US-05) | BD | Correspondência | O dono; o vigilante, ao validar a sugestão (só descrição, categoria, local e data, sem nome nem email, US-12 e US-14) e no balcão; o worker, sem identidade | Média. A descrição e a foto podem revelar dados de terceiros ou de saúde (ex.: medicação), uma categoria especial do RGPD (art. 9.º) |
-| Detalhes privados do objeto encontrado: marcas, conteúdo, n.º de série (US-08) | BD | Confirmar a posse no balcão (US-21) | Só o vigilante. O chatbot não os pede e nunca vão para o LLM (US-15) | Alta: são o "segredo" que impede reclamações falsas |
+| Conversa com o assistente  | Modelo local, só em memória (ADR-001); não é guardada depois de criado o registo de perda  | Recolher a descrição do que se perdeu | O próprio; o LLM, sem identidade | Média: o membro pode escrever mais do que devia (dados de terceiros, de saúde, n.ºs de documentos) |
+| Registo de perda, criado pelo assistente ou pelo formulário: categoria, descrição, local e data, sem foto (US-05, US-31) | BD | Correspondência | O dono; o vigilante, ao validar a sugestão (só descrição, categoria, local e data, sem nome nem email, US-12 e US-14) e no balcão; o worker, sem identidade | Média. A descrição pode revelar dados de terceiros ou de saúde (ex.: medicação), uma categoria especial do RGPD (art. 9.º) |
+| Detalhes privados do objeto encontrado: marcas, conteúdo, n.º de série (US-08) | BD | Confirmar a posse no balcão (US-21) | Só o vigilante. O assistente não os pede e nunca vão para o LLM (US-15) | Alta: são o "segredo" que impede reclamações falsas |
 | Objeto encontrado: categoria, descrição, local e data, fotos, código de custódia (US-08) | BD | Custódia e correspondência | Só o vigilante. Os membros nunca o veem  | Alta nas fotos, que podem mostrar documentos, cartões ou caras |
 | Confirmação no balcão: decisão do vigilante e motivo da rejeição (US-21) | BD | Decidir a entrega | O membro (só o resultado) e o vigilante | Média |
 | Código do caso e registo da entrega: quem levantou, quando, que vigilante, como confirmou a identidade (US-21, US-24) | BD | Fechar o caso e resolver disputas | O membro (só o código), o vigilante e o administrador (auditoria) | Média |
-| Correspondências sugeridas (US-12) | BD (tabelas do worker) | Preparar a confirmação no balcão; avaliar a IA | Só o vigilante. O dono recebe só o aviso, sem detalhes do objeto | Média |
+| Correspondências sugeridas (US-12) | BD: as pontuações no schema `matching` (worker) e as sugestões publicadas no schema `cases` (api) | Preparar a confirmação no balcão; avaliar a IA | Só o vigilante. O dono recebe só o aviso, sem detalhes do objeto | Média |
 | Auditoria (US-03) e logs com correlation ID (EN-05) | BD e logs | Investigar abusos; diagnóstico | O administrador; a equipa de operação | Média |
 | Notificações e preferências (US-17 a US-19) | BD; fornecedor de email | Avisar o dono | O próprio | Baixa |
-| Texto enviado ao LLM: conversa do chatbot e descrições para a correspondência (US-11, US-12) | Modelo local, só em memória (ADR-001) | Conduzir a conversa, extrair atributos e comparar descrições | Só o modelo local | Média: sem identidade nem detalhes privados (US-15) |
+| Texto enviado ao LLM: conversa do assistente e descrições para a correspondência (US-11, US-12) | Modelo local, só em memória (ADR-001) | Conduzir a conversa, extrair atributos e comparar descrições | Só o modelo local | Média: sem identidade nem os detalhes privados do objeto encontrado (US-15). Na conversa, a resposta sobre os detalhes não vai para o modelo; na correspondência, faz parte da descrição da perda |
 | Dead-letter queue (EN-04) e backups (EN-11) | Broker; armazenamento dos backups | Recuperar falhas | A equipa de operação | A dos dados que contêm |
 
 ## Access-control requirements
@@ -125,33 +121,33 @@ Princípios:
 
 | Papel | O que pode fazer | Dados a que acede |
 |---|---|---|
-| Membro da comunidade (estudante, docente, funcionário) | Descrever ao chatbot o que perdeu, o que cria um registo de perda (US-05, proposta); acompanhar, editar e cancelar os seus registos de perda (US-06, US-07); receber o aviso de possível correspondência e ir ao balcão (US-17); comunicar um objeto encontrado (US-09); ver, exportar e apagar os seus dados (US-04); agradecer a quem encontrou (US-28) | Os seus registos de perda e notificações. Nunca vê objetos encontrados nem correspondências  |
+| Membro da comunidade (estudante, docente, funcionário) | Descrever ao assistente ou no formulário o que perdeu, o que cria um registo de perda (US-05, US-31); acompanhar, editar e cancelar os seus registos de perda (US-06, US-07); receber o aviso de possível correspondência e ir ao balcão (US-17); comunicar um objeto encontrado (US-09); ver, exportar e apagar os seus dados (US-04); agradecer a quem encontrou (US-28) | Os seus registos de perda e notificações. Nunca vê objetos encontrados nem correspondências  |
 | Vigilante da portaria | Registar objetos encontrados com fotos e detalhes privados (US-08); confirmar objetos comunicados por membros (US-09); atualizar a custódia (US-10); consultar o inventário (US-26); corrigir atributos sugeridos pela IA (US-11); validar ou rejeitar sugestões antes de o dono ser avisado (US-14); fazer a confirmação final no balcão e decidir a entrega (US-21); registar entregas (US-24) | Os objetos em custódia, completos; a correspondência e o registo de perda ligado a ela, sem nome nem email ao validar a sugestão (US-12, US-14) e completo quando a pessoa vem ao balcão (US-20); a identidade de quem levanta |
 | Administrador | Gerir utilizadores, papéis, categorias e prazos de retenção; consultar a auditoria (US-03) e os indicadores (US-27) | Configuração, auditoria e indicadores agregados. Não vê detalhes privados nem fotos  |
-| Serviços internos (chatbot, worker, notificações, tarefa de retenção) | Só o seu passo: o chatbot conversa com o membro e cria o registo de perda, sem acesso ao inventário; o worker lê descrições e atributos e escreve sugestões; as notificações obtêm o email do destinatário; a tarefa de retenção anonimiza e apaga | Nenhum acede às tabelas de outra fatia (regra 4 do backlog) |
+| Serviços internos (worker e, na api, as notificações e a tarefa de retenção) | Só o seu passo: o worker conduz a conversa, sem acesso ao inventário, lê os campos públicos que recebe por evento e escreve só no schema `matching`, publicando as sugestões como `MatchSuggested`; as notificações obtêm o email do destinatário; a tarefa de retenção anonimiza e apaga. É a api que grava o registo de perda | Nenhum acede às tabelas de outra fatia (regra 4 do backlog) |
 
 
 **Autenticação e sessões:**
 
 - **MVP:** login simulado (US-01), que o enunciado aceita (nota da secção 6.6). Identifica o utilizador e o papel (membro, vigilante ou administrador). Sem sessão válida, a API responde 401 e a aplicação redireciona para o login. Só fica ativo com uma flag de ambiente de desenvolvimento ou demonstração (T-11). A autorização por papel funciona da mesma forma com o login simulado, porque o enunciado proíbe desligar controlos de segurança para simplificar a demonstração (secção 11).
-- **Alvo:** SSO do ISEP, com contas institucionais. Fica fora do âmbito do MVP e a troca é descrita no ADR de autenticação.
+- **Alvo:** SSO do ISEP, com contas institucionais. Fica fora do âmbito do MVP e a troca é descrita no [ADR-007](../adr/ADR-007-autenticacao.md).
 - **Serviço a serviço:** a aplicação web envia à API o token do utilizador, e a API não confia na aplicação web só por estar na mesma rede. O broker e a base de dados só estão na rede interna, com credenciais próprias para cada serviço.
 - **Conta e consentimento:** cada utilizador vê, exporta e apaga os seus dados (US-04) e escolhe como é notificado (US-19). O histórico de contribuições é opt-in (US-29). A informação sobre o tratamento dos dados é mostrada no primeiro acesso (proposta, art. 13.º).
 
 ## Data-minimization measures
 
 - **Os registos de perda nunca são públicos.** Só o dono os vê (US-02, US-06); o vigilante só vê o registo ligado a uma sugestão: sem nome nem email ao validá-la (US-12, US-14) e completo quando a pessoa vem ao balcão (US-20).
-- **Os membros nunca veem objetos encontrados** . Não há catálogo nem listagens; o aviso diz apenas que há uma possível correspondência e que a pessoa deve ir ao balcão. Vai além do portal de perdidos e achados do MAI, que mostra os objetos, mas esconde os dados do dono e mostra só a localização [R4].
-- **Os detalhes privados nunca são mostrados a membros, nem pedidos pelo chatbot, nem enviados ao LLM** (US-15). É o vigilante que os pergunta no balcão .
-- **A conversa com o chatbot não é guardada depois de criado o registo de perda**; fica só o registo estruturado .
+- **Os membros nunca veem objetos encontrados** . Não há catálogo nem listagens; o aviso diz apenas que há uma possível correspondência e a que balcão a pessoa deve ir, com o código do caso. Vai além do portal de perdidos e achados do MAI, que mostra os objetos, mas esconde os dados do dono e mostra só a localização [R4].
+- **Os detalhes privados do objeto encontrado nunca são mostrados a membros, nem pedidos pelo assistente, nem enviados ao LLM** (US-15). É o vigilante que os pergunta no balcão .
+- **A conversa com o assistente não é guardada depois de criado o registo de perda**; fica só o registo estruturado .
 - **Só o email institucional que vem do login.** Não pedimos telefone, morada, n.º de identificação nem assinatura; o regulamento de perdidos e achados da FCTUC recolhe estes dados em papel sem referir o RGPD [R5]. Na entrega, o vigilante confirma a identidade presencialmente e regista apenas que a confirmou e como, sem copiar o número do documento.
-- **Os emails não têm detalhes do objeto**, só um link para a aplicação (US-17).
-- **Não há chat entre pessoas nem troca de contactos.** O chatbot só recolhe a descrição; o vigilante faz a mediação (fora do âmbito no backlog).
+- **Os emails não têm detalhes do objeto**, só o balcão, o código do caso e um link para a aplicação (US-17).
+- **Não há chat entre pessoas nem troca de contactos.** O assistente só recolhe a descrição; o vigilante faz a mediação (fora do âmbito no backlog).
 - **Os agradecimentos são anónimos nos dois sentidos** (US-28). O histórico de contribuições é opt-in, visível só para o próprio e sem rankings públicos (US-29).
-- **Os eventos levam IDs e não dados pessoais** . Os logs não guardam o conteúdo dos registos, só IDs e o correlation ID (EN-05).
+- **Os eventos levam IDs e campos públicos, sem identidade nem detalhes privados.** Os logs não guardam o conteúdo dos registos, só IDs e o correlation ID (EN-05).
 - **Indicadores e dashboard só com valores agregados** (US-27, EN-10).
 - **O dataset de avaliação da IA é sintético** (EV-01). As decisões do vigilante no balcão entram na avaliação sem identidade.
-- **O chatbot avisa para não escrever números de documentos ou de cartões, nem dados de saúde** .
+- **O assistente avisa para não escrever números de documentos ou de cartões, nem dados de saúde** .
 
 ## Retention considerations
 
@@ -163,7 +159,7 @@ Princípios:
 
 | Dado | Início do prazo | No fim do prazo |
 |---|---|---|
-| Conversa com o chatbot | Criação do registo de perda | Não é guardada  |
+| Conversa com o assistente | Criação do registo de perda | Não é guardada  |
 | Registo de perda sem correspondência | Criação | Passa a "Expirado" e é apagado |
 | Registo de perda resolvido ou cancelado | Fecho do caso | Os dados pessoais são anonimizados (US-25) |
 | Objeto encontrado não reclamado | Registo na portaria | Fica marcado para doação ou descarte (US-25); as fotos e os detalhes privados são apagados |
