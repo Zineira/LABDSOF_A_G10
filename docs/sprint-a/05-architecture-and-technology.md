@@ -1,6 +1,6 @@
 # Arquitetura e tecnologia
 
-**Estado:** Rascunho · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-10-31
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-11-01
 
 > Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. O que ainda não existe no código está marcado como **Sprint B**.
 
@@ -85,7 +85,7 @@ Fonte em PlantUML: [`05-containers.puml`](../diagrams/05-containers.puml).
 
 São dois componentes de backend com deploy independente, como pede o enunciado (6.2) ([ADR-002](../adr/ADR-002-fronteiras-do-backend.md)):
 
-- **api (casos).** Tudo o que tem regras de negócio, dados pessoais e decisões humanas. Os detalhes privados das perdas só existem aqui.
+- **api (casos).** Tudo o que tem regras de negócio, dados pessoais e decisões humanas. A identidade dos membros e os detalhes privados (`PrivateDetails`) dos objetos encontrados só existem aqui.
 - **worker (IA).** Tudo o que usa o modelo: a conversa e a correspondência. É lento (1 a 6 s por mensagem no CPU), pode falhar e escala de forma diferente da api.
 
 Porque assim:
@@ -110,14 +110,14 @@ Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes
 
 ## API (esboço)
 
-O que já existe no skeleton está marcado com ✓. O resto segue as stories do [backlog](09-product-backlog.md) e é para o Sprint B.
+O que já existe no skeleton está marcado com ✓. O resto segue as stories do [backlog](09-product-backlog.md) e é para o Sprint B, exceto o que está marcado como Sprint C.
 
 | Método | Endpoint | Componente | Descrição | Quem pode chamar |
 |---|---|---|---|---|
 | `POST` | `/chat` ✓ | api → worker | Uma mensagem do assistente; no fim grava a perda | Membro |
 | `POST` | `/lost-items` ✓ | api | Regista uma perda pelo formulário (US-31) | Membro |
 | `GET` | `/lost-items/:id` ✓ | api | Estado da perda. Ao membro só mostra o estado e o aviso, nunca o objeto. O vigilante recebe a vista sem nome nem email do dono (US-12) | Dono da perda, vigilante |
-| `PATCH` | `/lost-items/:id` | api | Cancela ou acrescenta informação | Dono da perda |
+| `PATCH` | `/lost-items/:id` | api | Cancela ou acrescenta informação (Sprint C) | Dono da perda |
 | `GET` | `/me/lost-items` | api | As perdas do próprio | Membro |
 | `GET` | `/drop-off-points` | api | Onde entregar um objeto encontrado (US-32) | Qualquer pessoa, sem login |
 | `POST` | `/found-items` | api | Regista um objeto em custódia | Vigilante |
@@ -129,9 +129,9 @@ O que já existe no skeleton está marcado com ✓. O resto segue as stories do 
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33) | Vigilante |
 | `POST` | `/desk-confirmations` | api | Regista a confirmação no balcão: respostas às perguntas, verificação de identidade, aprovada ou rejeitada. Sem aviso, o caso abre-se a partir de um objeto do inventário (US-20, US-24) | Vigilante |
 | `POST` | `/desk-confirmations/:id/handover` | api | Regista a entrega | Vigilante |
-| `GET` | `/me/notifications` | api | Avisos do próprio (sem detalhes do objeto) | Membro |
+| `GET` | `/me/notifications` | api | Avisos do próprio, sem detalhes do objeto (Sprint C) | Membro |
 | `POST` | `/auth/mock-login` | api | Login simulado, só com `MOCK_LOGIN_ENABLED` | Qualquer pessoa |
-| `GET` | `/audit` | api | Registo de auditoria | Administrador |
+| `GET` | `/audit` | api | Registo de auditoria (Sprint C) | Administrador |
 | `GET` | `/health` ✓ | api, worker | Health check | Infraestrutura |
 
 ## Workflow assíncrono
@@ -144,8 +144,8 @@ Passos:
 
 1. A api grava a perda (ou o objeto) e, na mesma transação, o evento na tabela outbox.
 2. Um publicador lê o outbox e publica no RabbitMQ.
-3. O worker consome, atualiza a sua projeção (só campos públicos) e escolhe candidatos por regras: categoria, local (normalizado pelo catálogo de espaços) e janela de datas.
-4. O worker pontua os candidatos com o modelo, comparando só as descrições públicas, e guarda a explicação. Sem modelo, usa só a pontuação por regras.
+3. O worker consome, atualiza a sua projeção (só campos públicos) e escolhe candidatos por regras: categoria, local (normalizado pelo catálogo de espaços) e janela de datas. Um local marcado como aproximado (só o edifício ou vários espaços, US-30) conta com menos peso (US-13).
+4. O worker pontua os candidatos com o modelo, comparando só as descrições (incluindo o que o dono acrescentou na pergunta dos detalhes, mas nunca os `PrivateDetails` do objeto encontrado), e guarda a explicação. Sem modelo, usa só a pontuação por regras.
 5. Acima do limiar, publica `MatchSuggested`.
 6. A api põe a sugestão na fila do vigilante. A perda continua «Aberto» até o vigilante validar a sugestão (`POST /match-suggestions/:id/validate`); só aí passa a «Possível correspondência» e sai o aviso ao dono, com o código do caso. Assim o estado nunca revela ao membro que há algo parecido em custódia (US-14, FB-01, T-19).
 
@@ -203,7 +203,7 @@ flowchart LR
 
 Fonte em PlantUML: [`05-deployment.puml`](../diagrams/05-deployment.puml).
 
-Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina.
+Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. No skeleton, a web é servida em HTTP na porta 3000. No deploy do Sprint B fica atrás de um proxy reverso com TLS (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), que ainda não aparece no diagrama.
 
 | Container | Imagem / origem | Ambiente | Configuração e segredos |
 |---|---|---|---|
@@ -211,7 +211,7 @@ Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são ace
 | api | Construída de `code/apps/api` | Compose (local e CI) | `DATABASE_URL`, `WORKER_URL` no `.env`; `MOCK_LOGIN_ENABLED` só em demonstração (Sprint B) |
 | worker | Construída de `code/apps/worker` | Compose (local e CI, sem Ollama no CI) | `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_MS` |
 | migrate | Fase de build da imagem da api | Compose | `DATABASE_URL`; aplica as migrações e termina |
-| db | `postgres:18` | Compose | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` no `.env` (fora do git) |
+| db | `postgres:18-alpine` | Compose | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` no `.env` (fora do git) |
 | ollama, ollama-pull | `ollama/ollama:0.40.12` | Compose (só local) | `OLLAMA_MODEL` |
 | rabbitmq | `rabbitmq:management` (Sprint B) | Compose | Credenciais no `.env` |
 | spaces-sim | Construída no repositório (Sprint B) | Compose | Ficheiro de dados das salas |

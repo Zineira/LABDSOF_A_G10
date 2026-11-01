@@ -26,5 +26,5 @@ O enunciado (8.4, 8.5) pede containers, builds reproduzíveis, configuração po
 
 ## Consequências
 
-- Um só servidor: se a máquina cair, o serviço para. Aceitável para o alvo de disponibilidade (NFR-09).
+- Um só servidor: se a máquina cair, o serviço para. Não definimos um alvo de disponibilidade, o que é aceitável para um protótipo num campus; a reposição a partir do backup diário segue o NFR-09 (≤ 1 h).
 - O ambiente de deploy precisa de cerca de 11 GB de disco e 2,5 GB de RAM livre para o Ollama ([ADR-001](ADR-001-modelo-de-linguagem-local.md)).

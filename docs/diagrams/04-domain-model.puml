@@ -16,7 +16,8 @@ class LostReport <<Aggregate root>> {
   LostReportId id
   UserId owner
   ItemDescription description
-  SpaceRef location
+  SpaceRef [1..*] locations
+  Boolean approximateLocation
   TimeDescription lostAt
   String additionalDescription
   ReportSource source
@@ -56,7 +57,7 @@ class MatchSuggestion <<Aggregate root>> {
 class DeskConfirmation <<Aggregate root>> {
   DeskConfirmationId id
   FoundItemId foundItem
-  LostReportId lostReport
+  LostReportId [0..1] lostReport
   MatchSuggestionId [0..1] suggestion
   CaseCode [0..1] caseCode
   Boolean withoutNotice
@@ -123,7 +124,8 @@ class ItemAttributes <<Value object>> {
 class MatchingProjection <<Read model>> {
   String category
   String description
-  String location
+  String [1..*] locations
+  Boolean approximateLocation
   String date
 }
 
