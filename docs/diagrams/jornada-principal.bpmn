@@ -15,8 +15,7 @@
         <bpmn:flowNodeRef>Start_ObjetoRecebido</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_RegistarObjeto</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_Triagem</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_Rejeitada</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>End_Rejeitada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Validada</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>End_SemPedido</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_PedirDetalhes</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_PedirDetalhes</bpmn:flowNodeRef>
@@ -33,6 +32,7 @@
         <bpmn:flowNodeRef>Gateway_HaCandidato</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>End_SemCandidato</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_ScoreAlto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NaoValidada</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_EnviarAviso</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
@@ -43,8 +43,8 @@
     <bpmn:startEvent id="Start_ObjetoRecebido" name="Recebe um objeto" />
     <bpmn:userTask id="Task_RegistarObjeto" name="Registar ou confirmar o objeto e etiquetá-lo" />
     <bpmn:userTask id="Task_Triagem" name="Rever a sugestão, sem ver o dono" />
-    <bpmn:exclusiveGateway id="Gateway_Rejeitada" name="Rejeita a sugestão?" />
-    <bpmn:endEvent id="End_Rejeitada" name="O registo fica em aberto" />
+    <bpmn:exclusiveGateway id="Gateway_Validada" name="Valida a sugestão?" />
+    <bpmn:endEvent id="End_NaoValidada" name="O registo fica em aberto" />
     <bpmn:endEvent id="End_SemPedido" name="O registo fica em aberto" />
     <bpmn:exclusiveGateway id="Gateway_PedirDetalhes" name="Pedir mais detalhes?" />
     <bpmn:userTask id="Task_PedirDetalhes" name="Pedir mais detalhes, com um texto genérico" />
@@ -68,10 +68,10 @@
     <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_Matching" targetRef="Gateway_HaCandidato" />
     <bpmn:sequenceFlow id="Flow_07" name="Não" sourceRef="Gateway_HaCandidato" targetRef="End_SemCandidato" />
     <bpmn:sequenceFlow id="Flow_08" name="Sim" sourceRef="Gateway_HaCandidato" targetRef="Task_Triagem" />
-    <bpmn:sequenceFlow id="Flow_09" sourceRef="Task_Triagem" targetRef="Gateway_Rejeitada" />
-    <bpmn:sequenceFlow id="Flow_10" name="Sim" sourceRef="Gateway_Rejeitada" targetRef="End_Rejeitada" />
-    <bpmn:sequenceFlow id="Flow_11" name="Não" sourceRef="Gateway_Rejeitada" targetRef="Gateway_ScoreAlto" />
-    <bpmn:sequenceFlow id="Flow_12" name="Sim" sourceRef="Gateway_ScoreAlto" targetRef="Task_EnviarAviso" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Task_Triagem" targetRef="Gateway_Validada" />
+    <bpmn:sequenceFlow id="Flow_10" name="Sim" sourceRef="Gateway_Validada" targetRef="Task_EnviarAviso" />
+    <bpmn:sequenceFlow id="Flow_11" name="Não" sourceRef="Gateway_Validada" targetRef="Gateway_ScoreAlto" />
+    <bpmn:sequenceFlow id="Flow_12" name="Sim" sourceRef="Gateway_ScoreAlto" targetRef="End_NaoValidada" />
     <bpmn:sequenceFlow id="Flow_13" name="Não" sourceRef="Gateway_ScoreAlto" targetRef="Gateway_PedirDetalhes" />
     <bpmn:sequenceFlow id="Flow_14" name="Não" sourceRef="Gateway_PedirDetalhes" targetRef="End_SemPedido" />
     <bpmn:sequenceFlow id="Flow_15" name="Sim" sourceRef="Gateway_PedirDetalhes" targetRef="Task_PedirDetalhes" />
@@ -126,16 +126,16 @@
       <bpmndi:BPMNShape id="Task_Triagem_di" bpmnElement="Task_Triagem">
         <dc:Bounds x="825" y="290" width="120" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_Rejeitada_di" bpmnElement="Gateway_Rejeitada" isMarkerVisible="true">
+      <bpmndi:BPMNShape id="Gateway_Validada_di" bpmnElement="Gateway_Validada" isMarkerVisible="true">
         <dc:Bounds x="990" y="305" width="50" height="50" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="975" y="272" width="80" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="End_Rejeitada_di" bpmnElement="End_Rejeitada">
-        <dc:Bounds x="997" y="420" width="36" height="36" />
+      <bpmndi:BPMNShape id="End_NaoValidada_di" bpmnElement="End_NaoValidada">
+        <dc:Bounds x="1232" y="592" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="955" y="460" width="120" height="14" />
+          <dc:Bounds x="1205" y="632" width="90" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_SemPedido_di" bpmnElement="End_SemPedido">
@@ -254,24 +254,25 @@
         <di:waypoint x="990" y="330" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
-        <di:waypoint x="1015" y="355" />
-        <di:waypoint x="1015" y="420" />
+        <di:waypoint x="1040" y="330" />
+        <di:waypoint x="1320" y="330" />
+        <di:waypoint x="1320" y="610" />
+        <di:waypoint x="1340" y="610" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1021" y="380" width="20" height="14" />
+          <dc:Bounds x="1044" y="312" width="20" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
-        <di:waypoint x="1040" y="330" />
-        <di:waypoint x="1070" y="330" />
-        <di:waypoint x="1070" y="610" />
+        <di:waypoint x="1015" y="355" />
+        <di:waypoint x="1015" y="610" />
         <di:waypoint x="1100" y="610" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1044" y="312" width="22" height="14" />
+          <dc:Bounds x="1021" y="380" width="22" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
         <di:waypoint x="1150" y="610" />
-        <di:waypoint x="1340" y="610" />
+        <di:waypoint x="1232" y="610" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1158" y="592" width="20" height="14" />
         </bpmndi:BPMNLabel>
