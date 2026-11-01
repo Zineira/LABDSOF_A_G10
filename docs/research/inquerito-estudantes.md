@@ -1,6 +1,6 @@
 # Inquérito aos estudantes do ISEP
 
-**Estado:** Em curso · **Responsável:** Lourenço Mendes · **Última revisão:** 2026-10-30
+**Estado:** Concluído · **Responsável:** Lourenço Mendes · **Última revisão:** 2026-11-01
 
 ## Objetivo
 
@@ -14,8 +14,8 @@ Validar com estudantes do ISEP os pressupostos do problema (ver [01-product-visi
 | **Link** | [Perder e encontrar objetos no ISEP](https://docs.google.com/forms/d/e/1FAIpQLSfgpQyYM_RZTMk4dac77WOBwN6tfwIDrCeftsaK_O9YjB1omQ/viewform) |
 | **Público** | Estudantes do ISEP |
 | **Divulgação** | Envio direto a colegas e partilha em grupos académicos e de estudantes do ISEP |
-| **Aberto** | De 2026-10-30 a 2026-10-31, às 20:00 |
-| **Respostas** | A preencher no fecho |
+| **Aberto** | De 2026-10-30 a 2026-11-01 |
+| **Respostas** | 41. Resultados em [README.md](README.md#inquéritos) |
 
 ## Perguntas
 
