@@ -39,7 +39,7 @@ A tentativa de prompt injection mudou o tipo e o objeto em todos os modelos ([li
 
 Usar o [Ollama](https://ollama.com) 0.40.12 em Docker com o modelo `qwen2.5:3b`, configurável pela variável `OLLAMA_MODEL`.
 
-- O modelo só tira campos das mensagens e escreve a pergunta dos detalhes. As outras perguntas são fixas e a resposta sobre os detalhes nunca é enviada ao modelo.
+- O modelo só tira campos das mensagens e escreve a pergunta dos detalhes. As outras perguntas são fixas e, durante a conversa, a resposta sobre os detalhes não é enviada ao modelo. Essa resposta faz parte da descrição da perda que a correspondência compara (Sprint B); os detalhes privados do objeto encontrado nunca vão para o modelo.
 - Sem o modelo, o worker continua com as perguntas fixas.
 
 ## Consequências
