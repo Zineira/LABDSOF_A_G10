@@ -12,7 +12,7 @@ Em nenhum passo o membro vê objetos encontrados. A IA sugere, quem guarda valid
 
 | # | Passo | Ator | O que acontece |
 |---|---|---|---|
-| 1 | Registar a perda | Membro | Descreve o que perdeu, onde e quando, em conversa com o assistente ou num formulário. Confirma o resumo antes de gravar. O assistente não tem acesso ao inventário e nunca diz se há correspondência (US-05, US-30, US-31) |
+| 1 | Registar a perda | Membro | Descreve o que perdeu, onde e quando, em conversa com o assistente ou num formulário. Se não souber ao certo, pode indicar uma hora ou um intervalo e um local aproximados. Confirma o resumo antes de gravar. O assistente não tem acesso ao inventário e nunca diz se há correspondência (US-05, US-30, US-31) |
 | 2 | Registar o objeto | Quem guarda | Quando recebe um objeto, regista a categoria, a descrição, o local onde foi encontrado, o local onde fica guardado e os detalhes privados, e etiqueta-o com o código de custódia. A partir do Sprint C, se quem o encontrou já o tiver registado na plataforma, confirma a receção e completa os dados. O objeto só entra no sistema nesse momento (US-08, US-09) |
 | 3 | Fazer o matching | Sistema | A IA compara perdas e objetos em segundo plano, sem acesso aos detalhes privados, e atribui um score. Se houver um suposto dono, sugere a correspondência a quem guarda. Se não houver, o registo fica em aberto (US-12, US-15) |
 | 4 | Rever a sugestão | Quem guarda | Vê do registo de perda só a descrição, a categoria, o local e a data, sem o nome nem o email do dono, e cada consulta fica na auditoria. Valida ou rejeita a sugestão. Se a rejeitar, o registo fica em aberto (US-12, US-14) |
