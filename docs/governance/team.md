@@ -42,4 +42,4 @@ Além da sua fatia, o Product Owner (Henrique Dias) é responsável pelo backlog
 
 ## Avaliação de pares
 
-No fim de cada sprint, cada membro avalia a contribuição de todos, incluindo a sua, de -2 a 2 (0 é uma contribuição igual à do resto da equipa). A folha base, já com os números e os nomes, está em [peer-and-self-assessment.xlsx](peer-and-self-assessment.xlsx): cada um faz uma cópia, preenche a sua linha e entrega-a no Moodle. As folhas preenchidas não entram no repositório, porque as notas são individuais.
+No fim de cada sprint, cada membro avalia a contribuição de todos, incluindo a sua, de -2 a 2 (0 é uma contribuição igual à do resto da equipa). A folha é partilhada pela equipa e está em [peer-and-self-assessment.xlsx](peer-and-self-assessment.xlsx): cada um preenche a sua linha (as colunas são os colegas avaliados) e faz commit por PR. A folha completa é a que se entrega no Moodle.
