@@ -27,7 +27,7 @@ Manter **dois componentes**, como no skeleton:
 
 ## Consequências
 
-- A jornada principal não depende do modelo: sem ele, o assistente faz perguntas fixas e a correspondência usa regras (NFR-07).
-- Se o worker inteiro falhar, o formulário (US-31) continua a registar perdas e os eventos ficam na fila até o worker voltar (NFR-08).
+- A jornada principal não depende do modelo: sem ele, o assistente faz perguntas fixas e a correspondência usa regras (NFR-03).
+- Se o worker inteiro falhar, o formulário (US-31) continua a registar perdas e os eventos ficam na fila até o worker voltar (NFR-03).
 - As sugestões chegam com atraso (consistência eventual). Como só o vigilante as vê e as revê antes de avisar o dono, isso não afeta o membro.
 - Se a correspondência precisar de escalar à parte, o módulo pode sair para um terceiro componente sem mudar os contratos dos eventos.
