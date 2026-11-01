@@ -1,6 +1,6 @@
 # ADR-007: Login simulado preparado para o SSO do ISEP
 
-**Estado:** Proposto (para o Sprint B, US-01) · **Data:** 2026-10-31 · **Decidido por:** por decidir pela equipa (proposto por Nuno Oliveira)
+**Estado:** Aceite (implementação no Sprint B, US-01) · **Data:** 2026-10-31 · **Decidido por:** Equipa, 2026-11-01
 
 ## Contexto
 

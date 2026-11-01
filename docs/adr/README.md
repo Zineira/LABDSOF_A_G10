@@ -4,14 +4,14 @@ Cada decisão de arquitetura ou tecnologia importante fica registada num ficheir
 
 | ADR | Título | Estado | Data |
 |---|---|---|---|
-| [ADR-001](ADR-001-modelo-de-linguagem-local.md) | Modelo de linguagem local para o assistente | Proposto | 2026-10-30 |
-| [ADR-002](ADR-002-fronteiras-do-backend.md) | Dois componentes de backend: API e worker de IA | Proposto | 2026-10-31 |
+| [ADR-001](ADR-001-modelo-de-linguagem-local.md) | Modelo de linguagem local para o assistente | Aceite | 2026-10-30 |
+| [ADR-002](ADR-002-fronteiras-do-backend.md) | Dois componentes de backend: API e worker de IA | Aceite | 2026-10-31 |
 | [ADR-003](ADR-003-cliente-e-stack.md) | Aplicação web em Next.js e backend em NestJS | Aceite | 2026-10-31 |
-| [ADR-004](ADR-004-base-de-dados.md) | PostgreSQL com Prisma, um schema por componente | Aceite em parte | 2026-10-31 |
-| [ADR-005](ADR-005-comunicacao-assincrona.md) | Eventos em RabbitMQ, com outbox e consumidores idempotentes | Proposto | 2026-10-31 |
-| [ADR-006](ADR-006-integracao-externa.md) | Simulador do catálogo de espaços do ISEP | Proposto | 2026-10-31 |
-| [ADR-007](ADR-007-autenticacao.md) | Login simulado preparado para o SSO do ISEP | Proposto | 2026-10-31 |
-| [ADR-008](ADR-008-deployment-e-ci-cd.md) | Docker Compose e GitHub Actions | Aceite em parte | 2026-10-31 |
+| [ADR-004](ADR-004-base-de-dados.md) | PostgreSQL com Prisma, um schema por componente | Aceite | 2026-10-31 |
+| [ADR-005](ADR-005-comunicacao-assincrona.md) | Eventos em RabbitMQ, com outbox e consumidores idempotentes | Aceite (implementação no Sprint B) | 2026-10-31 |
+| [ADR-006](ADR-006-integracao-externa.md) | Simulador do catálogo de espaços do ISEP | Aceite (implementação no Sprint B) | 2026-10-31 |
+| [ADR-007](ADR-007-autenticacao.md) | Login simulado preparado para o SSO do ISEP | Aceite (implementação no Sprint B) | 2026-10-31 |
+| [ADR-008](ADR-008-deployment-e-ci-cd.md) | Docker Compose e GitHub Actions | Aceite | 2026-10-31 |
 | [ADR-009](ADR-009-sem-catalogo-e-confirmacao-no-balcao.md) | Membros sem acesso a objetos encontrados e confirmação no balcão (FB-01) | Aceite | 2026-10-31 |
 
 ## Decisões a registar no Sprint A

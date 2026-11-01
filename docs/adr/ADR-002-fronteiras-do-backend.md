@@ -1,6 +1,6 @@
 # ADR-002: Dois componentes de backend: API (serviço de casos) e worker de IA
 
-**Estado:** Proposto · **Data:** 2026-10-31 · **Decidido por:** por decidir pela equipa (proposto por Nuno Oliveira)
+**Estado:** Aceite · **Data:** 2026-10-31 · **Decidido por:** Equipa, 2026-11-01 (já implementado no walking skeleton)
 
 ## Contexto
 
@@ -22,8 +22,8 @@ Manter **dois componentes**, como no skeleton:
 
 - **API (serviço de casos):** utilizadores e papéis, perdas, objetos encontrados, locais de entrega, confirmações no balcão, entregas, notificações e auditoria. É a única que acede ao schema `cases` e a única chamada pela aplicação web.
 - **Worker de IA:** dois módulos.
-  - **Assistente:** HTTP síncrono, chamado pela API (já existe). Sem estado e sem base de dados.
-  - **Correspondência:** consome eventos (ver [ADR-005](ADR-005-comunicacao-assincrona.md)), calcula candidatos, pontua com o modelo ou com regras e publica `MatchSuggested`. É o único que acede ao schema `matching`.
+    - **Assistente:** HTTP síncrono, chamado pela API (já existe). Sem estado e sem base de dados.
+    - **Correspondência:** consome eventos (ver [ADR-005](ADR-005-comunicacao-assincrona.md)), calcula candidatos, pontua com o modelo ou com regras e publica `MatchSuggested`. É o único que acede ao schema `matching`.
 
 ## Consequências
 

@@ -1,6 +1,6 @@
 # ADR-004: PostgreSQL com Prisma, um schema por componente
 
-**Estado:** Aceite (PostgreSQL e Prisma) · Proposto (um schema por componente) · **Data:** 2026-10-31 · **Decidido por:** Equipa (Discord, 28/10); Prisma no walking skeleton
+**Estado:** Aceite · **Data:** 2026-10-31 · **Decidido por:** Equipa, 2026-11-01 (PostgreSQL e Prisma já no walking skeleton; um schema por componente no Sprint B)
 
 ## Contexto
 

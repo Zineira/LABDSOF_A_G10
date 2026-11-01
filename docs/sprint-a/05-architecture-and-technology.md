@@ -75,8 +75,8 @@ Fonte em PlantUML: [`05-containers.puml`](../diagrams/05-containers.puml).
 | Componente | Responsabilidade | Dados que detém | Comunica com |
 |---|---|---|---|
 | web | Páginas do membro (assistente, formulário, estado do registo), do vigilante (objetos, sugestões, confirmação no balcão) e do admin. Só o servidor Next.js chama a API; o browser nunca fala com ela | Nenhuns (o cookie de sessão é `HttpOnly`) | api |
-| api | Regras de negócio dos casos: registos de perda, objetos encontrados, pedidos de detalhes, confirmações no balcão e entregas, notificações, auditoria, login simulado e autorização por papel | Schema `cases`: utilizadores, perdas (com os detalhes privados), objetos, confirmações, notificações, auditoria | web, worker, PostgreSQL, RabbitMQ, catálogo de espaços |
-| worker | Conduz a conversa do assistente (não acede à base de dados). No Sprint B, calcula candidatos e pontua-os quando chega uma perda ou um objeto | Schema `matching`: projeção só com os campos públicos (categoria, descrição, local, data) e as sugestões | api, Ollama, RabbitMQ, PostgreSQL (só `matching`) |
+| api | Regras de negócio dos casos: registos de perda, objetos encontrados, pedidos de detalhes, confirmações no balcão e entregas, notificações, auditoria, login simulado e autorização por papel | Schema `cases`: utilizadores, perdas, objetos (com os detalhes privados), confirmações, notificações, auditoria | web, worker, PostgreSQL, RabbitMQ, catálogo de espaços |
+| worker | Conduz a conversa do assistente (não acede à base de dados). No Sprint B, calcula candidatos e pontua-os quando chega uma perda ou um objeto | Schema `matching`: projeção só com os campos públicos (categoria, descrição, local, data) e as pontuações calculadas. As sugestões publicadas ficam na api, onde o vigilante as valida | api, Ollama, RabbitMQ, PostgreSQL (só `matching`) |
 | ollama | Corre o modelo de linguagem localmente | O modelo descarregado | worker |
 | PostgreSQL | Persistência, um schema por componente ([ADR-004](../adr/ADR-004-base-de-dados.md)) | | api, worker |
 | RabbitMQ | Entrega dos eventos entre a api e o worker ([ADR-005](../adr/ADR-005-comunicacao-assincrona.md)) | Filas e dead-letter | api, worker |
@@ -116,16 +116,18 @@ O que já existe no skeleton está marcado com ✓. O resto segue as stories do 
 |---|---|---|---|---|
 | `POST` | `/chat` ✓ | api → worker | Uma mensagem do assistente; no fim grava a perda | Membro |
 | `POST` | `/lost-items` ✓ | api | Regista uma perda pelo formulário (US-31) | Membro |
-| `GET` | `/lost-items/:id` ✓ | api | Estado da perda. Ao membro só mostra o estado e o aviso, nunca o objeto | Dono da perda, vigilante |
+| `GET` | `/lost-items/:id` ✓ | api | Estado da perda. Ao membro só mostra o estado e o aviso, nunca o objeto. O vigilante recebe a vista sem nome nem email do dono (US-12) | Dono da perda, vigilante |
 | `PATCH` | `/lost-items/:id` | api | Cancela ou acrescenta informação | Dono da perda |
 | `GET` | `/me/lost-items` | api | As perdas do próprio | Membro |
-| `GET` | `/drop-off-points` | api | Onde entregar um objeto encontrado (US-32) | Qualquer pessoa autenticada |
+| `GET` | `/drop-off-points` | api | Onde entregar um objeto encontrado (US-32) | Qualquer pessoa, sem login |
 | `POST` | `/found-items` | api | Regista um objeto em custódia | Vigilante |
 | `GET` | `/found-items` | api | Inventário | Vigilante |
 | `GET` | `/match-suggestions` | api | Sugestões por rever, com a explicação | Vigilante |
-| `POST` | `/match-suggestions/:id/reject` | api | Rejeita uma sugestão | Vigilante |
+| `POST` | `/match-suggestions/:id/validate` | api | Valida a sugestão: gera o código do caso, a perda passa a «Possível correspondência» e sai o aviso ao dono (US-14, US-17) | Vigilante |
+| `POST` | `/match-suggestions/:id/reject` | api | Rejeita uma sugestão («não corresponde»), com motivo (US-14) | Vigilante |
+| `GET` | `/cases/:caseCode` | api | Abre o caso no balcão a partir do código que vem no aviso (US-20) | Vigilante |
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33) | Vigilante |
-| `POST` | `/desk-confirmations` | api | Regista a confirmação no balcão: respostas às perguntas, verificação de identidade, aprovada ou rejeitada | Vigilante |
+| `POST` | `/desk-confirmations` | api | Regista a confirmação no balcão: respostas às perguntas, verificação de identidade, aprovada ou rejeitada. Sem aviso, o caso abre-se a partir de um objeto do inventário (US-20, US-24) | Vigilante |
 | `POST` | `/desk-confirmations/:id/handover` | api | Regista a entrega | Vigilante |
 | `GET` | `/me/notifications` | api | Avisos do próprio (sem detalhes do objeto) | Membro |
 | `POST` | `/auth/mock-login` | api | Login simulado, só com `MOCK_LOGIN_ENABLED` | Qualquer pessoa |
@@ -145,7 +147,7 @@ Passos:
 3. O worker consome, atualiza a sua projeção (só campos públicos) e escolhe candidatos por regras: categoria, local (normalizado pelo catálogo de espaços) e janela de datas.
 4. O worker pontua os candidatos com o modelo, comparando só as descrições públicas, e guarda a explicação. Sem modelo, usa só a pontuação por regras.
 5. Acima do limiar, publica `MatchSuggested`.
-6. A api põe a sugestão na fila do vigilante e a perda passa a «Possível correspondência». O membro não vê nada até o vigilante decidir avisá-lo para ir ao balcão.
+6. A api põe a sugestão na fila do vigilante. A perda continua «Aberto» até o vigilante validar a sugestão (`POST /match-suggestions/:id/validate`); só aí passa a «Possível correspondência» e sai o aviso ao dono, com o código do caso. Assim o estado nunca revela ao membro que há algo parecido em custódia (US-14, FB-01, T-19).
 
 | Situação | Tratamento |
 |---|---|
