@@ -4,7 +4,7 @@
 
 ## Visão
 
-No ISEP, perder um objeto não deve significar voltar várias vezes à portaria sem saber se ele apareceu. O Lost&Found avisa quem perdeu quando pode haver uma correspondência, com a ajuda da IA, e deixa a decisão de entrega nas mãos de pessoas.
+No ISEP, perder um objeto não deve significar ficar sem saber se ele apareceu nem desistir de o recuperar. O Lost&Found avisa quem perdeu quando pode haver uma correspondência, com a ajuda da IA, e deixa a decisão de entrega nas mãos de pessoas.
 
 ## Comunidade-alvo
 
@@ -16,7 +16,7 @@ O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem e
 
 | Público-alvo | Necessidades | Produto | Objetivos de negócio |
 |---|---|---|---|
-| **Utilizadores:** quem perde, quem encontra e quem guarda os objetos. **Cliente:** o ISEP | 1. Saber se o objeto apareceu sem ir várias vezes à portaria. 2. Entregar o objeto à pessoa certa. 3. Saber onde entregar o que se encontrou | Serviço web de perdidos e achados do campus: registo de perda por conversa; registo único dos objetos guardados; sugestão de correspondências com IA e alternativa por regras; aviso sem detalhes do objeto; confirmação de posse no balcão | Objetivo académico: validar um produto credível para a comunidade. A longo prazo, um serviço interno pago pela instituição, sem custos para os membros |
+| **Utilizadores:** quem perde, quem encontra e quem guarda os objetos. **Cliente:** o ISEP | 1. Recuperar o objeto e saber se ele apareceu, sem ter de ir perguntar. 2. Entregar o objeto à pessoa certa. 3. Saber onde entregar o que se encontrou | Serviço web de perdidos e achados do campus: registo de perda por conversa; registo único dos objetos guardados; sugestão de correspondências com IA e alternativa por regras; aviso sem detalhes do objeto; confirmação de posse no balcão | Objetivo académico: validar um produto credível para a comunidade. A longo prazo, um serviço interno pago pela instituição, sem custos para os membros |
 
 ## Problema
 
@@ -60,7 +60,7 @@ Os relatos E5 e E6 foram contados de memória e servem para formular hipóteses,
 
 ## Proposta de valor
 
-Para quem perde objetos no campus do ISEP, o Lost&Found substitui as idas repetidas à portaria e as publicações em grupos por um único registo de perda e um aviso quando pode haver correspondência. A IA sugere e as pessoas decidem: a posse é confirmada no balcão, e os membros nunca veem os objetos encontrados nem os seus detalhes privados.
+Para quem perde objetos no campus do ISEP, o Lost&Found ajuda a recuperar mais objetos: em vez de ir perguntar ou publicar em grupos, a pessoa faz um único registo de perda e recebe um aviso quando pode haver correspondência. A IA sugere e as pessoas decidem: a posse é confirmada no balcão, e os membros nunca veem os objetos encontrados nem os seus detalhes privados.
 
 Ao contrário das listas e formulários de outras instituições portuguesas, tem registo de perda online e avisos. Ao contrário dos produtos internacionais, é pensado para o processo do ISEP e para as regras portuguesas.
 
@@ -68,9 +68,9 @@ Ao contrário das listas e formulários de outras instituições portuguesas, te
 
 | Quem beneficia | O que melhora | Métrica |
 |---|---|---|
-| Quem perde | Menos idas à portaria e mais objetos recuperados | M1, M2 |
+| Quem perde | Mais objetos recuperados, e saber se apareceram sem ter de ir perguntar | M1 |
 | Quem guarda os objetos | Passa a haver registo do que está guardado e menos perguntas ao balcão, desde que registar seja rápido | M4 |
-| Quem encontra | Sabe onde entregar o objeto | Sem métrica no MVP |
+| Quem encontra | Sabe onde entregar o objeto | M2 |
 | Comunidade | Menos exposição de fotos e dados em canais públicos, e entregas com verificação registada | M5 |
 
 Estes benefícios são objetivos, ainda por demonstrar.
@@ -117,7 +117,7 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 
 > Pergunta da review do Sprint A: o MVP proposto é a mais pequena experiência de produto credível?
 
-**Hipótese que testa:** se quem guarda os objetos os registar e quem perdeu receber um aviso, os objetos voltam ao dono com menos idas à portaria e sem expor o que está guardado. Os riscos do produto estão em [06-assumptions-and-dependencies.md](06-assumptions-and-dependencies.md).
+**Hipótese que testa:** se quem guarda os objetos os registar e quem perdeu receber um aviso, mais objetos voltam ao dono, sem expor o que está guardado. Os riscos do produto estão em [06-assumptions-and-dependencies.md](06-assumptions-and-dependencies.md).
 
 **Porque é a mais pequena experiência credível:** retirar qualquer passo da jornada abaixo impede que um objeto volte ao dono, ou deixa de testar a hipótese. Quase tudo o resto fica para o Sprint C. A exceção é a extração de atributos (US-11), que é o primeiro item a sair se faltar capacidade.
 
@@ -143,8 +143,8 @@ Hoje não há registos nem números no ISEP (C1), por isso a maioria das baselin
 
 | # | Métrica | Baseline | Alvo | Como medir |
 |---|---|---|---|---|
-| M1 | Objetos registados que voltam ao dono | Desconhecida: sem registos (C1) | Definir após 4 semanas de uso; deve subir | Dados do produto |
-| M2 | Idas à portaria até recuperar um objeto | Por medir no inquérito (E9); um relato de cerca de uma ida por dia durante uma semana (E6, n=1) | No máximo 1, depois do aviso | Inquérito antes e depois do uso |
+| M1 | **Métrica principal.** Quem perdeu um objeto e o recuperou | 47% (9 de 19, I1; indicativo) | Definir após 4 semanas de uso; deve subir | Repetir o inquérito; dados do produto como apoio |
+| M2 | Quem encontra um objeto e o entrega num balcão | 45% (13 de 29, I1; indicativo) | Definir após 4 semanas de uso; deve subir | Repetir o inquérito |
 | M3 | Tempo entre quem guarda validar a sugestão e o aviso | Não existe: hoje não há aviso (C1) | Até 5 minutos em 95% dos casos | Dados do produto |
 | M4 | Tempo para registar um objeto | Hoje não há registo (C1) | Até 1 minuto | Teste com quem guarda os objetos |
 | M5 | Entregas contestadas | Desconhecida: sem registos (C1) | 0 | Dados do produto e casos reportados |
