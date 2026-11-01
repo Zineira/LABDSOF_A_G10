@@ -8,7 +8,7 @@ Entregável 6 do Sprint A (secção 7.1.2 do enunciado). As histórias referidas
 
 ## Workflow proposto
 
-A IA entra em dois passos da jornada. Em nenhum deles decide sozinha: no assistente, a pessoa confirma o que vai ser gravado; na correspondência, quem decide é o vigilante, no balcão.
+A IA entra em dois passos da jornada. Em nenhum deles decide sozinha: no assistente, a pessoa confirma o que vai ser gravado; na correspondência, o vigilante valida cada sugestão antes de o dono ser avisado e decide a entrega no balcão.
 
 ```mermaid
 flowchart LR
@@ -18,8 +18,8 @@ flowchart LR
   V[Vigilante] -- "regista" --> OE[(Objeto encontrado)]
   RP -- "LostItemReported" --> WK["Correspondência<br/>(IA ou regras, assíncrono)"]
   OE -- "FoundItemRegistered" --> WK
-  WK -- "sugestões com explicação" --> V
-  WK -- "MatchSuggested" --> N[Aviso sem detalhes]
+  WK -- "MatchSuggested<br/>(sugestões com explicação)" --> V
+  V -- "valida (SuggestionValidated)" --> N[Aviso sem detalhes]
   N --> M
   M -- "vai ao balcão" --> V
   V -- "confirma a posse e entrega" --> E[Entrega]
@@ -122,7 +122,7 @@ Os critérios são propostas da equipa, a rever com os resultados da primeira ex
 | | Descrição |
 |---|---|
 | **Baseline** (para comparar com a IA) | Correspondência por regras (US-13): mesma categoria, local próximo, janela temporal e palavras-chave em comum. Para o assistente, a baseline é o formulário (US-31), comparado no teste de usabilidade (EV-03) |
-| **Fallback** (o workflow continua sem IA) | Se o modelo não responder ou exceder o tempo limite, o assistente continua com perguntas fixas e a correspondência passa a regras, com a origem marcada. Se o worker estiver em baixo, o membro usa o formulário e os eventos esperam no broker. O formulário e as regras ficam sempre disponíveis também para quem não quer IA: 15% dos inquiridos (6 de 41) rejeitam a sugestão automática, mesmo com confirmação humana [I1]. Já demonstrado no walking skeleton ([13-walking-skeleton.md](13-walking-skeleton.md)) |
+| **Fallback** (o workflow continua sem IA) | Se o modelo não responder ou exceder o tempo limite, o assistente continua com perguntas fixas e a correspondência passa a regras, com a origem marcada. Se o worker estiver em baixo, o membro usa o formulário e os eventos esperam no broker. O formulário e as regras ficam sempre disponíveis também para quem não quer IA: 15% dos inquiridos (6 de 41) rejeitam a sugestão automática, mesmo com confirmação humana [I1]. No walking skeleton só está demonstrado o fallback do assistente ([13-walking-skeleton.md](13-walking-skeleton.md)); o da correspondência chega com a US-13 e a demo de falha (EN-08) |
 
 ## Limitações conhecidas
 
@@ -138,7 +138,7 @@ Os critérios são propostas da equipa, a rever com os resultados da primeira ex
 
 | Decisão | Opções | Onde fica |
 |---|---|---|
-| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), aceite pela equipa a 2026-11-01: modelo local. Falta decidir se a correspondência usa o mesmo modelo |
+| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), aceite pela equipa a 2026-11-01: modelo local no assistente. Usar o mesmo modelo na correspondência é uma hipótese a validar no EV-02, contra a baseline por regras |
 | Limiar de pontuação para sugerir | A fixar com os resultados da primeira avaliação | Relatório EV-02 |
 | Vários candidatos para a mesma perda ou o mesmo objeto | Mostrar ao vigilante só o melhor candidato, ou os 3 primeiros ordenados pela pontuação (como no Recall@3). Em qualquer caso, só é avisado o dono da sugestão que o vigilante validar, e nunca mais do que um por objeto | Relatório EV-02 e refinement da US-14 |
 

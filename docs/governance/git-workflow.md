@@ -1,6 +1,6 @@
 # Convenções de Git
 
-**Estado:** Por definir pela equipa · **Última revisão:**
+**Estado:** Aceite · **Última revisão:** 2026-11-01
 
 ## Branches
 

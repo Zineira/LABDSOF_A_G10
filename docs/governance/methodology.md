@@ -20,13 +20,23 @@ Cada sprint corresponde a uma iteração com o mesmo nome no campo **Iteration**
 
 <!-- A preencher: planning, daily, review, retrospetiva. -->
 
+## Adaptação a imprevistos
+
+- **Replaneamento:** se a meio do sprint a velocidade mostrar que o âmbito não cabe, o Product Owner e a equipa decidem o que sai, em vez de deixar tudo a meio. Sai primeiro o que não é `Must`, pela ordem definida no [âmbito do sprint](../sprint-a/10-next-sprint-scope.md#riscos): no Sprint B, a US-11, depois a simplificação da US-26 e da US-08.
+- **Bloqueios:** uma issue parada por dependência ou decisão externa leva a label `blocked` e é falada na daily seguinte, para alguém a desbloquear ou ela sair do sprint.
+- **Mudanças de âmbito ou de decisões:** o feedback dos docentes fica em [investor-feedback.md](../feedback/investor-feedback.md) e as decisões técnicas em ADR. O backlog é atualizado no mesmo PR, como aconteceu com o FB-01.
+
+## Avaliação da metodologia
+
+Em cada retrospetiva, a equipa vê o que correu bem, o que mudar e se a [Definition of Ready](definition-of-ready.md) e a [Definition of Done](definition-of-done.md) continuam a servir. O que se decide mudar fica registado neste documento e nos da governança, com a data da revisão, e é verificado na retrospetiva seguinte.
+
 ## Ferramentas
 
 | Para quê | Ferramenta |
 |---|---|
 | Backlog e sprints | [GitHub Project "Backlog"](https://github.com/users/Zineira/projects/3) |
 | Código e documentação | GitHub |
-| Comunicação |  |
+| Comunicação | Discord |
 
 ## Fluxo de uma tarefa
 
