@@ -108,7 +108,7 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 
 | Dimensão | Porque parece viável | O que pode falhar |
 |---|---|---|
-| Técnica | Os produtos concorrentes mostram que registo com IA e correspondência são possíveis; a alternativa por regras mantém a jornada a funcionar sem IA | 100 pontos no Sprint B podem exceder a capacidade da equipa |
+| Técnica | Os produtos concorrentes mostram que registo com IA e correspondência são possíveis; a alternativa por regras mantém a jornada a funcionar sem IA | 102 pontos no Sprint B podem exceder a capacidade da equipa |
 | Adoção | Hoje já há quem guarde os objetos e faça perguntas para confirmar o dono (C1), por isso o produto apoia uma prática existente | **É o maior risco:** hoje não se regista nada (C1), por isso registar é trabalho novo. Ainda não sabemos se quem guarda os objetos o aceita |
 | Operação | Um registo único pode cobrir os vários locais | Os locais podem funcionar de formas diferentes, e só falámos com o Bloco B (C1) |
 | Legal e privacidade | Minimização de dados, retenção configurável e controlo de acessos definidos em [12-security-and-privacy.md](12-security-and-privacy.md) | Envio de texto para fora da plataforma, se o modelo for externo, e regras próprias para documentos de identificação |
@@ -121,7 +121,7 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 
 **Porque é a mais pequena experiência credível:** retirar qualquer passo da jornada abaixo impede que um objeto volte ao dono, ou deixa de testar a hipótese. Quase tudo o resto fica para o Sprint C. A exceção é a extração de atributos (US-11), que é o primeiro item a sair se faltar capacidade.
 
-**Jornada:** o membro regista a perda → quem guarda regista o objeto → o sistema sugere a correspondência → quem guarda revê a sugestão, sem ver a identidade do dono → o membro recebe um aviso sem detalhes, com o código do caso → a posse é confirmada no balcão → o objeto é entregue. O detalhe está em [03-user-journeys.md](03-user-journeys.md).
+**Jornada:** o membro regista a perda → quem guarda regista o objeto → o sistema sugere a correspondência → quem guarda valida a sugestão, sem ver a identidade do dono → o membro recebe um aviso sem detalhes, com o código do caso → a posse é confirmada no balcão → o objeto é entregue. O detalhe está em [03-user-journeys.md](03-user-journeys.md).
 
 | Dentro do MVP | Fora do MVP |
 |---|---|
@@ -130,12 +130,12 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 | Acompanhamento dos próprios registos (US-06) | Limite de tentativas e auditoria (US-23, US-03) |
 | Registo e inventário dos objetos, com o local onde estão guardados (US-08, US-26) | Retenção automática (US-25) |
 | Escolha do local a partir do catálogo de espaços (US-30) | Mecanismo de participação (US-28, US-29) |
-| Sugestão com IA, revista por quem guarda, e alternativa por regras (US-11, US-12, US-13, US-15) | Indicadores e dashboard operacional (US-27, EN-10) |
-| Aviso sem detalhes do objeto (US-17) | Rejeição da sugestão e pedido de mais detalhes (US-14, US-33) |
+| Sugestão com IA, validada ou rejeitada por quem guarda, e alternativa por regras (US-11, US-12, US-13, US-14, US-15) | Indicadores e dashboard operacional (US-27, EN-10) |
+| Aviso sem detalhes do objeto (US-17) | Pedido de mais detalhes (US-33) |
 | Confirmação de posse e entrega no balcão, com o código do caso (US-20, US-21, US-24) | |
 | Informação simples sobre onde entregar um objeto encontrado (US-32) | |
 
-**Alinhamento com o backlog:** este MVP segue a resposta ao FB-01 em [12-security-and-privacy.md](12-security-and-privacy.md) e o backlog revisto no PR #89, ainda aberto.
+**Alinhamento com o backlog:** este MVP segue a resposta ao FB-01 em [12-security-and-privacy.md](12-security-and-privacy.md) e o backlog revisto no PR #89.
 
 ## Métricas de sucesso
 
@@ -145,7 +145,7 @@ Hoje não há registos nem números no ISEP (C1), por isso a maioria das baselin
 |---|---|---|---|---|
 | M1 | Objetos registados que voltam ao dono | Desconhecida: sem registos (C1) | Definir após 4 semanas de uso; deve subir | Dados do produto |
 | M2 | Idas à portaria até recuperar um objeto | Por medir no inquérito (E9); um relato de cerca de uma ida por dia durante uma semana (E6, n=1) | No máximo 1, depois do aviso | Inquérito antes e depois do uso |
-| M3 | Tempo entre quem guarda rever a sugestão e o aviso | Não existe: hoje não há aviso (C1) | Até 5 minutos em 95% dos casos | Dados do produto |
+| M3 | Tempo entre quem guarda validar a sugestão e o aviso | Não existe: hoje não há aviso (C1) | Até 5 minutos em 95% dos casos | Dados do produto |
 | M4 | Tempo para registar um objeto | Hoje não há registo (C1) | Até 1 minuto | Teste com quem guarda os objetos |
 | M5 | Entregas contestadas | Desconhecida: sem registos (C1) | 0 | Dados do produto e casos reportados |
 
