@@ -1,0 +1,24 @@
+@startuml 05-system-context
+title Lost&Found - Contexto do sistema (C4 nível 1)
+left to right direction
+skinparam rectangleBorderColor #555555
+
+actor "Membro da comunidade\nRegista a perda (assistente ou formulário)\ne recebe o aviso para ir ao balcão" as member
+actor "Quem guarda os objetos (vigilante)\nRegista objetos, vê sugestões,\nconfirma a posse e entrega" as guard
+actor "Administrador\nPapéis, prazos, categorias, auditoria" as admin
+
+rectangle "Lost&Found\nAchados e perdidos do campus" as system #DDEEFF
+
+rectangle "Login simulado\n(no lugar do SSO do ISEP)" as login #EEEEEE
+rectangle "Catálogo de espaços do ISEP\n(simulador)" as spaces #EEEEEE
+rectangle "Modelo de linguagem local\nOllama, qwen2.5:3b" as llm #EEEEEE
+rectangle "Serviço de email\n(SMTP)" as email #EEEEEE
+
+member --> system
+guard --> system
+admin --> system
+system --> login : identifica o utilizador e o papel
+system --> spaces : obtém edifícios e salas
+system --> llm : conversa do assistente e\ncomparação de descrições
+system --> email : envia avisos sem\ndetalhes do objeto
+@enduml

@@ -8,7 +8,7 @@ Os valores-alvo são para a escala de um campus e são revistos no fim do Sprint
 
 | ID | Categoria | Requisito | Como verificar | Prioridade |
 |---|---|---|---|---|
-| NFR-01 | Segurança | Todos os endpoints exigem sessão e verificam o papel e o dono do recurso; nenhum membro acede a objetos encontrados ([ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)) | Testes de integração por papel em cada endpoint sensível, incluindo pedidos com o ID de outra pessoa (403) (US-02) | Must |
+| NFR-01 | Segurança | Todos os endpoints, exceto a informação pública sobre onde entregar um objeto (`GET /drop-off-points`, US-32), exigem sessão e verificam o papel e o dono do recurso; nenhum membro acede a objetos encontrados ([ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)) | Testes de integração por papel em cada endpoint sensível, incluindo pedidos com o ID de outra pessoa (403) (US-02) | Must |
 | NFR-02 | Privacidade | Detalhes privados, identidade e fotos nunca saem da api: 0 ocorrências nos eventos, no worker, no modelo e nos logs | Teste que inspeciona os payloads dos eventos e o prompt (US-15); revisão dos logs no EV-05 | Must |
 | NFR-03 | Disponibilidade e resiliência | Com o modelo ou o worker em baixo, o formulário, o inventário e o balcão continuam a funcionar; nenhum evento se perde se o broker cair ([ADR-005](../adr/ADR-005-comunicacao-assincrona.md)) | Guião de modo degradado (EN-08) no fim do Sprint B; teste de integração do outbox | Must |
 | NFR-04 | Desempenho | p95 da resposta do assistente ≤ 5 s; p95 entre o registo e a sugestão gravada ≤ 60 s; p95 dos endpoints síncronos ≤ 500 ms com 20 utilizadores em simultâneo † | Métricas da api e do worker (EN-06); teste de carga (EV-06) | Should |

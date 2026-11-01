@@ -1,0 +1,29 @@
+@startuml 05-containers
+title Lost&Found - Containers (C4 nível 2)
+top to bottom direction
+
+actor "Membro / Vigilante / Admin" as user
+
+package "Lost&Found (Docker Compose)" {
+  component "web\nNext.js 16, React 19\nPáginas e server actions" as web
+  component "api\nNestJS 12 + Prisma 7\nPerdas, objetos, confirmações no balcão,\nnotificações, auditoria, login" as api
+  component "worker\nNestJS 12\nAssistente de conversa\nCorrespondência (Sprint B)" as worker
+  database "PostgreSQL 18\nschema cases | schema matching" as db
+  queue "RabbitMQ (Sprint B)\neventos de domínio" as mq
+  component "ollama\nqwen2.5:3b" as ollama
+}
+
+component "Simulador do catálogo de espaços" as spaces
+
+user --> web : HTTPS
+web --> api : HTTP, só do servidor Next.js
+api --> db : SQL
+api --> worker : POST /chat
+worker --> ollama : HTTP
+api --> mq : publica eventos (outbox)
+mq --> worker : consome
+worker --> mq : publica MatchSuggested
+mq --> api : consome
+worker --> db : SQL (só schema matching)
+api --> spaces : HTTP
+@enduml

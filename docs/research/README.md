@@ -1,6 +1,6 @@
 # Investigação
 
-**Estado:** Em curso · **Responsável:** Leonardo Gomes · **Última revisão:** 2026-10-30
+**Estado:** Em curso · **Responsável:** Leonardo Gomes (concorrência, chamada C1), Lourenço Mendes (inquérito, relatos) · **Última revisão:** 2026-11-01
 
 > Não registar evidência inventada. Respostas simuladas, se usadas, ficam identificadas como tal e separadas de evidência real.
 
@@ -11,8 +11,9 @@
 | [1]–[53] | [Fontes da análise de concorrência](analise-concorrencia.md#fontes), onde também está a tabela completa |
 | C1 | [Chamada com o Bloco B (2026-10-30)](entrevista-c1-bloco-b.md) |
 | R1, R2 | Relatos informais, na [tabela de entrevistas](#entrevistas) |
+| I1 | [Inquérito aos estudantes do ISEP](#inquéritos) (41 respostas) |
 | O1 | Observação pessoal do Leonardo em canais públicos de alunos, sem data registada e sem recolha sistemática |
-| E1–E10 | [Evidência do problema](../sprint-a/01-product-vision.md#evidência-do-problema) |
+| E1–E11 | [Evidência do problema](../sprint-a/01-product-vision.md#evidência-do-problema) |
 | [Hipótese] | Ainda não verificado |
 
 ## Resumo
@@ -111,6 +112,7 @@ Os localizadores não substituem o serviço: só ajudam se a etiqueta já estive
 - O que se diz sobre os grupos de alunos vem de observação pessoal (O1), sem recolha sistemática: mostra que estas práticas existem, não com que frequência acontecem.
 - Nenhum concorrente foi testado. A informação vem sobretudo dos próprios fornecedores, de reviews (poucas) e de artigos, alguns antigos.
 - Não há dados públicos de volumes ou taxas de devolução em instituições portuguesas.
+- O inquérito (I1) usa uma amostra de conveniência (41 respostas, divulgado pela rede de contactos da equipa), sem controlo de resposta única. As respostas sobre perdas passadas dependem da memória, a pergunta 4 ficou sem resposta em 6 dos 19 casos, e as perguntas 7 e 8 medem intenção, não comportamento real.
 
 As notas sobre a verificação de cada fonte estão na [análise de concorrência](analise-concorrencia.md#notas-de-verificação).
 
@@ -118,7 +120,12 @@ As notas sobre a verificação de cada fonte estão na [análise de concorrênci
 
 | Decisão | Baseada em | Onde ficou refletida |
 |---|---|---|
-|  |  |  |
+| Medir o sucesso pela taxa de recuperação dos objetos, e não pelo número de idas ao balcão | I1: 53% de quem perdeu não recuperou o objeto, e nenhum dos 13 que responderam à pergunta 4 foi ao balcão mais de uma vez | Proposta para as métricas de [01-product-vision.md](../sprint-a/01-product-vision.md) |
+| O registo de perda aceita um intervalo de tempo e um local aproximado | I1: 10 de 19 só deram pela falta no dia seguinte ou mais tarde; R1 | Proposta para o registo de perda no [backlog](../sprint-a/09-product-backlog.md) |
+| Divulgar onde entregar um objeto encontrado (US-32) nos grupos onde já se publicam objetos. A US-09 não muda, porque o objeto só entra na correspondência quando chega ao balcão | I1: 12 de 29 publicaram em grupos em vez de entregar | [Backlog](../sprint-a/09-product-backlog.md) (base em evidência) |
+| Manter o aviso ao dono no MVP | I1: 83% dão importância 4 ou 5 ao aviso | US-17, já no MVP |
+| A IA só sugere, a decisão final é sempre humana e há sempre uma alternativa sem IA | I1: 76% aceitam a sugestão automática com confirmação humana, mas 15% rejeitam-na | [11-responsible-ai.md](../sprint-a/11-responsible-ai.md) (baseline e fallback) |
+| Priorizar chaves, roupa, garrafas, guarda-chuvas e carregadores nas categorias e no dataset de avaliação | I1, pergunta 2; C1 | Dataset de avaliação (EV-01) |
 
 ## Plano
 
@@ -127,6 +134,8 @@ As notas sobre a verificação de cada fonte estão na [análise de concorrênci
 | Pesquisa de alternativas (sites, lojas de apps, legislação, regulamentos) | Fontes públicas | Existem alternativas que resolvem o problema para a comunidade do ISEP? | Feito (1.ª ronda a 2026-10-27, 2.ª ronda e verificação de fontes a 2026-10-29) |
 | Observação de grupos de alunos | Grupos do ISEP/P.Porto onde a equipa está | A comunidade usa canais informais para objetos perdidos? Há verificação de quem reclama? | Planeado; por agora, só existe a observação pessoal O1 |
 | Chamada telefónica com a portaria/segurança (a deslocação ao ISEP não foi possível) | Funcionária responsável pelos perdidos e achados do Bloco B | Como funciona hoje o processo no ISEP? | Feito (2026-10-30): ver C1 |
+| Inquérito online anónimo ([detalhe](inquerito-estudantes.md)) | Estudantes do ISEP | Perdem-se objetos com frequência; vai-se várias vezes à portaria; os estudantes aceitam avisos e sugestões automáticas com decisão humana | Feito (2026-10-30 a 2026-11-01): ver I1 |
+| Relatos informais | 2 estudantes do ISEP | Os objetos chegam com atraso; ir perguntar várias vezes é o principal custo de quem perde | Feito: ver R1 e R2 |
 
 ## Entrevistas
 
@@ -140,4 +149,22 @@ R1 e R2 são relatos informais, contados de memória. Servem só para formular h
 
 ## Inquéritos
 
-<!-- A preencher: link, número de respostas, resultados principais. -->
+Inquérito anónimo a estudantes do ISEP (I1), de 2026-10-30 a 2026-11-01, com **41 respostas**. Perguntas e decisões de desenho em [inquerito-estudantes.md](inquerito-estudantes.md). Nas perguntas 2 a 5, a base são os 19 que já perderam algum objeto.
+
+| Pergunta | Resultado |
+|---|---|
+| 1. Já perdeste algum objeto no ISEP? | 19 de 41 (46%) |
+| 2. Que objeto? | Chaves 5, roupa 4, garrafa 4, guarda-chuva 2, carregador ou cabo 2, telemóvel 1, auscultadores 1 |
+| 3. Quando deste pela falta? | Menos de 1 hora 2, no mesmo dia 7, no dia seguinte 4, mais tarde 6 |
+| 4. Quantas vezes foste perguntar ou voltaste ao local? | 0 vezes: 5; 1 vez: 8; 2 ou mais: 0; sem resposta: 6 |
+| 5. Recuperaste o objeto? | Não: 10 (53%); sim, dias depois: 6; sim, no mesmo dia: 3 |
+| 6. Já encontraste um objeto? O que fizeste? | Nunca encontrei: 12. Dos 29 que encontraram: entregaram na portaria, secretaria ou segurança 12; publicaram em grupos 12; deixaram onde estava 3; entregaram à associação de estudantes 1; publicaram e entregaram 1 |
+| 7. Importância de ser avisado (1 a 5) | Média 4,3; 34 de 41 (83%) deram 4 ou 5; 3 deram 1 ou 2 |
+| 8. Aceitarias sugestões automáticas com confirmação por um funcionário? (1 a 5) | Média 4,2; 31 de 41 (76%) deram 4 ou 5; 6 (15%) deram 1 ou 2 |
+
+**O que aprendemos:**
+
+- **O principal problema é não recuperar o objeto,** e não ir várias vezes ao balcão: 53% de quem perdeu não o recuperou, e nenhum dos 13 que responderam à pergunta 4 voltou ao balcão mais de uma vez. O relato R2 (uma ida por dia durante uma semana) é uma exceção.
+- **Dá-se pela falta tarde:** 10 de 19 só no dia seguinte ou depois, como no relato R1. Muitas vezes, quem perdeu não sabe ao certo onde nem quando.
+- **Quem encontra divide-se:** tantos entregam num balcão como publicam em grupos, onde não há registo nem verificação.
+- **Os avisos são muito valorizados,** e a IA é aceite desde que a decisão final seja humana, mas uma minoria rejeita-a.
