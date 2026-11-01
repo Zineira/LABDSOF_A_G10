@@ -28,11 +28,13 @@ A aplicação fica em <http://localhost:3000> e o assistente em <http://localhos
 
 | Nome | Número | Papel Scrum | Área principal | Área secundária |
 |---|---|---|---|---|
-| Lourenço Mendes | 1201270 |  |  |  |
-| Henrique Dias | 1201816 | Product Owner | Produto e documentação |  |
-| Nuno Oliveira | 1210939 |  |  |  |
-| Leonardo Gomes | 1211239 |  |  |  |
-| Francisco Leal | 1220971 |  |  |  |
+| Lourenço Mendes | 1201270 | Developer | Research com utilizadores | Riscos e custos de operação |
+| Henrique Dias | 1201816 | Product Owner | Produto e documentação | IA responsável |
+| Nuno Oliveira | 1210939 | Developer | Arquitetura e modelo de domínio | Requisitos não funcionais |
+| Leonardo Gomes | 1211239 | Scrum Master | Visão do produto, personas e jornadas | Análise de mercado |
+| Francisco Leal | 1220971 | Developer | Plataforma e DevOps | Segurança e privacidade |
+
+Todos os membros fazem também QA: cada PR é revisto por outro membro.
 
 ## Calendário
 
