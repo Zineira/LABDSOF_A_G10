@@ -1,16 +1,19 @@
 # Requisitos não funcionais
 
-**Estado:** Por preencher · **Responsável:** · **Última revisão:**
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-11-01
 
 > Cada requisito deve ser mensurável e ter uma forma de verificação.
 
+Os valores-alvo são para a escala de um campus e são revistos no fim do Sprint B, com medições reais. Os valores marcados com † são propostas novas; os outros já estão noutros documentos (backlog, [doc 07](07-operating-costs.md), [doc 11](11-responsible-ai.md) e [doc 12](12-security-and-privacy.md)).
+
 | ID | Categoria | Requisito | Como verificar | Prioridade |
 |---|---|---|---|---|
-| NFR-01 | Segurança |  |  |  |
-| NFR-02 | Privacidade |  |  |  |
-| NFR-03 | Disponibilidade / resiliência |  |  |  |
-| NFR-04 | Desempenho |  |  |  |
-| NFR-05 | Usabilidade / acessibilidade |  |  |  |
-| NFR-06 | Observabilidade |  |  |  |
-| NFR-07 | Manutenibilidade |  |  |  |
-| NFR-08 | IA (qualidade, latência, custo) |  |  |  |
+| NFR-01 | Segurança | Todos os endpoints exigem sessão e verificam o papel e o dono do recurso; nenhum membro acede a objetos encontrados ([ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)) | Testes de integração por papel em cada endpoint sensível, incluindo pedidos com o ID de outra pessoa (403) (US-02) | Must |
+| NFR-02 | Privacidade | Detalhes privados, identidade e fotos nunca saem da api: 0 ocorrências nos eventos, no worker, no modelo e nos logs | Teste que inspeciona os payloads dos eventos e o prompt (US-15); revisão dos logs no EV-05 | Must |
+| NFR-03 | Disponibilidade e resiliência | Com o modelo ou o worker em baixo, o formulário, o inventário e o balcão continuam a funcionar; nenhum evento se perde se o broker cair ([ADR-005](../adr/ADR-005-comunicacao-assincrona.md)) | Guião de modo degradado (EN-08) no fim do Sprint B; teste de integração do outbox | Must |
+| NFR-04 | Desempenho | p95 da resposta do assistente ≤ 5 s; p95 entre o registo e a sugestão gravada ≤ 60 s; p95 dos endpoints síncronos ≤ 500 ms com 20 utilizadores em simultâneo † | Métricas da api e do worker (EN-06); teste de carga (EV-06) | Should |
+| NFR-05 | Usabilidade e acessibilidade | WCAG 2.1 AA nas páginas do membro e do vigilante; registar um objeto em ≤ 1 min (M4) | Revisão com axe ou Lighthouse e só com teclado (EV-04); teste de usabilidade (EV-03) | Must |
+| NFR-06 | Observabilidade | Logs JSON com correlation ID na api, no worker e nos eventos; health check em cada componente. SLIs: taxa de erros 5xx da api, latência p95, tamanho da fila e da dead-letter queue, disponibilidade do modelo | Dashboard (EN-10); um pedido seguido de ponta a ponta pelo correlation ID | Must |
+| NFR-07 | Manutenibilidade | CI verde obrigatório para merge; lint e testes em cada PR; cobertura ≥ 70% nas regras de negócio da api † | GitHub Actions (EN-02); relatório de cobertura | Should |
+| NFR-08 | IA (qualidade, latência, custo) | Recall@3 ≥ 80% e precisão ≥ 70% na correspondência; extração ≥ 90%; 0 valores inventados; custo dentro da estimativa do [doc 07](07-operating-costs.md) | Avaliação offline (EV-02) com o dataset EV-01 ([doc 11](11-responsible-ai.md)) | Must |
+| NFR-09 | Recuperação | Perda máxima de 24 h de dados (`pg_dump` diário, [doc 04](04-domain-model.md)); reposição em ≤ 1 h † | Teste de reposição (EN-11) | Should |
