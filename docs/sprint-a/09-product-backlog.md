@@ -42,13 +42,14 @@ Ligação entre a [investigação](../research/README.md) e o backlog. `[n]` é 
 | O que a investigação encontrou | Consequência no backlog |
 |---|---|
 | No ISEP os objetos são guardados sem registo, em vários locais (Blocos B e H), e a procura é só presencial [C1]; o contrato de segurança atribui à empresa contratada os perdidos e achados, com um vigilante 24 h na Portaria H [1] | Registo único dos objetos com o local onde estão (US-08, US-26) e informação sobre onde entregar (US-32). A adoção por quem recebe os objetos é o maior risco por validar |
-| Quem perdeu volta várias vezes à portaria sem saber se o objeto apareceu (relatos R1 e R2 em [research](../research/README.md#entrevistas)) | Registo de perda e aviso quando pode haver correspondência (EP-02, EP-05) |
+| Metade de quem perdeu algo no ISEP não o recuperou (10 de 19), muitos só dão pela falta no dia seguinte ou mais tarde (10 de 19), e nenhum dos 13 que responderam voltou ao balcão mais de uma vez ([inquérito I1](../research/README.md#inquéritos), 41 respostas) | Registo de perda com hora e local aproximados, e aviso quando pode haver correspondência (EP-02, EP-05). A métrica principal é a taxa de recuperação |
+| Metade de quem encontra um objeto publica-o em grupos em vez de o entregar (12 de 29, I1) | US-32 no MVP, com o link divulgado nos grupos onde já se publicam objetos |
 | O Bloco B já confirma o dono com perguntas sobre o objeto [C1] | A confirmação de posse fica no balcão e o produto apoia essa prática em vez de a substituir (EP-06) |
 | Há publicações e páginas falsas de "perdidos e achados" em redes sociais [2] | FB-01: os membros nunca veem objetos encontrados; não há catálogo, chat entre pessoas nem reclamação online (US-12, US-17, US-20, US-21) |
 | O portal do MAI exige prova de propriedade [3][39] | Detalhes privados que só o vigilante vê e usa no balcão (US-08, US-21) |
 | O Bloco B guarda até ao fim do semestre [C1]; a FCTUC define prazos e destino para os não reclamados [5]; o Cartão de Cidadão tem de ser encaminhado de imediato [53] | Prazos configuráveis e tarefa de retenção (US-25) |
 | Registo com IA e matching já existem na Pixit, no NotLost e na FoundFastApp [17][25][44] | O matching não diferencia só por si. A diferenciação está na verificação no balcão, na adaptação ao ISEP e na decisão humana com fallback sem IA (EP-04, EP-06) |
-| Nenhuma instituição portuguesa analisada tem declaração de perda nem notificações [5][30][31][32] | Reforça o registo de perda pelo assistente e o aviso por email (US-05, US-17); validar com o inquérito aos alunos |
+| Nenhuma instituição portuguesa analisada tem declaração de perda nem notificações [5][30][31][32] | Reforça o registo de perda pelo assistente e o aviso por email (US-05, US-17); o inquérito confirmou o interesse: 83% dão importância 4 ou 5 ao aviso (I1) |
 
 ## Escala de estimativa
 
@@ -170,6 +171,7 @@ Como estudante que perdeu um objeto, quero dizer numa conversa o que perdi, onde
 - Não pede detalhes privados nem dados pessoais, e a página avisa para não escrever números de documentos, de cartões nem dados de saúde.
 - A conversa não é guardada; fica só o registo de perda. Ao gravar é publicado o evento `LostItemReported`.
 - Se o modelo estiver indisponível, o assistente continua com perguntas fixas e mostra que está sem IA.
+- O local pode ser incerto ou ter várias hipóteses («não sei bem onde», «na biblioteca ou na B201»), e fica registado como aproximado.
 
 **US-06 · Acompanhar os meus registos · 3 · Must · B · F1**
 Como quem perdeu um objeto, quero ver o estado de cada registo para saber se há novidades sem ter de ir à portaria.
@@ -186,6 +188,7 @@ Como quem perdeu um objeto, quero corrigir ou cancelar o registo para não ser c
 Como quem perdeu um objeto e não quer ou não consegue usar o assistente, quero registar a perda num formulário para ter o mesmo resultado.
 - Os mesmos campos e validações do registo pelo assistente, no cliente e na API, com mensagens acessíveis.
 - É a alternativa indicada quando o assistente está em baixo.
+- A hora e o local podem ser aproximados: aceita um intervalo («ontem à tarde») e um local incerto («não sei bem onde»).
 
 ### EP-03 Objetos encontrados e custódia
 
