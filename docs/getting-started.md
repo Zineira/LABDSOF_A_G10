@@ -1,6 +1,6 @@
 # Como correr o projeto
 
-**Estado:** Rascunho · **Responsável:** Francisco Leal · **Última revisão:** 2026-10-30
+**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-11-01
 
 Guia passo a passo para pôr o Lost&Found a correr no teu computador, mesmo que nunca tenhas mexido no projeto. Os comandos correm todos num terminal, a partir da pasta `code/` do repositório, salvo indicação em contrário.
 

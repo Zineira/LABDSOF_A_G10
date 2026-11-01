@@ -1,6 +1,6 @@
 # Metodologia de trabalho
 
-**Estado:** Rascunho · **Última revisão:** 2026-10-26
+**Estado:** Aceite · **Última revisão:** 2026-11-01
 
 ## Framework
 
