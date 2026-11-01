@@ -78,7 +78,7 @@ Cada pessoa é dona de uma **fatia vertical**: uma parte da jornada feita de pon
 | F1 | Perdas e acompanhamento | Registar a perda pelo assistente ou por formulário, acompanhar o registo, escolher o local no catálogo de espaços, participação, usabilidade e acessibilidade | EP-02, EP-09, EP-10 | US-05, US-06, US-30, US-31, EN-07, EN-09 · **20** | US-04, US-07, US-28, US-29, EV-03, EV-04 · **16** |
 | F2 | Portaria e identidade | Login e papéis, registo de encontrados, onde entregar, inventário e indicadores da portaria, logs | EP-01, EP-03, EP-08 | US-01, US-02, US-08, US-26, US-32, EN-05, EV-10 · **22** | US-03, US-09, US-10, US-27, US-34, EN-10 · **18** |
 | F3 | Confirmação e entrega | Confirmação de posse no balcão, entrega, retenção, proteção contra abuso (FB-01), deploy | EP-06, EP-07 | US-20, US-21, US-24, EN-03, EN-06 · **17** | US-23, US-25, EV-05 · **11** |
-| F4 | Correspondência e IA | Extração, sugestões, regras como fallback e baseline, salvaguardas da IA, modo degradado | EP-04 | US-11, US-12, US-13, US-15, EN-08 · **23** | US-14, US-16, US-33, EV-02, EV-08 · **15** |
+| F4 | Correspondência e IA | Extração, sugestões, regras como fallback e baseline, salvaguardas da IA, modo degradado | EP-04 | US-11, US-12, US-13, US-14, US-15, EN-08 · **25** | US-16, US-33, EV-02, EV-08 · **13** |
 | F5 | Notificações e plataforma | Emails e notificações, broker de eventos, CI, backups, desempenho, dataset de avaliação | EP-05, EP-11 | US-17, EN-02, EN-04, EV-01 · **18** | US-18, US-19, EN-11, EV-06 · **10** |
 | Todas | Entrega final | Limitações, roadmap, pitch e demonstração (o PO coordena) | EP-12 | — | EV-07, EV-09 · **5** |
 
@@ -233,8 +233,10 @@ Como vigilante, quero que a correspondência continue quando a IA está indispon
 - A interface indica "sugestões sem IA" enquanto o fallback está ativo.
 - As mesmas regras servem de baseline na avaliação (EV-02).
 
-**US-14 · Rejeitar uma sugestão · 2 · Should · C · F4**
-Como vigilante, quero marcar uma sugestão como "não corresponde" antes de chamar o dono, para não o fazer vir ao balcão sem razão.
+**US-14 · Validar ou rejeitar uma sugestão · 2 · Must · B · F4**
+Como vigilante, quero validar uma sugestão antes de o dono ser avisado, ou marcá-la como "não corresponde", para não o fazer vir ao balcão sem razão.
+- Nenhuma sugestão gera um aviso automático, mesmo com pontuação alta: o aviso (US-17) só sai depois de o vigilante a validar.
+- O registo de perda só passa a "Possível correspondência" quando a sugestão é validada; até lá o dono continua a ver "Aberto", para o estado não revelar que há algo parecido em custódia (FB-01, T-19).
 - A triagem usa a mesma vista sem identidade do dono da US-12.
 - A rejeição é guardada e usada como dado de avaliação.
 
@@ -259,7 +261,7 @@ Como vigilante, quando uma descrição é demasiado vaga para distinguir objetos
 
 **US-17 · Notificar por email uma possível correspondência · 5 · Must · B · F5**
 Como quem perdeu um objeto, quero ser avisado por email quando houver uma possível correspondência para ir ao balcão o quanto antes.
-- Disparado de forma assíncrona pelo evento `MatchSuggested`, depois de o vigilante não ter rejeitado a sugestão.
+- Disparado de forma assíncrona depois de o vigilante validar a sugestão (US-14), nunca diretamente pelo evento `MatchSuggested`.
 - Retries com backoff; ao falhar sempre, a mensagem vai para uma dead-letter queue e fica visível nos logs.
 - Não envia duas vezes a mesma notificação (idempotência).
 - O email não contém detalhes do objeto: diz só que pode haver correspondência, onde e quando ir ao balcão, e tem um link para a aplicação. Inclui o código do caso, que a pessoa mostra no balcão (US-20). Avisa que a plataforma nunca pede passwords nem pagamentos.
@@ -375,10 +377,10 @@ Como membro, quero escolher o edifício e a sala de uma lista para que a corresp
 | Sprint | Entrega | Objetivo do sprint | Épicos | Pontos planeados |
 |---|---|---|---|---|
 | A | 2026-11-01 | Mostrar que o problema é real e que o MVP proposto é a mais pequena experiência credível, com um walking skeleton a correr | EP-00 | 40 |
-| B | 2026-12-06 | Pôr a jornada principal a funcionar de ponta a ponta e em produção: perda pelo assistente → encontrado → sugestão ao vigilante → aviso → confirmação no balcão → entrega, com fallback sem IA | EP-01 a EP-08, EP-10, EP-11, EP-12 (EV-01, EV-10) | 100 |
-| C | 2027-01-03 | Avaliar, reforçar e apresentar: avaliação de IA, segurança contra abuso (FB-01), retenção, participação e operação | EP-01 a EP-09, EP-11, EP-12 | 75 |
+| B | 2026-12-06 | Pôr a jornada principal a funcionar de ponta a ponta e em produção: perda pelo assistente → encontrado → sugestão ao vigilante → aviso → confirmação no balcão → entrega, com fallback sem IA | EP-01 a EP-08, EP-10, EP-11, EP-12 (EV-01, EV-10) | 102 |
+| C | 2027-01-03 | Avaliar, reforçar e apresentar: avaliação de IA, segurança contra abuso (FB-01), retenção, participação e operação | EP-01 a EP-09, EP-11, EP-12 | 73 |
 
-**Capacidade (hipótese):** o Sprint B tem 100 pontos planeados (95 `Must` e 5 `Should`). Se a velocidade medida a meio do sprint mostrar que não cabe, sai primeiro a única `Should` do Sprint B (US-11, 5 pts) e depois simplificam-se as `Must` sem as remover (por exemplo, US-26 sem filtros). O total do Sprint C é revisto com a velocidade real do Sprint B.
+**Capacidade (hipótese):** o Sprint B tem 102 pontos planeados (97 `Must` e 5 `Should`). Se a velocidade medida a meio do sprint mostrar que não cabe, sai primeiro a única `Should` do Sprint B (US-11, 5 pts) e depois simplificam-se as `Must` sem as remover (por exemplo, US-26 sem filtros). O total do Sprint C é revisto com a velocidade real do Sprint B.
 
 ## Critério de priorização
 
