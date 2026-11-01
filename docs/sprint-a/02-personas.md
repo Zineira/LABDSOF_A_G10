@@ -1,6 +1,6 @@
 # Personas e stakeholders
 
-**Estado:** Rascunho · **Responsável:** Leonardo Gomes (personas), Lourenço Mendes (mapa de stakeholders) · **Última revisão:** 2026-10-30
+**Estado:** Rascunho · **Responsável:** Leonardo Gomes (personas), Lourenço Mendes (mapa de stakeholders) · **Última revisão:** 2026-11-01
 
 ## Mapa de stakeholders
 
@@ -25,6 +25,8 @@ O interesse e a influência são uma estimativa da equipa, ainda por validar.
 
 Os nomes são fictícios. Estas personas ainda não foram validadas com utilizadores: descrevem o que a equipa supõe.
 
+O administrador, o responsável pela privacidade (US-15) e o responsável da segurança do ISEP (US-27) não têm persona. São papéis, usados nas histórias para indicar quem precisa de uma função, e ainda não falámos com ninguém nestas funções.
+
 ## Persona 1
 
 | | |
@@ -43,7 +45,7 @@ Os nomes são fictícios. Estas personas ainda não foram validadas com utilizad
 | **Contexto** | Guarda os objetos entregues enquanto acumula outras tarefas da portaria e atende pessoas ao balcão. Os objetos ficam em vários locais do campus e não há registo do que está guardado |
 | **Objetivo** | Devolver os objetos à pessoa certa, com pouco tempo e sem ficar com responsabilidade por uma entrega errada |
 | **Dor** | Tem de responder a quem pergunta por objetos, procurar o que está guardado sem qualquer registo e decidir, só com perguntas, se a pessoa é mesmo a dona |
-| **Tipo** | Proto-persona. |
+| **Tipo** | Proto-persona. O contexto e a dor usam a [chamada com o Bloco B (C1)](../research/entrevista-c1-bloco-b.md), com uma funcionária, e não uma vigilante. |
 
 ## Persona 3
 
