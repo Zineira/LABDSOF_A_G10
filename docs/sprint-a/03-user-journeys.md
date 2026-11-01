@@ -1,6 +1,6 @@
 # Jornadas do utilizador
 
-**Estado:** Rascunho · **Responsável:** Leonardo Gomes · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Leonardo Gomes · **Última revisão:** 2026-11-01
 
 Estas jornadas descrevem o produto proposto e ainda não foram testadas com utilizadores. As personas são as do doc 02. "Quem guarda" é o vigilante da portaria ou o funcionário que recebe os objetos noutro local, como o Bloco B (C1).
 
@@ -15,7 +15,7 @@ Em nenhum passo o membro vê objetos encontrados. A IA sugere, quem guarda valid
 | 1 | Registar a perda | Membro | Descreve o que perdeu, onde e quando, em conversa com o assistente ou num formulário. Se não souber ao certo, pode indicar uma hora ou um intervalo e um local aproximados. Confirma o resumo antes de gravar. O assistente não tem acesso ao inventário e nunca diz se há correspondência (US-05, US-30, US-31) |
 | 2 | Registar o objeto | Quem guarda | Quando recebe um objeto, regista a categoria, a descrição, o local onde foi encontrado, o local onde fica guardado e os detalhes privados, e etiqueta-o com o código de custódia. A partir do Sprint C, se quem o encontrou já o tiver registado na plataforma, confirma a receção e completa os dados. O objeto só entra no sistema nesse momento (US-08, US-09) |
 | 3 | Fazer o matching | Sistema | A IA compara perdas e objetos em segundo plano, sem acesso aos detalhes privados, e atribui um score. Se houver um suposto dono, sugere a correspondência a quem guarda. Se não houver, o registo fica em aberto (US-12, US-15) |
-| 4 | Rever a sugestão | Quem guarda | Vê do registo de perda só a descrição, a categoria, o local e a data, sem o nome nem o email do dono, e cada consulta fica na auditoria. Valida ou rejeita a sugestão. Se a rejeitar, o registo fica em aberto (US-12, US-14) |
+| 4 | Rever a sugestão | Quem guarda | Vê do registo de perda só a descrição, a categoria, o local e a data, sem o nome nem o email do dono, e, a partir do Sprint C, cada consulta fica na auditoria (US-03). Valida ou rejeita a sugestão. Se a rejeitar, o registo fica em aberto (US-12, US-14) |
 | 5 | Pedir mais detalhes | Quem guarda e suposto dono | Só no Sprint C, e só se o score não for alto e a descrição for vaga. Quem guarda envia um pedido com texto genérico, sem dados do objeto encontrado, e o suposto dono completa a descrição com o assistente. A correspondência volta a correr. Se não houver pedido, o registo fica em aberto (US-33) |
 | 6 | Avisar | Sistema | Depois de quem guarda validar a sugestão, envia um email a dizer que o objeto pode ter sido encontrado, com o balcão e o código do caso, sem detalhes do objeto. Só então o registo passa a "Possível correspondência" (US-06, US-14, US-17) |
 | 7 | Confirmar a posse | Quem guarda | Abre o caso com o código do caso, faz perguntas sobre os detalhes privados, confirma a identidade e regista o resultado e a forma como a identidade foi confirmada, sem copiar o número do documento (US-20, US-21) |
@@ -93,11 +93,11 @@ Esta jornada está no diagrama da jornada principal, no ramo "Não" de "Posse co
 
 ### Ir ao balcão sem ter recebido aviso
 
-**Ator:** um membro ou visitante que prefere perguntar diretamente. **Objetivo:** recuperar o objeto.
+**Ator:** um membro que prefere perguntar diretamente. **Objetivo:** recuperar o objeto.
 
-1. A pessoa descreve o que perdeu.
-2. Quem guarda procura no inventário, sem mostrar a lista à pessoa (US-26).
-3. Se encontrar um objeto possível, abre o caso a partir do inventário, confirma a posse e a identidade e entrega-o. Esta pessoa não tem código do caso, por isso a entrega fica registada como "sem aviso", com a identidade confirmada (US-24).
+1. O membro descreve o que perdeu.
+2. Quem guarda procura no inventário, sem lhe mostrar a lista (US-26).
+3. Se encontrar um objeto possível, abre o caso a partir do inventário, confirma a posse e a identidade e entrega-o. O membro não tem código do caso, por isso a entrega fica registada como "sem aviso", com a identidade confirmada (US-24).
 
 ![Ir ao balcão sem ter recebido aviso em BPMN](../diagrams/balcao-sem-aviso.svg)
 
@@ -109,4 +109,5 @@ Estes pontos ainda estão por fechar:
 
 - **Descrição ou detalhes privados:** as marcas e os danos ajudam a IA a distinguir objetos, mas os detalhes privados não vão para o modelo (US-08, US-15). O exemplo acima assume que uma marca visível, como o autocolante, fica na descrição.
 - **Limiar do score e vários candidatos:** falta definir o limiar do score e quem é avisado quando há vários candidatos. Ver as [decisões em aberto do doc 11](11-responsible-ai.md#decisões-em-aberto). A decisão é tomada no EV-02.
-- **Avaliação de segurança:** o doc 12 ainda tem de refletir a triagem, o código do caso e o risco de dedução (T-01, T-08, T-09, T-19).
+
+A revisão do doc 12 já está feita: reflete a triagem, o código do caso e o risco de dedução (T-01, T-08, T-09, T-19).

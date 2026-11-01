@@ -1,10 +1,8 @@
 # Personas e stakeholders
 
-**Estado:** Rascunho · **Responsável:** Leonardo Gomes (personas), Lourenço Mendes (mapa de stakeholders) · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Leonardo Gomes (personas), Lourenço Mendes (mapa de stakeholders) · **Última revisão:** 2026-11-01
 
 ## Mapa de stakeholders
-
-<!-- Opcional: diagrama interesse × influência em ../diagrams/. -->
 
 | Stakeholder | Relação com o problema | Interesse | Influência | Utilizador direto? |
 |---|---|---|---|---|
@@ -23,7 +21,7 @@ O interesse e a influência são uma estimativa da equipa, ainda por validar.
 
 ## Personas
 
-Os nomes são fictícios. Estas personas ainda não foram validadas com utilizadores: descrevem o que a equipa supõe.
+Os nomes são fictícios. A Persona 1 usa o I1 e a Persona 2 a C1; a Persona 3 é uma suposição.
 
 O administrador, o responsável pela privacidade (US-15) e o responsável da segurança do ISEP (US-27) não têm persona. São papéis, usados nas histórias para indicar quem precisa de uma função, e ainda não falámos com ninguém nestas funções.
 
