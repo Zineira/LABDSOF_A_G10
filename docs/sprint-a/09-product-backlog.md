@@ -37,7 +37,7 @@ Resumo do modelo em que o backlog se baseia. O detalhe fica em [04-domain-model.
 
 ## Base em evidência
 
-Ligação entre a [investigação](../research/README.md) e o backlog. `[n]` é a fonte n da [análise de concorrência](../research/analise-concorrencia.md#fontes) e C1 é a [chamada com o Bloco B](../research/entrevista-c1-bloco-b.md); o que ainda não foi verificado está marcado como hipótese.
+Ligação entre a [investigação](../research/README.md) e o backlog. `[n]` é a fonte n da [análise de concorrência](../research/analise-concorrencia.md#fontes) C1 é a [chamada com o Bloco B](../research/entrevista-c1-bloco-b.md) e I1 o [inquérito aos estudantes](../research/README.md#inquéritos); o que ainda não foi verificado está marcado como hipótese.
 
 | O que a investigação encontrou | Consequência no backlog |
 |---|---|
@@ -49,6 +49,7 @@ Ligação entre a [investigação](../research/README.md) e o backlog. `[n]` é 
 | O Bloco B guarda até ao fim do semestre [C1]; a FCTUC define prazos e destino para os não reclamados [5]; o Cartão de Cidadão tem de ser encaminhado de imediato [53] | Prazos configuráveis e tarefa de retenção (US-25) |
 | Registo com IA e matching já existem na Pixit, no NotLost e na FoundFastApp [17][25][44] | O matching não diferencia só por si. A diferenciação está na verificação no balcão, na adaptação ao ISEP e na decisão humana com fallback sem IA (EP-04, EP-06) |
 | Nenhuma instituição portuguesa analisada tem declaração de perda nem notificações [5][30][31][32] | Reforça o registo de perda pelo assistente e o aviso por email (US-05, US-17); validar com o inquérito aos alunos |
+| 10 de 19 estudantes que perderam algo só deram pela falta no dia seguinte ou mais tarde, e muitas vezes não sabem onde [I1] | O registo de perda aceita um intervalo de tempo e um local aproximado (US-05, US-30, US-31) |
 
 ## Escala de estimativa
 
@@ -165,6 +166,7 @@ Como membro da comunidade, quero ver e apagar os meus dados para controlar o que
 **US-05 · Descrever ao assistente o que perdi · 5 · Must · B · F1**
 Como estudante que perdeu um objeto, quero dizer numa conversa o que perdi, onde e quando, para que o sistema o procure por mim sem eu ter de preencher um formulário.
 - O assistente pergunta só o que falta: o objeto, o local (catálogo de espaços, US-30), a hora ou intervalo e os detalhes que o descrevem; uma frase pode preencher vários campos.
+- Se a pessoa não souber ao certo, aceita um intervalo de tempo (por exemplo, "ontem à tarde" ou vários dias) e um local aproximado (US-30), porque muitos só dão pela falta no dia seguinte ou mais tarde [I1].
 - Os valores que o modelo extrai só são aceites se estiverem na mensagem da pessoa; antes de gravar, a pessoa vê e confirma o resumo do registo.
 - O assistente não tem acesso ao inventário e nunca diz se há correspondência.
 - Não pede detalhes privados nem dados pessoais, e a página avisa para não escrever números de documentos, de cartões nem dados de saúde.
@@ -184,7 +186,7 @@ Como quem perdeu um objeto, quero corrigir ou cancelar o registo para não ser c
 
 **US-31 · Registar a perda por formulário · 2 · Must · B · F1**
 Como quem perdeu um objeto e não quer ou não consegue usar o assistente, quero registar a perda num formulário para ter o mesmo resultado.
-- Os mesmos campos e validações do registo pelo assistente, no cliente e na API, com mensagens acessíveis.
+- Os mesmos campos e validações do registo pelo assistente, incluindo o intervalo de tempo e o local aproximado, no cliente e na API, com mensagens acessíveis.
 - É a alternativa indicada quando o assistente está em baixo.
 
 ### EP-03 Objetos encontrados e custódia
@@ -342,6 +344,7 @@ Como quem entrega objetos encontrados, quero ver quantos objetos ajudei a devolv
 Como membro, quero escolher o edifício e a sala de uma lista para que a correspondência por local seja fiável.
 - Os espaços vêm de um simulador do sistema de gestão de espaços do ISEP (integração externa).
 - Os dados são guardados em cache; se o sistema estiver indisponível ou devolver dados inválidos, usa a cache ou aceita texto livre e assinala-o.
+- Quem não sabe ao certo onde perdeu pode escolher só o edifício ou vários espaços; o local fica marcado como aproximado e a correspondência dá-lhe menos peso (US-13, US-15).
 
 ### EP-11 Plataforma e operação
 
