@@ -14,11 +14,11 @@ Cada fatia vertical é feita de ponta a ponta (interface, API, dados, testes) po
 
 | Fatia | Itens | Pontos | Responsável |
 |---|---|---|---|
-| F1 Perdas e acompanhamento | US-05, US-06, US-30, US-31, EN-07, EN-09 | 20 |  |
-| F2 Portaria e identidade | US-01, US-02, US-08, US-26, US-32, EN-05, EV-10 | 22 |  |
-| F3 Confirmação e entrega | US-20, US-21, US-24, EN-03, EN-06 | 17 |  |
-| F4 Correspondência e IA | US-11 (Should), US-12, US-13, US-14, US-15, EN-08 | 25 |  |
-| F5 Notificações e plataforma | US-17, EN-02, EN-04, EV-01 | 18 |  |
+| F1 Perdas e acompanhamento | US-05, US-06, US-30, US-31, EN-07, EN-09 | 20 | Lourenço Mendes |
+| F2 Portaria e identidade | US-01, US-02, US-08, US-26, US-32, EN-05, EV-10 | 22 | Nuno Oliveira |
+| F3 Confirmação e entrega | US-20, US-21, US-24, EN-03, EN-06 | 17 | Leonardo Gomes |
+| F4 Correspondência e IA | US-11 (Should), US-12, US-13, US-14, US-15, EN-08 | 25 | Henrique Dias |
+| F5 Notificações e plataforma | US-17, EN-02, EN-04, EV-01 | 18 | Francisco Leal |
 | **Total** | | **102** | |
 
 **1.º dia do sprint:** cada fatia publica os contratos que expõe (OpenAPI e eventos `LostItemReported`, `FoundItemRegistered`, `MatchSuggested`, `SuggestionValidated`, `ClaimDecided`) e começa a trabalhar com stubs dos contratos das outras.

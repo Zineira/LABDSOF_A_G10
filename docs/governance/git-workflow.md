@@ -46,7 +46,7 @@ fix: reject photos larger than 5 MB
 ```
 
 - Descrição em minúsculas, sem ponto final, até ~72 caracteres.
-- Como fazemos squash merge (ver abaixo), os commits dentro da branch podem ser mais informais. O que tem de seguir o formato é o **título do PR**.
+- Como fazemos merge commit (ver abaixo), os commits da branch ficam no histórico da `main`, por isso também seguem este formato. O título do PR segue-o igualmente.
 
 ## Pull requests
 
@@ -58,7 +58,7 @@ Todas as alterações entram na `main` por pull request.
 | Quem revê | Qualquer membro da equipa exceto o autor, de preferência alguém da mesma área |
 | Testes obrigatórios a passar | Código: CI verde (quando existir). Só documentação: nenhum |
 | Quem faz merge | O autor, depois de aprovado |
-| Tipo de merge (merge / squash / rebase) | Squash |
+| Tipo de merge (merge / squash / rebase) | Merge commit: o histórico mostra cada commit e o PR de onde veio |
 
 O PR deve ter:
 
@@ -81,11 +81,10 @@ PRs pequenos, um tema por PR. São mais rápidos de rever e geram menos conflito
 
 ## Proteção da `main`
 
-Regras a configurar no GitHub (*Settings → Branches*):
+Num repositório privado, o plano gratuito do GitHub não permite regras de proteção de branches. Por isso, estas regras são um acordo da equipa, verificado na revisão de cada PR:
 
-- [ ] Exigir pull request antes do merge
-- [ ] Exigir 1 aprovação
-- [ ] Bloquear push direto e force push
-- [ ] Exigir CI verde antes do merge (quando existir CI)
-- [ ] Permitir apenas squash merge
-- [ ] Apagar branches automaticamente após o merge
+- Todas as alterações entram por pull request, nunca por push direto para a `main`.
+- Cada PR tem 1 aprovação de outro membro antes do merge.
+- Não se faz force push para a `main`.
+- Um PR de código só entra com o CI verde.
+- A branch é apagada depois do merge.
