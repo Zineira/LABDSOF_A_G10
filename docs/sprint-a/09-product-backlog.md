@@ -277,6 +277,7 @@ Como membro, quero escolher como e quando sou notificado para não receber mensa
 **US-20 · Abrir o caso no balcão · 3 · Must · B · F3**
 Como vigilante, quando alguém vem ao balcão por causa de um aviso, quero encontrar o caso dessa pessoa para ter à frente o registo de perda e o objeto sugerido.
 - Pesquisa pelo código do caso que vem no aviso (US-17) ou pelo utilizador autenticado.
+- Sem aviso, o vigilante pode abrir o caso a partir de um objeto do inventário que a pessoa descreva (US-24).
 - Mostra o registo de perda lado a lado com o objeto encontrado e os seus detalhes privados, só ao vigilante.
 - Sugere perguntas a fazer a partir dos detalhes privados, que o vigilante faz oralmente; a pessoa nunca os vê.
 
@@ -301,6 +302,7 @@ Como vigilante, quero que contas ou bots que criem registos em massa para sondar
 Como vigilante, quero registar a entrega depois de confirmar a posse para fechar o caso.
 - Regista que vigilante entregou, a quem, quando e com que código do caso; a entrega exige o código do caso e a identidade confirmada (US-21).
 - A confirmação e a entrega acontecem na mesma ida ao balcão, por isso não há código de levantamento separado; o código do caso substitui-o como mitigação de T-01, T-08 e T-09.
+- Se a pessoa vier ao balcão sem aviso, o vigilante abre o caso a partir do inventário (US-20). A entrega fica registada como "sem aviso", sem código do caso, e continua a exigir a confirmação de posse e a identidade confirmada.
 - Fecha a sugestão (Confirmada), o objeto encontrado (Entregue) e o registo de perda (Resolvido).
 
 **US-25 · Aplicar prazos de retenção · 5 · Should · C · F3**
