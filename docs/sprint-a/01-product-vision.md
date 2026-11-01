@@ -20,18 +20,20 @@ O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem e
 
 ## Problema
 
-Hoje, quem encontra um objeto no ISEP entrega-o num dos locais onde se guardam objetos (por exemplo, os Blocos B e H), deixa-o onde está ou publica-o nos grupos de alunos. Não há registo do que está guardado, e a procura é só presencial [E10]. Quem perdeu um objeto só sabe se foi entregue indo perguntar, e tem de voltar até o objeto aparecer ou até desistir [E5][E6]. Não há nenhuma página, regulamento ou listagem pública sobre perdidos e achados no ISEP [E3].
+**Porque é um problema de resiliência.** Perder um objeto é uma disrupção pequena mas frequente no dia a dia do campus: quase metade dos estudantes inquiridos já perdeu algo no ISEP (19 de 41), e mais de metade desses não o recuperou (10 de 19) [E9]. Hoje, a comunidade recupera mal destas disrupções: não há registo, a procura é só presencial e cada local funciona à sua maneira [E10]. O produto encurta o caminho de volta à normalidade: quem perde regista uma vez e é avisado, e quem guarda passa a ter um registo único.
+
+Hoje, quem encontra um objeto no ISEP entrega-o num dos locais onde se guardam objetos (por exemplo, os Blocos B e H), deixa-o onde está ou publica-o nos grupos de alunos. Não há registo do que está guardado, e a procura é só presencial [E10]. Quem perdeu um objeto só sabe se foi entregue indo perguntar, e muitas vezes nunca chega a recuperá-lo [E5][E6][E9]. Não há nenhuma página, regulamento ou listagem pública sobre perdidos e achados no ISEP [E3].
 
 **Quem sofre com isto:**
 
-- **Quem perde** gasta tempo em idas repetidas à portaria e muitas vezes não recupera o objeto, nem fica a saber se foi entregue [E5][E6].
+- **Quem perde** muitas vezes só dá pela falta horas ou dias depois e não sabe onde perdeu o objeto. Para saber se foi entregue, tem de ir perguntar, e muitas vezes não o recupera: 10 de 19 não o recuperaram [E5][E6][E9].
 - **Quem encontra** não sabe a quem entregar nem se o objeto chega ao dono. [Hipótese] Por isso, muitas vezes deixa-o onde está.
 - **Quem guarda os objetos** (funcionários e vigilantes) atende quem pergunta por eles sem registo do que está guardado, e confirma quem é o dono só com perguntas sobre o objeto [E10].
 
 **Consequências de não resolver:**
 
 - Objetos que não voltam ao dono: perda de dinheiro para os estudantes e, no caso dos documentos, o incómodo de pedir uma segunda via.
-- Tempo perdido em idas à portaria, para quem perdeu e para os vigilantes [E6].
+- Tempo perdido a procurar e a perguntar, para quem perdeu e para quem guarda os objetos [E6][E10].
 - Os grupos de alunos continuam a ser a alternativa, com fotos e dados expostos e risco de publicações falsas [E8].
 - [Hipótese] Objetos entregues à pessoa errada: a posse é confirmada só com perguntas, e não fica registado como [E10].
 - Os objetos que ninguém reclama ficam guardados até ao fim do semestre e seguem depois para o gabinete de manutenção [E10].
