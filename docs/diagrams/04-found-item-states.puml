@@ -1,0 +1,17 @@
+@startuml 04-found-item-states
+title FoundItem - ciclo de vida
+left to right direction
+hide empty description
+
+[*] --> PENDING_CONFIRMATION : membro comunica (Sprint C)
+[*] --> IN_CUSTODY : vigilante regista
+PENDING_CONFIRMATION --> IN_CUSTODY : vigilante recebe
+IN_CUSTODY --> IN_CONFIRMATION : dono vem ao balcão
+IN_CONFIRMATION --> IN_CUSTODY : posse rejeitada
+IN_CONFIRMATION --> HANDED_OVER : posse confirmada e entrega
+IN_CUSTODY --> DONATED : fim da retenção
+IN_CUSTODY --> DISCARDED : fim da retenção
+HANDED_OVER --> [*]
+DONATED --> [*]
+DISCARDED --> [*]
+@enduml
