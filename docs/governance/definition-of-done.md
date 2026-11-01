@@ -1,12 +1,22 @@
 # Definition of Done
 
-**Estado:** Rascunho · **Última revisão:** 2026-10-26
+**Estado:** Aceite · **Última revisão:** 2026-11-01
 
 Uma issue está concluída (*Done*) quando:
 
-- [ ] Os critérios de aceitação estão cumpridos
-- [ ] O PR tem `Closes #<issue>` e foi aprovado por outro membro da equipa (ver [Convenções de Git](git-workflow.md))
-- [ ] O merge para a `main` foi feito
-- [ ] Documentação: o estado no topo do documento está atualizado, os links funcionam e o conteúdo é coerente com os restantes documentos
-- [ ] Código: os testes passam e o CI está verde (quando existir CI)
-- [ ] Decisões relevantes ficaram registadas (ADR ou feedback, quando aplicável)
+- [ ] Os critérios de aceitação estão cumpridos<br>
+  *Porquê:* É o que o Product Owner aceita na review; o resto da lista garante a qualidade, este garante o valor.
+- [ ] O PR tem `Closes #<issue>` e foi aprovado por outro membro da equipa (ver [Convenções de Git](git-workflow.md))<br>
+  *Porquê:* Uma segunda pessoa apanha erros e incoerências, e o `Closes` mantém o board certo sem trabalho manual.
+- [ ] O merge para a `main` foi feito<br>
+  *Porquê:* Só o que está na `main` chega ao ambiente em produção e conta na review.
+- [ ] Documentação: o estado no topo do documento está atualizado, os links funcionam e o conteúdo é coerente com os restantes documentos<br>
+  *Porquê:* Os documentos citam-se uns aos outros; um documento desatualizado contradiz os outros e confunde quem o lê.
+- [ ] Código: os testes passam e o CI está verde<br>
+  *Porquê:* O CI já existe desde o walking skeleton; uma alteração que o parte bloqueia o trabalho dos outros.
+- [ ] Decisões relevantes ficaram registadas (ADR ou feedback, quando aplicável)<br>
+  *Porquê:* Sem registo, a mesma decisão volta a ser discutida e não se explica na review porque foi tomada.
+
+## Revisão
+
+A Definition of Done é revista em cada retrospetiva: a equipa vê se algo dado como feito voltou atrás e se algum critério deve mudar. As alterações ficam registadas neste documento, com a data na última revisão.

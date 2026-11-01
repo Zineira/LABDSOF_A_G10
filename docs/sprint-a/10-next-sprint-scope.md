@@ -1,8 +1,6 @@
-# Âmbito do próximo sprint
+# Âmbito do Sprint B (1.º de desenvolvimento; Sprint 2 no enunciado)
 
-**Estado:** Rascunho · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
-
-> O Moodle pede o "High level Scope of Sprint 1". Confirmar com o docente se se refere ao Sprint B.
+**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
 
 ## Objetivo do sprint
 
@@ -16,14 +14,14 @@ Cada fatia vertical é feita de ponta a ponta (interface, API, dados, testes) po
 
 | Fatia | Itens | Pontos | Responsável |
 |---|---|---|---|
-| F1 Perdas e acompanhamento | US-05, US-06, US-30, US-31, EN-07, EN-09 | 20 |  |
-| F2 Portaria e identidade | US-01, US-02, US-08, US-26, US-32, EN-05, EV-10 | 22 |  |
-| F3 Confirmação e entrega | US-20, US-21, US-24, EN-03, EN-06 | 17 |  |
-| F4 Correspondência e IA | US-11 (Should), US-12, US-13, US-14, US-15, EN-08 | 25 |  |
-| F5 Notificações e plataforma | US-17, EN-02, EN-04, EV-01 | 18 |  |
+| F1 Perdas e acompanhamento | US-05, US-06, US-30, US-31, EN-07, EN-09 | 20 | Lourenço Mendes |
+| F2 Portaria e identidade | US-01, US-02, US-08, US-26, US-32, EN-05, EV-10 | 22 | Nuno Oliveira |
+| F3 Confirmação e entrega | US-20, US-21, US-24, EN-03, EN-06 | 17 | Leonardo Gomes |
+| F4 Correspondência e IA | US-11 (Should), US-12, US-13, US-14, US-15, EN-08 | 25 | Henrique Dias |
+| F5 Notificações e plataforma | US-17, EN-02, EN-04, EV-01 | 18 | Francisco Leal |
 | **Total** | | **102** | |
 
-**1.º dia do sprint:** cada fatia publica os contratos que expõe (OpenAPI e eventos `LostItemReported`, `FoundItemRegistered`, `MatchSuggested`, `ClaimDecided`) e começa a trabalhar com stubs dos contratos das outras.
+**1.º dia do sprint:** cada fatia publica os contratos que expõe (OpenAPI e eventos `LostItemReported`, `FoundItemRegistered`, `MatchSuggested`, `SuggestionValidated`, `ClaimDecided`) e começa a trabalhar com stubs dos contratos das outras.
 
 Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 
@@ -33,7 +31,7 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | Autenticação e autorização | US-01, US-02 |
 | Armazenamento persistente | US-05, US-08, US-21, US-24 |
 | Contratos de API documentados | EN-07 |
-| Dois componentes de backend | Serviço de casos e worker (assistente e correspondência); o walking skeleton já tem a API e o worker. A confirmar no ADR de fronteiras |
+| Dois componentes de backend | Serviço de casos e worker (assistente e correspondência); o walking skeleton já tem a API e o worker. Decidido no [ADR-002](../adr/ADR-002-fronteiras-do-backend.md) |
 | Workflow assíncrono | US-12, US-14, US-17, EN-04 |
 | Integração externa | US-30 (e o fornecedor de email em US-17) |
 | Primeira versão da IA | US-05 (assistente), US-11, US-12 |
@@ -42,7 +40,7 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | CI/CD | EN-02, EN-03 |
 | Logs, health checks e métricas | EN-05, EN-06 |
 | Demonstração de uma falha | EN-08 |
-| Backlog e arquitetura atualizados | Revisão no fim do sprint |
+| Backlog e arquitetura atualizados | Revisão no fim do sprint (ver [Plano de review](#plano-de-review)) |
 
 ## Fora do âmbito deste sprint
 
@@ -50,6 +48,17 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 - Catálogo de encontrados e reclamação online (US-22): fora do âmbito do produto por decisão do FB-01.
 - Retenção automática, participação, indicadores e dashboard operacional (US-25, US-28, US-29, US-27, EN-10).
 - Comunicação de objetos por quem os encontrou (US-09): no Sprint B só o vigilante regista objetos.
+
+## Plano de review
+
+| | |
+|---|---|
+| **Data** | 2026-12-06, último dia do Sprint B |
+| **Pergunta a responder** | A pergunta da review do Sprint B (secção 7.2 do enunciado): o produto já entrega valor observável aos utilizadores, e a equipa consegue fazer o deploy, monitorizá-lo e operá-lo? A demo mostra o valor; os logs, as métricas (EN-05, EN-06) e a demo de falha (EN-08) mostram a operação |
+| **Demo** | A jornada principal de ponta a ponta no ambiente em produção: registar a perda pelo assistente, registar o objeto, validar a sugestão, receber o aviso, confirmar a posse e entregar. Depois, a mesma jornada com o modelo em baixo (EN-08), a correr por regras |
+| **Quem apresenta** | Cada responsável apresenta a sua fatia, pela ordem da jornada (F1, F2, F4, F5, F3). O Product Owner abre com o objetivo do sprint e fecha com o que passa para o Sprint C |
+| **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 102 planeados (velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
+| **O que sai da review** | Backlog e âmbito do Sprint C revistos, e o feedback dos docentes registado em [investor-feedback.md](../feedback/investor-feedback.md) |
 
 ## Riscos
 
