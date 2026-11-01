@@ -18,6 +18,7 @@ Registo do uso de IA no projeto. Uma linha por utilização; no fim de cada spri
 | 2026-10-30 | Lourenço Mendes | Claude | Organizar a tabela de evidência do problema (SA-14, doc 01) a partir do que a equipa já tinha (pesquisa do SA-01 e dois relatos recolhidos pelo Lourenço) e identificar o que falta recolher | Tabela E1–E10 que separa evidência, relatos informais e suposições por validar (inquérito e portaria) | Fontes e relatos verificados pelo Lourenço; o que não tem fonte ficou marcado como suposição |
 | 2026-10-30 | Lourenço Mendes | Claude | Redigir pressupostos, riscos e dependências (doc 06) e pesquisar preços para a estimativa de custos de operação (doc 07) do SA-09 | Primeira versão dos docs 06 e 07, com fontes datadas | Revisto pelo Lourenço; volumes de utilização marcados como [Hipótese] |
 | 2026-10-31 | Nuno Oliveira | Claude | Rascunhar o modelo de domínio, a arquitetura, os ADRs 002 a 009 e os NFRs a partir do backlog, do doc 12 e do walking skeleton; aplicar as reviews dos PRs #93 e #94 e a review do Sprint A | Docs 04, 05 e 08, ADR-002 a ADR-009 e diagramas PlantUML | Revisto pelo Nuno antes de cada PR; decisões levadas à equipa no Discord; PRs revistos por outro membro |
+
 ### Resumo para o Moodle
 
 - **Agentes, skills e prompts:** <!-- A preencher no fim do sprint -->
