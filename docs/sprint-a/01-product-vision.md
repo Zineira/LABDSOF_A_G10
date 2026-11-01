@@ -135,7 +135,9 @@ A comparação completa e as fontes estão em [../research/](../research/README.
 | Confirmação de posse e entrega no balcão, com o código do caso (US-20, US-21, US-24) | |
 | Informação simples sobre onde entregar um objeto encontrado (US-32) | |
 
-**Alinhamento com o backlog:** este MVP segue a resposta ao FB-01 em [12-security-and-privacy.md](12-security-and-privacy.md) e o backlog revisto no PR #89.
+**O que testa a hipótese e o que responde ao enunciado:** para testar a hipótese bastam o formulário (US-31), o registo e o inventário dos objetos (US-08, US-26), a correspondência por regras (US-13), a validação por quem guarda (US-14), o aviso (US-17) e a confirmação e entrega no balcão (US-20, US-21, US-24). O enunciado pede ainda autenticação e papéis (6.6), aqui com login simulado (US-01, US-02), uma integração externa (6.5), que é o catálogo de espaços (US-30), e um fluxo com IA (5.6), que é a sugestão de correspondências (US-11, US-12, US-15). As regras são também a baseline e o fallback sem IA que o enunciado pede (5.6.2). A IA não está aqui só por ser requisito: [Hipótese] encontra pares que as regras perdem, e a avaliação compara as duas (EV-02). O assistente (US-05) não é exigido pelo enunciado: é uma aposta, comparada com o formulário no teste de usabilidade (EV-03). A US-06 e a US-32 não são necessárias para testar a hipótese: a primeira mostra a quem perdeu o estado do registo e a segunda ajuda os objetos a chegar ao balcão (M2).
+
+**Alinhamento com o backlog:** este MVP segue a resposta ao FB-01 em [12-security-and-privacy.md](12-security-and-privacy.md) e o backlog revisto nos PRs #89 e #102.
 
 ## Métricas de sucesso
 

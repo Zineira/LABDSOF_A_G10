@@ -1,6 +1,6 @@
 # Personas e stakeholders
 
-**Estado:** Rascunho · **Responsável:** Leonardo Gomes (personas), Lourenço Mendes (mapa de stakeholders) · **Última revisão:** 2026-10-30
+**Estado:** Rascunho · **Responsável:** Leonardo Gomes (personas), Lourenço Mendes (mapa de stakeholders) · **Última revisão:** 2026-11-01
 
 ## Mapa de stakeholders
 
@@ -25,15 +25,17 @@ O interesse e a influência são uma estimativa da equipa, ainda por validar.
 
 Os nomes são fictícios. Estas personas ainda não foram validadas com utilizadores: descrevem o que a equipa supõe.
 
+O administrador, o responsável pela privacidade (US-15) e o responsável da segurança do ISEP (US-27) não têm persona. São papéis, usados nas histórias para indicar quem precisa de uma função, e ainda não falámos com ninguém nestas funções.
+
 ## Persona 1
 
 | | |
 |---|---|
 | **Nome e papel** | Marta, estudante de licenciatura no ISEP (membro da comunidade) |
 | **Contexto** | Passa o dia entre salas, biblioteca e bar, e anda com portátil, carregador, garrafa e cartão de estudante. Usa sobretudo o telemóvel e os grupos de alunos para pedir ajuda |
-| **Objetivo** | Recuperar o que perdeu depressa, sem ter de voltar várias vezes à portaria e sem expor os seus dados |
-| **Dor** | Não sabe onde perdeu o objeto nem a quem perguntar, e só descobre se foi entregue indo à portaria. Publicar nos grupos é pouco fiável e expõe-na a respostas falsas |
-| **Tipo** | Proto-persona. |
+| **Objetivo** | Recuperar o que perdeu e saber se apareceu, sem ter de ir perguntar ao balcão e sem expor os seus dados |
+| **Dor** | Muitas vezes só dá pela falta horas ou dias depois, e não sabe ao certo onde perdeu o objeto nem a quem perguntar. Para saber se foi entregue, tem de ir perguntar, e pode nunca o recuperar: 10 dos 19 inquiridos que perderam algo não o recuperaram. Publicar nos grupos é pouco fiável e expõe-na a respostas falsas |
+| **Tipo** | Proto-persona. O objetivo e a dor usam o [inquérito aos estudantes (I1)](../research/README.md#inquéritos), com 41 respostas e uma amostra de conveniência. |
 
 ## Persona 2
 
@@ -43,7 +45,7 @@ Os nomes são fictícios. Estas personas ainda não foram validadas com utilizad
 | **Contexto** | Guarda os objetos entregues enquanto acumula outras tarefas da portaria e atende pessoas ao balcão. Os objetos ficam em vários locais do campus e não há registo do que está guardado |
 | **Objetivo** | Devolver os objetos à pessoa certa, com pouco tempo e sem ficar com responsabilidade por uma entrega errada |
 | **Dor** | Tem de responder a quem pergunta por objetos, procurar o que está guardado sem qualquer registo e decidir, só com perguntas, se a pessoa é mesmo a dona |
-| **Tipo** | Proto-persona. |
+| **Tipo** | Proto-persona. O contexto e a dor usam a [chamada com o Bloco B (C1)](../research/entrevista-c1-bloco-b.md), com uma funcionária, e não uma vigilante. |
 
 ## Persona 3
 
