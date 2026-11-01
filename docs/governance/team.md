@@ -39,3 +39,7 @@ Além da sua fatia, o Product Owner (Henrique Dias) é responsável pelo backlog
 | Retrospetiva | Depois de cada review, no Discord, conduzida pelo Scrum Master: o que correu bem, o que mudar e se a DoR e a DoD continuam a servir |
 | Canal de comunicação | Discord |
 | Revisão de pull requests | 1 aprovação de outro membro antes do merge; regras em [Convenções de Git](git-workflow.md) |
+
+## Avaliação de pares
+
+No fim de cada sprint, cada membro avalia a contribuição de todos, incluindo a sua, de -2 a 2 (0 é uma contribuição igual à do resto da equipa). A folha base, já com os números e os nomes, está em [peer-and-self-assessment.xlsx](peer-and-self-assessment.xlsx): cada um faz uma cópia, preenche a sua linha e entrega-a no Moodle. As folhas preenchidas não entram no repositório, porque as notas são individuais.
