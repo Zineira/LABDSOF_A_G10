@@ -17,6 +17,8 @@ Registo do uso de IA no projeto. Uma linha por utilização; no fim de cada spri
 | 2026-10-30 | Henrique Dias | Claude | Alinhar o backlog com a decisão do FB-01, a chamada C1 e a nova numeração das fontes (#83) | Histórias reescritas (assistente, aviso sem detalhes, confirmação no balcão), US-31 e US-32 novas, US-22 fora do âmbito, totais e âmbito do Sprint B revistos | Decisões de produto do Henrique, a partir do documento 12 e da visão; totais verificados por script |
 | 2026-10-30 | Lourenço Mendes | Claude | Organizar a tabela de evidência do problema (SA-14, doc 01) a partir do que a equipa já tinha (pesquisa do SA-01 e dois relatos recolhidos pelo Lourenço) e identificar o que falta recolher | Tabela E1–E10 que separa evidência, relatos informais e suposições por validar (inquérito e portaria) | Fontes e relatos verificados pelo Lourenço; o que não tem fonte ficou marcado como suposição |
 | 2026-10-30 | Lourenço Mendes | Claude | Redigir pressupostos, riscos e dependências (doc 06) e pesquisar preços para a estimativa de custos de operação (doc 07) do SA-09 | Primeira versão dos docs 06 e 07, com fontes datadas | Revisto pelo Lourenço; volumes de utilização marcados como [Hipótese] |
+| 2026-10-29 | Francisco Leal | Claude | Auxiliar na sugestão de possíveis ataques e vulnerabilidades ao aplicar o STRIDE aos componentes e fluxos (SA-12, doc 12) | Sugestões de ameaças por categoria STRIDE, usadas como ponto de partida para o modelo de ameaças de `12-security-and-privacy.md` 
+| 2026-10-30 | Francisco Leal | Claude | Gerar ficheiros template, ficheiros base e a UI do walking skeleton (doc 13) | Ficheiros base em `code/` e UI da aplicação web | A IA serviu só de auxílio |
 
 ### Resumo para o Moodle
 
