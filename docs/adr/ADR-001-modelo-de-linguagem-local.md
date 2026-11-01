@@ -1,6 +1,6 @@
 # ADR-001: Modelo de linguagem local para o assistente
 
-**Estado:** Proposto · **Data:** 2026-10-30 · **Decidido por:** por decidir pela equipa (proposto por Francisco Leal)
+**Estado:** Aceite · **Data:** 2026-10-30 · **Decidido por:** equipa, 2026-11-01 (proposto por Francisco Leal)
 
 ## Contexto
 
@@ -10,7 +10,7 @@ Restrições:
 
 - **Privacidade:** as mensagens podem trazer dados pessoais. A [avaliação de segurança](../sprint-a/12-security-and-privacy.md) (T-05) pede que só o mínimo chegue ao fornecedor do modelo.
 - **Sem IA:** o enunciado pede uma baseline ou um fallback sem IA (5.6.2) e pelo menos um modo degradado (6.8), por exemplo quando o serviço de IA está em baixo.
-- **Custo:** o custo de operação ainda não está estimado ([07](../sprint-a/07-operating-costs.md)).
+- **Custo:** o custo de operação ainda não estava estimado quando esta decisão foi proposta ([07](../sprint-a/07-operating-costs.md)).
 - **Hardware:** o teste foi feito num portátil sem GPU dedicada (AMD Ryzen 7 7840HS, 8 núcleos e 16 threads, 30 GB de RAM), com o Docker Desktop limitado a cerca de 7,3 GB de memória. A GPU integrada não é usada: o modelo corre todo no processador. Suposição: as máquinas da equipa e o ambiente de deploy também não têm GPU dedicada; está por confirmar.
 - **Língua:** o assistente fala português de Portugal.
 
@@ -19,7 +19,7 @@ Restrições:
 | Alternativa | Prós | Contras |
 |---|---|---|
 | Sem modelo, só perguntas fixas | Simples e previsível; sem custos | Não tira vários campos de uma frase nem adapta a pergunta dos detalhes. Fica na mesma, como fallback |
-| Fornecedor externo por API (o que prevê a [avaliação de segurança](../sprint-a/12-security-and-privacy.md)) | Suposição, não testada: melhor qualidade em português e respostas mais rápidas. Não precisa de hardware | O texto sai da plataforma (T-05); custo por pedido; exige uma chave, que é um segredo (T-16); depende da rede e de uma conta |
+| Fornecedor externo por API (o que previa a [avaliação de segurança](../sprint-a/12-security-and-privacy.md) até 2026-10-29) | Suposição, não testada: melhor qualidade em português e respostas mais rápidas. Não precisa de hardware | O texto sai da plataforma (T-05); custo por pedido; exige uma chave, que é um segredo (T-16); depende da rede e de uma conta |
 | Modelo local pequeno: `qwen2.5:1.5b` ou `gemma3:1b` (cerca de 1 GB) | Mais rápidos (0,4 a 3,6 s por mensagem) | Trocam ou inventam campos com mais frequência; perguntas genéricas ou em português do Brasil |
 | Modelo local maior: `gemma3:4b` (3,4 GB) | Perguntas de detalhe um pouco melhores | 3,7 a 11,7 s por mensagem no processador; mais memória; erros de português do Brasil |
 | **Modelo local `qwen2.5:3b` no Ollama** (1,9 GB) | Nenhum texto sai da máquina; sem custo por pedido nem chaves; 1 a 6 s por mensagem; o melhor a tirar campos no teste abaixo | Imagem do Ollama com 8,5 GB e cerca de 2,5 GB de RAM; algumas perguntas estranhas ou em português do Brasil; qualidade abaixo de um modelo grande |
@@ -37,7 +37,7 @@ A tentativa de prompt injection mudou o tipo e o objeto em todos os modelos ([li
 
 ## Decisão
 
-Proposta: usar o [Ollama](https://ollama.com) 0.40.12 em Docker com o modelo `qwen2.5:3b`, configurável pela variável `OLLAMA_MODEL`.
+Usar o [Ollama](https://ollama.com) 0.40.12 em Docker com o modelo `qwen2.5:3b`, configurável pela variável `OLLAMA_MODEL`.
 
 - O modelo só tira campos das mensagens e escreve a pergunta dos detalhes. As outras perguntas são fixas e a resposta sobre os detalhes nunca é enviada ao modelo.
 - Sem o modelo, o worker continua com as perguntas fixas.
@@ -49,4 +49,4 @@ Proposta: usar o [Ollama](https://ollama.com) 0.40.12 em Docker com o modelo `qw
 - **Mais difícil:** cada máquina precisa de cerca de 11 GB de disco e 2,5 GB de RAM livre. Com o modelo fora de memória, a primeira resposta demora 6 a 8 s.
 - **Mais difícil:** sem GPU, a latência deve subir com vários utilizadores ao mesmo tempo. Ainda não foi medida (EV-06).
 - **Risco aceite:** a qualidade é inferior à de um modelo grande, o que obriga às salvaguardas descritas no [walking skeleton](../sprint-a/13-walking-skeleton.md#salvaguardas).
-- **A rever:** se for aceite, a [avaliação de segurança](../sprint-a/12-security-and-privacy.md), que prevê um fornecedor externo, e os [custos de operação](../sprint-a/07-operating-costs.md) têm de ser atualizados.
+- **A rever:** a [avaliação de segurança](../sprint-a/12-security-and-privacy.md) já foi atualizada para o modelo local. Os [custos de operação](../sprint-a/07-operating-costs.md) ainda tratam esta decisão como proposta e têm de passar a usar a opção A (modelo local).
