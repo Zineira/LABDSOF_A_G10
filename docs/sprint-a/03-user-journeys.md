@@ -73,7 +73,7 @@ Fonte: [receber-encontrar-objeto.bpmn](../diagrams/receber-encontrar-objeto.bpmn
 
 ### Perda sem correspondência
 
-**Ator:** Marta. **Objetivo:** saber o estado sem voltar várias vezes à portaria.
+**Ator:** Marta. **Objetivo:** saber o estado sem ter de ir perguntar ao balcão.
 
 1. Regista a perda e vê o estado "Aberto" (US-05, US-06).
 2. Enquanto não houver correspondência, ou se nenhuma sugestão for validada, não recebe nenhum aviso. O registo continua a entrar na correspondência quando chegam novos objetos.
