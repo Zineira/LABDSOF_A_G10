@@ -1,6 +1,6 @@
 # Avaliação de oportunidade de IA responsável
 
-**Estado:** Concluído (Sprint A) · **Responsável:** Henrique Dias · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Henrique Dias · **Última revisão:** 2026-11-01
 
 > A IA tem de responder a uma necessidade demonstrada (ver `../research/`), não apenas cumprir um requisito técnico. Conteúdo incerto gerado pela IA não pode ser apresentado como facto verificado.
 

@@ -1,6 +1,6 @@
 # Product backlog
 
-**Estado:** Concluído (Sprint A) · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
 
 O backlog vivo está no GitHub Projects: [Backlog](https://github.com/users/Zineira/projects/3). Este documento resume os épicos, as histórias, a escala de estimativa e o plano de release. Cada história abaixo está escrita para poder ser copiada diretamente para uma issue.
 
