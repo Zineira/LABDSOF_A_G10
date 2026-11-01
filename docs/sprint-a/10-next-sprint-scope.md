@@ -54,7 +54,7 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | | |
 |---|---|
 | **Data** | 2026-12-06, último dia do Sprint B |
-| **Pergunta a responder** | O MVP proposto é a mais pequena experiência de produto credível (secção 7.1.3 do enunciado e [01-product-vision.md](01-product-vision.md))? O Sprint B responde com o produto a correr, e não só com o desenho |
+| **Pergunta a responder** | A pergunta da review do Sprint B (secção 7.2 do enunciado): o produto já entrega valor observável aos utilizadores, e a equipa consegue fazer o deploy, monitorizá-lo e operá-lo? A demo mostra o valor; os logs, as métricas (EN-05, EN-06) e a demo de falha (EN-08) mostram a operação |
 | **Demo** | A jornada principal de ponta a ponta no ambiente em produção: registar a perda pelo assistente, registar o objeto, validar a sugestão, receber o aviso, confirmar a posse e entregar. Depois, a mesma jornada com o modelo em baixo (EN-08), a correr por regras |
 | **Quem apresenta** | Cada responsável apresenta a sua fatia, pela ordem da jornada (F1, F2, F4, F5, F3). O Product Owner abre com o objetivo do sprint e fecha com o que passa para o Sprint C |
 | **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 102 planeados (velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
