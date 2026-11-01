@@ -80,4 +80,4 @@ Toda a documentação está em [`docs/`](docs/README.md).
 ## Ferramentas
 
 - **Código e documentação:** este repositório
-- **Backlog e sprints:** GitHub Projects (link a adicionar)
+- **Backlog e sprints:** [GitHub Project "Backlog"](https://github.com/users/Zineira/projects/3)
