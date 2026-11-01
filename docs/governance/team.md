@@ -35,7 +35,7 @@ Além da sua fatia, o Product Owner (Henrique Dias) é responsável pelo backlog
 | Tema | Acordo |
 |---|---|
 | Daily | Assíncrona no Discord, sem hora fixa: cada um escreve o que fez, o que vai fazer e o que o bloqueia. Um bloqueio é falado no próprio dia |
-| Sprint review | No último dia de cada sprint, com os docentes; plano no [âmbito do sprint](../sprint-a/10-next-sprint-scope.md#plano-de-review) |
+| Sprint review | Na última semana de cada sprint, antes da entrega, com os docentes; plano no [âmbito do sprint](../sprint-a/10-next-sprint-scope.md#plano-de-review) |
 | Retrospetiva | Depois de cada review, no Discord, conduzida pelo Scrum Master: o que correu bem, o que mudar e se a DoR e a DoD continuam a servir |
 | Canal de comunicação | Discord |
 | Revisão de pull requests | 1 aprovação de outro membro antes do merge; regras em [Convenções de Git](git-workflow.md) |
