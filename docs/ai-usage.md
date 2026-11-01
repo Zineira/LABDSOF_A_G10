@@ -26,7 +26,7 @@ Registo do uso de IA no projeto. Uma linha por utilização; no fim de cada spri
 
 ### Resumo para o Moodle
 
-- **Agentes, skills e prompts:** <!-- A preencher no fim do sprint -->
-- **Criação de conteúdo:** <!-- A preencher no fim do sprint -->
-- **Revisão de conteúdo:** <!-- A preencher no fim do sprint -->
-- **Como questionámos os resultados:** <!-- A preencher no fim do sprint -->
+- **Agentes, skills e prompts:** Usámos o Claude, em conversa e no Claude Code, e a skill deep-research numa ronda da análise de concorrência. Nos prompts demos o contexto do projeto (enunciado, backlog, feedback FB-01, chamada C1, walking skeleton) e pedimos tarefas concretas sobre um documento de cada vez.
+- **Criação de conteúdo:** A IA criou a estrutura do repositório e os primeiros rascunhos dos documentos: backlog e âmbito do Sprint B (09, 10), modelo de domínio, arquitetura, ADRs e NFRs (04, 05, 08), pressupostos e custos (06, 07), IA responsável (11), sugestões de ameaças STRIDE (12), o desenho e a análise do inquérito, e a base do código e da UI do walking skeleton. Também organizou informação que a equipa já tinha recolhido: as fontes da concorrência, as notas da chamada C1 e os relatos.
+- **Revisão de conteúdo:** Cada PR foi revisto por outro membro. Num caso a IA ajudou a preparar a review: comparou os PRs com o backlog e o FB-01 e propôs comentários. Os comentários só foram publicados depois de lidos, e quem aprovou ou rejeitou foi sempre uma pessoa.
+- **Como questionámos os resultados:** As decisões de produto (prioridades, âmbito, quando avisar o dono) foram tomadas pela equipa, e a IA só propôs. Na pesquisa, só ficaram dados lidos diretamente na fonte. As somas de pontos, o board e os números do inquérito foram verificados por script ou recalculados a partir das respostas exportadas. O que não tinha fonte ficou marcado como [Hipótese] ou suposição. Reduzimos o âmbito quando a IA ia além do pedido (por exemplo, a estrutura inicial ficou vazia, sem decisões da equipa).
