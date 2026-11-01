@@ -8,9 +8,9 @@ No ISEP, perder um objeto não deve significar voltar várias vezes à portaria 
 
 ## Comunidade-alvo
 
-A comunidade do ISEP (Instituto Superior de Engenharia do Porto), no polo da Asprela, no Porto. O ISEP tem mais de 7 000 estudantes [E1], a que se juntam docentes, funcionários e visitantes. Os objetos perdem-se nos vários edifícios do campus (salas, laboratórios, salas de estudo, biblioteca e bar), e os que são encontrados ficam à guarda da portaria/segurança [E2].
+A comunidade do ISEP (Instituto Superior de Engenharia do Porto), no polo da Asprela, no Porto. O ISEP tem mais de 7 000 estudantes [E1], a que se juntam docentes, funcionários e visitantes. Os objetos perdem-se nos vários edifícios do campus (salas, laboratórios, salas de estudo, biblioteca e bar), e os que são encontrados ficam guardados em vários locais, como os Blocos B e H, sem qualquer registo [E10].
 
-O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem encontra. Os vigilantes da portaria são o outro utilizador direto. Os stakeholders estão em [02-personas.md](02-personas.md#mapa-de-stakeholders).
+O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem encontra. Quem guarda os objetos (funcionários e vigilantes) é o outro utilizador direto. Os stakeholders estão em [02-personas.md](02-personas.md#mapa-de-stakeholders).
 
 ## Product Vision Board
 
@@ -20,21 +20,21 @@ O foco são os estudantes, por serem o maior grupo: tanto quem perde como quem e
 
 ## Problema
 
-Hoje, quem encontra um objeto no ISEP entrega-o na portaria, deixa-o onde está ou publica-o nos grupos de alunos. Quem o perdeu só sabe se foi entregue indo à portaria perguntar, e tem de voltar até o objeto aparecer ou até desistir [E5][E6]. Não há nenhuma página, regulamento ou listagem pública sobre perdidos e achados no ISEP [E3].
+Hoje, quem encontra um objeto no ISEP entrega-o num dos locais onde se guardam objetos (por exemplo, os Blocos B e H), deixa-o onde está ou publica-o nos grupos de alunos. Não há registo do que está guardado, e a procura é só presencial [E10]. Quem perdeu um objeto só sabe se foi entregue indo perguntar, e tem de voltar até o objeto aparecer ou até desistir [E5][E6]. Não há nenhuma página, regulamento ou listagem pública sobre perdidos e achados no ISEP [E3].
 
 **Quem sofre com isto:**
 
 - **Quem perde** gasta tempo em idas repetidas à portaria e muitas vezes não recupera o objeto, nem fica a saber se foi entregue [E5][E6].
 - **Quem encontra** não sabe a quem entregar nem se o objeto chega ao dono. [Hipótese] Por isso, muitas vezes deixa-o onde está.
-- **Os vigilantes da portaria** guardam os objetos e atendem quem pergunta por eles. [Hipótese] Não têm forma fácil de procurar o que está guardado nem de confirmar quem é o dono.
+- **Quem guarda os objetos** (funcionários e vigilantes) atende quem pergunta por eles sem registo do que está guardado, e confirma quem é o dono só com perguntas sobre o objeto [E10].
 
 **Consequências de não resolver:**
 
 - Objetos que não voltam ao dono: perda de dinheiro para os estudantes e, no caso dos documentos, o incómodo de pedir uma segunda via.
 - Tempo perdido em idas à portaria, para quem perdeu e para os vigilantes [E6].
 - Os grupos de alunos continuam a ser a alternativa, com fotos e dados expostos e risco de publicações falsas [E8].
-- [Hipótese] Objetos entregues à pessoa errada, sem registo de como se verificou a posse.
-- [Hipótese] Objetos acumulados na portaria sem destino definido.
+- [Hipótese] Objetos entregues à pessoa errada: a posse é confirmada só com perguntas, e não fica registado como [E10].
+- Os objetos que ninguém reclama ficam guardados até ao fim do semestre e seguem depois para o gabinete de manutenção [E10].
 
 Os pressupostos por trás deste problema, e como os vamos validar, estão em [06-assumptions-and-dependencies.md](06-assumptions-and-dependencies.md).
 
@@ -50,12 +50,13 @@ Separamos o que já está confirmado do que ainda é suposição. A pesquisa com
 | E4 | Outras faculdades portuguesas tiveram de criar regulamentos e listagens próprias (FEUP, FPCEUP, FCTUC): o problema é reconhecido em comunidades semelhantes | [FEUP](https://fe.up.pt/perdidoseachados/), [FPCEUP](https://sigarra.up.pt/fpceup/pt/web_gessi_docs.download_file?p_name=F1771905115/Regulamento_Perdidos_Achados_04022020.pdf), [FCTUC](https://pages.uc.pt/site/assets/files/1126410/regulamento_perdidos_e_achados_vf_signed.pdf) | Evidência |
 | E5 | Um estudante perdeu uma camisola numa sala e só deu pela falta ao fim do dia. No dia seguinte procurou na sala e na portaria e não a recuperou | Relato recolhido pela equipa ([research](../research/README.md#entrevistas)) | Relato informal (n=1) |
 | E6 | Um estudante perdeu um carregador numa sala de estudo e deu pela falta em duas horas. Foi à portaria quase todos os dias durante uma semana, e o carregador só lá apareceu ao fim dessa semana | Relato recolhido pela equipa ([research](../research/README.md#entrevistas)) | Relato informal (n=1) |
-| E7 | Os objetos que mais aparecem nos perdidos e achados de um campus são cartões, garrafas, roupa, carregadores e guarda-chuvas | [Northeastern University News (EUA, 2016)](https://news.northeastern.edu/2016/10/06/lost-and-found-guide-campus-locations-and-what-regularly-turns-up/) | Evidência (outro contexto) |
+| E7 | Os objetos que mais aparecem no Bloco B são cartões, periféricos, carregadores e guarda-chuvas | [Chamada com o Bloco B (C1)](../research/entrevista-c1-bloco-b.md), pergunta 6 | Evidência (relato de uma funcionária) |
 | E8 | Há publicações falsas em grupos de Facebook e páginas falsas de perdidos e achados | [Full Fact](https://fullfact.org/online/facebook-hoax-posts-deception/) | Evidência (outro contexto) |
 | E9 | Com que frequência os estudantes perdem objetos, quanto tempo demoram a recuperá-los e quantas vezes voltam à portaria | Inquérito aos estudantes do ISEP (a decorrer) | Suposição, por validar |
-| E10 | Quantos objetos chegam à portaria, quantos voltam ao dono e como se verifica a posse | Por recolher junto da portaria | Suposição, por validar |
+| E10 | No Bloco B não há registo dos objetos e a procura é só presencial. A posse confirma-se com perguntas sobre o objeto, os objetos ficam guardados até ao fim do semestre e há vários locais (Blocos B e H) | [Chamada com o Bloco B (C1)](../research/entrevista-c1-bloco-b.md), perguntas 1 a 4 e 7 | Evidência (relato de uma funcionária; não observado) |
+| E11 | Quantos objetos chegam aos locais de recolha e quantos voltam ao dono | Não há números, porque não há registo ([C1](../research/entrevista-c1-bloco-b.md), pergunta 5) | Suposição, por validar |
 
-Os relatos E5 e E6 foram contados de memória e servem para formular hipóteses, não para medir frequência. As evidências de outros contextos (E7, E8) mostram que o problema existe noutros sítios, mas não provam que se repete no ISEP.
+Os relatos E5 e E6 foram contados de memória e servem para formular hipóteses, não para medir frequência. E7 e E10 vêm de uma única chamada com uma funcionária do Bloco B, que pode não representar os outros locais. A evidência de outro contexto (E8) mostra que o problema existe noutros sítios, mas não prova que se repete no ISEP.
 
 ## Proposta de valor
 

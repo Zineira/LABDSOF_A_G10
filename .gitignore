@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+
+# Builds
+dist/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Cliente Prisma gerado
+code/apps/api/src/generated/
+
+# Testes
+coverage/
+
+# Ambiente e segredos (ver .env.example)
+.env
+.env.*
+!.env.example
+
+# Sistema e editores
+.DS_Store
+*.log

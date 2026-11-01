@@ -9,13 +9,14 @@
 | Stakeholder | Relação com o problema | Interesse | Influência | Utilizador direto? |
 |---|---|---|---|---|
 | Estudantes que perdem objetos | Os principais afetados: perdem tempo e objetos | Alto | Baixa | Sim |
-| Estudantes que encontram objetos | Decidem se o objeto chega à portaria | Baixo | Baixa | Sim |
-| Vigilantes da portaria | Guardam os objetos e fazem a entrega; o produto muda o seu trabalho e só funciona se o usarem | Alto | Alta | Sim |
+| Estudantes que encontram objetos | Decidem se o objeto chega a um local de recolha | Baixo | Baixa | Sim |
+| Funcionários e vigilantes que guardam os objetos (Blocos B e H, portaria) | Guardam os objetos, sem registo, e fazem a entrega; o produto muda o seu trabalho e só funciona se o usarem | Alto | Alta | Sim |
 | Empresa de segurança contratada | Emprega os vigilantes e trata dos perdidos e achados segundo as determinações do ISEP | Baixo | Alta | Não |
 | Direção e serviços do ISEP | Definem as regras do processo e decidem se o produto é adotado | Baixo | Alta | Não |
 | Encarregado de proteção de dados do P.Porto | Tem de aprovar o tratamento de dados pessoais | Baixo | Alta | Não |
 | Docentes e funcionários | Também perdem e encontram objetos no campus | Baixo | Baixa | Sim |
 | Associação de estudantes | Canal para divulgar o serviço aos estudantes | Baixo | Alta | Não |
+| Gabinete de manutenção do ISEP | Recebe os objetos não reclamados no fim do semestre | Baixo | Baixa | Não |
 | PSP e serviços de identificação civil | Recebem documentos e objetos que não são reclamados | Baixo | Baixa | Não |
 
 O interesse e a influência são uma estimativa da equipa, ainda por validar.

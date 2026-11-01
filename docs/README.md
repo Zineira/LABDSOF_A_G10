@@ -12,6 +12,7 @@ Documentação do projeto Lost&Found (LABDSOF 2026/27).
 | [`adr/`](adr/) | Architecture Decision Records |
 | [`feedback/`](feedback/) | Feedback dos docentes (investidores) e decisões revistas |
 | [`diagrams/`](diagrams/) | Imagens e ficheiros-fonte dos diagramas |
+| [`getting-started.md`](getting-started.md) | Como correr o projeto: instalação, desenvolvimento, testes e problemas comuns |
 | [`ai-usage.md`](ai-usage.md) | Registo do uso de IA no projeto |
 
 ## Correspondência com o enunciado (Sprint 1, secção 7.1.2)
