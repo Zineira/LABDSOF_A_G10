@@ -115,6 +115,7 @@ classDiagram
 
     class AuditEntry {
         <<Aggregate root>>
+        AuditEntryId id
         UserId actor
         String action
         String targetId
@@ -154,7 +155,9 @@ classDiagram
 
     class Thanks {
         <<Aggregate root>>
-        DeskConfirmationId handover
+        ThanksId id
+        DeskConfirmationId deskConfirmation
+        DateTime sentAt
     }
 
     User "1" --> "0..*" LostReport : regista (assistente ou formulário)
@@ -175,7 +178,7 @@ classDiagram
     LostReport ..> ItemAttributes : atributos (US-11)
     FoundItem ..> ItemAttributes : atributos (US-11)
     MatchingProjection ..> MatchSuggestion : compara
-    DeskConfirmation "1" --> "0..1" Thanks : agradecimento (Sprint C)
+    DeskConfirmation "1" --> "0..1" Thanks : agradecimento pela entrega (só com Handover, Sprint C)
 ```
 
 Fonte em PlantUML: [`04-domain-model.puml`](../diagrams/04-domain-model.puml).
@@ -267,6 +270,10 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 **Retenção**
 
 15. Os prazos são parâmetros configurados pelo administrador. No fim, o objeto passa a `DONATED` ou `DISCARDED` e os dados pessoais são anonimizados (US-25, [12](12-security-and-privacy.md#retention-considerations)). Hoje, o Bloco B guarda os objetos até ao fim do semestre (C1).
+
+**Participação**
+
+16. Só se pode agradecer uma entrega concluída: a `DeskConfirmation` tem de estar aprovada e ter `Handover`. Há no máximo um `Thanks` por entrega, enviado por quem recebeu o objeto (US-28).
 
 ## Ciclo de vida
 

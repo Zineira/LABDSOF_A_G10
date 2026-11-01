@@ -93,6 +93,7 @@ class Notification <<Aggregate root>> {
 }
 
 class AuditEntry <<Aggregate root>> {
+  AuditEntryId id
   UserId actor
   String action
   String targetId
@@ -127,7 +128,9 @@ class MatchingProjection <<Read model>> {
 }
 
 class Thanks <<Aggregate root>> {
-  DeskConfirmationId handover
+  ThanksId id
+  DeskConfirmationId deskConfirmation
+  DateTime sentAt
 }
 
 User "1" --> "0..*" LostReport : regista (assistente ou formulário)
@@ -148,5 +151,5 @@ Category "1" --> "0..*" FoundItem : categoria
 LostReport ..> ItemAttributes : atributos (US-11)
 FoundItem ..> ItemAttributes : atributos (US-11)
 MatchingProjection ..> MatchSuggestion : compara
-DeskConfirmation "1" --> "0..1" Thanks : agradecimento (Sprint C)
+DeskConfirmation "1" --> "0..1" Thanks : agradecimento pela entrega (só com Handover, Sprint C)
 @enduml
