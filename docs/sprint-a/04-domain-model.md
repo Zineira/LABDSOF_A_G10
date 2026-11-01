@@ -160,25 +160,25 @@ classDiagram
         DateTime sentAt
     }
 
-    User "1" --> "0..*" LostReport : regista (assistente ou formulário)
-    User "1" --> "0..*" FoundItem : regista (vigilante)
-    LostReport "1" --> "0..*" MatchSuggestion : recebe
-    FoundItem "1" --> "0..*" MatchSuggestion : aparece em
-    MatchSuggestion "0..1" --> "0..1" DeskConfirmation : confirmada no balcão
-    FoundItem "1" --> "0..*" DeskConfirmation : confirmado no balcão
-    DeskConfirmation "1" *-- "0..1" Handover : termina com
-    FoundItem "0..*" --> "1" DropOffPoint : guardado em
-    LostReport "1" --> "0..*" DetailsRequest : pedidos de detalhe
+    User "1" --> "0..*" LostReport : reports (assistant or form)
+    User "1" --> "0..*" FoundItem : registers (guard)
+    LostReport "1" --> "0..*" MatchSuggestion : receives
+    FoundItem "1" --> "0..*" MatchSuggestion : appears in
+    MatchSuggestion "0..1" --> "0..1" DeskConfirmation : confirmed at the desk
+    FoundItem "1" --> "0..*" DeskConfirmation : confirmed at the desk
+    DeskConfirmation "1" *-- "0..1" Handover : ends with
+    FoundItem "0..*" --> "1" DropOffPoint : stored at
+    LostReport "1" --> "0..*" DetailsRequest : details requests
     LostReport ..> Space
     FoundItem ..> Space
-    User "1" --> "0..*" Notification : recebe
-    User "1" --> "0..*" AuditEntry : gera
-    Category "1" --> "0..*" LostReport : categoria
-    Category "1" --> "0..*" FoundItem : categoria
-    LostReport ..> ItemAttributes : atributos (US-11)
-    FoundItem ..> ItemAttributes : atributos (US-11)
-    MatchingProjection ..> MatchSuggestion : compara
-    DeskConfirmation "1" --> "0..1" Thanks : agradecimento pela entrega (só com Handover, Sprint C)
+    User "1" --> "0..*" Notification : receives
+    User "1" --> "0..*" AuditEntry : generates
+    Category "1" --> "0..*" LostReport : category
+    Category "1" --> "0..*" FoundItem : category
+    LostReport ..> ItemAttributes : attributes
+    FoundItem ..> ItemAttributes : attributes
+    MatchingProjection ..> MatchSuggestion : compares
+    Thanks "0..1" --> "1" DeskConfirmation : thanks for
 ```
 
 Fonte em PlantUML: [`04-domain-model.puml`](../diagrams/04-domain-model.puml).
@@ -273,7 +273,7 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 
 **Participação**
 
-16. Só se pode agradecer uma entrega concluída: a `DeskConfirmation` tem de estar aprovada e ter `Handover`. Há no máximo um `Thanks` por entrega, enviado por quem recebeu o objeto (US-28).
+16. Só se pode agradecer uma entrega concluída e em que quem encontrou o objeto ficou identificado: a `DeskConfirmation` tem de estar aprovada e ter `Handover`, e o `FoundItem` tem de ter `handedInBy`. Só o dono do registo de perda dessa confirmação (`LostReport.owner`) pode agradecer, e no máximo uma vez por entrega.
 
 ## Ciclo de vida
 
