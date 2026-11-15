@@ -1,18 +1,20 @@
 # Reestimativa do Sprint B
 
-**Estado:** Em revisão · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-13
+**Estado:** Em revisão · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-15
 
 Na review do Sprint A vimos que várias issues tinham muito menos pontos do que o trabalho que deram. Este documento propõe novos valores para o Sprint B, para cada um rever a sua fatia antes do planning.
 
 ## Como fazer
 
-1. Cada um revê os itens da sua fatia e escreve a sua estimativa na coluna **Dono**, usando a [escala do backlog](../sprint-a/09-product-backlog.md#escala-de-estimativa).
+1. Cada um revê os itens da sua fatia (já estão atribuídos no board) e escreve a sua estimativa na coluna **Dono**, usando a [escala do backlog](../sprint-a/09-product-backlog.md#escala-de-estimativa).
 2. Um item com 13 ou mais pontos não entra no sprint: divide-se em sub-issues.
 3. No planning, a equipa compara as estimativas, fecha o valor e atualiza o campo **Estimate** no Project.
 
 A coluna **Proposta** é só um ponto de partida, escrito pelo Product Owner. Pelas nossas regras, quem estima é a equipa.
 
 ## Sprint B
+
+As três issues maiores já foram divididas em sub-issues. Nas sub-issues, a estimativa conta no lugar da issue-mãe.
 
 ### F1 Perdas e acompanhamento · Lourenço
 
@@ -32,7 +34,9 @@ A coluna **Proposta** é só um ponto de partida, escrito pelo Product Owner. Pe
 |---|---|---|---|---|
 | US-01 Entrar com conta do ISEP simulada | 3 | 5 | Login, sessão e papéis, na web e na api, preparado para o SSO (ADR-007) | |
 | US-02 Permissões por papel | 3 | 5 | Toca em todos os endpoints, com testes por papel (NFR-01) | |
-| US-08 Vigilante regista objeto entregue no balcão | 5 | 8 | Fotos, detalhes privados, código de custódia, local de entrega e evento | |
+| US-08 Vigilante regista objeto entregue no balcão | 5 | 8: dividida | Dividida em sub-issues (#125 e #126) | |
+| ↳ US-08.1 Registar o objeto e o código de custódia | — | 5 | Campos, detalhes privados, local de custódia, código e evento | |
+| ↳ US-08.2 Fotos do objeto | — | 3 | Upload e acesso só do vigilante | |
 | US-26 Inventário da portaria | 3 | 3 | Pesquisa com filtros | |
 | US-32 Saber onde entregar um objeto encontrado | 2 | 2 | Página pública com os pontos de entrega | |
 | EN-05 Logs estruturados e correlation ID | 3 | 3 | | |
@@ -46,7 +50,9 @@ A coluna **Proposta** é só um ponto de partida, escrito pelo Product Owner. Pe
 | US-20 Abrir o caso no balcão | 3 | 3 | | |
 | US-21 Confirmar ou rejeitar a posse | 3 | 3 | | |
 | US-24 Registar a entrega no balcão | 3 | 5 | Muda o estado de três agregados numa transação, com controlo de concorrência, e tem o caso "sem aviso" | |
-| EN-03 Deploy contínuo | 5 | 8 | Servidor, proxy com TLS, secrets e deploy em cada merge | |
+| EN-03 Deploy contínuo | 5 | 8: dividida | Dividida em sub-issues (#127 e #128) | |
+| ↳ EN-03.1 Deploy automático da main | — | 5 | Deploy em cada merge, configuração por ambiente e rollback | |
+| ↳ EN-03.2 Proxy com TLS e segredos | — | 3 | HTTPS, cookies `Secure` e segredos fora do repositório | |
 | EN-06 Health checks e métricas | 3 | 3 | | |
 | **Total** | **17** | **22** | | |
 
@@ -55,7 +61,9 @@ A coluna **Proposta** é só um ponto de partida, escrito pelo Product Owner. Pe
 | Item | Atual | Proposta | Porquê | Dono |
 |---|---|---|---|---|
 | US-11 Extrair atributos (Should) | 5 | 5 | | |
-| US-12 Sugerir correspondências com explicação | 8 | 13: dividir | Projeção, escolha de candidatos, pontuação com IA, explicação, idempotência e vista do vigilante. Proposta: US-12a projeção e candidatos (5) e US-12b pontuação, explicação e vista (8) | |
+| US-12 Sugerir correspondências com explicação | 8 | 13: dividida | Dividida em sub-issues (#123 e #124) | |
+| ↳ US-12.1 Projeção e escolha de candidatos | — | 5 | Consumir os eventos, projeção só com campos públicos e idempotência | |
+| ↳ US-12.2 Pontuação, explicação e fila do vigilante | — | 8 | Pontuação com o modelo, explicação, evento e vista sem identidade | |
 | US-13 Correspondência por regras | 5 | 5 | | |
 | US-14 Validar ou rejeitar uma sugestão | 2 | 3 | Além do estado, gera o código do caso e publica um evento | |
 | US-15 Proteger o prompt e os dados pessoais | 3 | 3 | | |
