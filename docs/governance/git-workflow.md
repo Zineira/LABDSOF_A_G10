@@ -63,10 +63,12 @@ Todas as alterações entram na `main` por pull request.
 O PR deve ter:
 
 - **Título** no formato Conventional Commits (passa a ser a mensagem do commit na `main`).
-- **Descrição** curta: o que muda e porquê.
+- **Descrição** curta: o que mudou e porquê. O GitHub preenche-a com o [template](../../.github/pull_request_template.md).
 - **Issue ligada** com `Closes #12`, quando existir. É isto que faz o GitHub Project mover o cartão no board e fechar a issue automaticamente depois do merge.
 
 PRs pequenos, um tema por PR. São mais rápidos de rever e geram menos conflitos.
+
+As issues seguem o mesmo estilo: poucas linhas, escritas para quem as vai fazer. Os pontos, a prioridade e o sprint ficam nos campos do Project e não se repetem no texto. Há templates para histórias, tarefas e bugs em [.github/ISSUE_TEMPLATE](../../.github/ISSUE_TEMPLATE/).
 
 ## Revisão
 
