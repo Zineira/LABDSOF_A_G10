@@ -4,7 +4,7 @@ Plataforma de achados e perdidos para o campus do ISEP: a IA sugere correspondê
 
 Projeto da UC **LABDSOF 2026/27** (Laboratório de Desenvolvimento de Software), ISEP · Turma A · Grupo 10
 
-> **Estado:** Sprint A, descoberta e desenho. Já existe um walking skeleton (web → API → base de dados, e um assistente de conversa com um modelo de linguagem local).
+> **Estado:** Sprint B, construir e operar o vertical slice do MVP (entrega a 6 de dezembro de 2026). O walking skeleton do Sprint A já liga web → API → base de dados e tem um assistente de conversa com um modelo de linguagem local.
 
 ## Como correr
 
