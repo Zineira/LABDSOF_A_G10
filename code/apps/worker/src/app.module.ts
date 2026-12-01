@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { ChatModule } from './chat/chat.module.js';
 import { HealthController } from './health/health.controller.js';
+import { MatchingModule } from './matching/matching.module.js';
 import { OllamaModule } from './ollama/ollama.module.js';
 
 @Module({
@@ -11,6 +12,7 @@ import { OllamaModule } from './ollama/ollama.module.js';
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '../../.env' }),
     OllamaModule,
     ChatModule,
+    MatchingModule,
   ],
   controllers: [HealthController],
   providers: [
