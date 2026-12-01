@@ -70,6 +70,8 @@ PRs pequenos, um tema por PR. São mais rápidos de rever e geram menos conflito
 
 As issues seguem o mesmo estilo: poucas linhas, escritas para quem as vai fazer. Os pontos, a prioridade e o sprint ficam nos campos do Project e não se repetem no texto. Há templates para histórias, tarefas e bugs em [.github/ISSUE_TEMPLATE](../../.github/ISSUE_TEMPLATE/).
 
+Quando uma issue entra num sprint, acrescenta-se no fim em que fase do sprint se faz (**Quando**), onde se faz no código (**Onde**) e as issues que têm de estar feitas antes (**Depende de**). Quando fecha, o texto passa a dizer o que se fez, com os PRs (**Feito em**) e o resultado.
+
 ## Revisão
 
 - Rever no prazo de **24 horas** (em dias úteis). Se não for possível, avisar no PR ou no canal da equipa.

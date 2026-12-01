@@ -12,3 +12,8 @@ Está pronto quando:
 - [ ] 
 
 Épico: EP-XX · Fatia: FX
+
+---
+**Quando:** Fase X · até DD/MM
+**Onde:** 
+**Depende de:** 
