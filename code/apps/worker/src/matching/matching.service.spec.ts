@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { FoundItemRegistered, LostItemReported } from './events.js';
 import { MatchingService } from './matching.service.js';
 import { InMemoryProjectionStore } from './projection.js';
+import { FallbackScorer, RuleScorer } from './scoring.js';
 
 // Eventos falsos: o broker (EN-04) ainda não existe e os contratos (EN-07) são provisórios.
 function lostEvent(
@@ -40,6 +41,7 @@ function foundEvent(
 function newService() {
   return new MatchingService(
     new InMemoryProjectionStore(),
+    new FallbackScorer(new RuleScorer(14)),
     new ConfigService({ MATCH_WINDOW_DAYS: 14 }),
   );
 }
@@ -49,7 +51,7 @@ describe('MatchingService', () => {
     const service = newService();
 
     expect(await service.handle(lostEvent())).toEqual([]);
-    expect(await service.handle(foundEvent())).toEqual([
+    expect(await service.handle(foundEvent())).toMatchObject([
       { lostReportId: 'lost-1', foundItemId: 'found-1' },
     ]);
   });
@@ -58,7 +60,7 @@ describe('MatchingService', () => {
     const service = newService();
     await service.handle(foundEvent());
 
-    expect(await service.handle(lostEvent())).toEqual([
+    expect(await service.handle(lostEvent())).toMatchObject([
       { lostReportId: 'lost-1', foundItemId: 'found-1' },
     ]);
   });
@@ -116,5 +118,22 @@ describe('matching module', () => {
         /from '\.\.\/chat\//,
       );
     }
+  });
+});
+
+describe('MatchingService scoring (US-13)', () => {
+  it('scores each new candidate by rules and marks the origin', async () => {
+    const service = newService();
+    await service.handle(lostEvent());
+    const [candidate] = await service.handle(foundEvent());
+
+    expect(candidate.score).toMatchObject({
+      origin: 'RULES',
+      version: 'rules-v1',
+    });
+    expect(candidate.score.value).toBeGreaterThan(0.5);
+    expect(candidate.score.explanation).toContain(
+      'palavras em comum: carregador, branco',
+    );
   });
 });
