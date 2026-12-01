@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OllamaService } from '../ollama/ollama.service.js';
+import { isSafeQuestion } from '../privacy/personal-data.js';
 import {
   detectKind,
   Draft,
@@ -120,8 +121,15 @@ export class ChatService {
           DETAILS_EXAMPLES[draft.kind],
         );
         const trimmed = text.trim();
-        if (trimmed.endsWith('?') && trimmed.length <= 300) {
-          return { text: `${trimmed} ${privacyNote(draft.kind)}`, usedAi: true };
+        if (
+          trimmed.endsWith('?') &&
+          trimmed.length <= 300 &&
+          isSafeQuestion(trimmed)
+        ) {
+          return {
+            text: `${trimmed} ${privacyNote(draft.kind)}`,
+            usedAi: true,
+          };
         }
       } catch (error) {
         this.logger.warn(`Pergunta dos detalhes sem modelo: ${String(error)}`);
