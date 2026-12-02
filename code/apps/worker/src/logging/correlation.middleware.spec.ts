@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { EventEmitter } from 'node:events';
 import type { Request, Response } from 'express';
+import { metrics } from '../metrics/metrics.js';
 import { getCorrelationId } from './correlation.js';
 import { CorrelationMiddleware } from './correlation.middleware.js';
 
@@ -13,7 +14,17 @@ describe('CorrelationMiddleware', () => {
     .spyOn(Logger.prototype, 'error')
     .mockImplementation(() => {});
 
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    metrics.resetMetrics();
+  });
+
+  /** As séries do contador de pedidos, com as labels de cada uma. */
+  async function counted() {
+    const metric = metrics.getSingleMetric('http_requests_total');
+    const { values } = await metric!.get();
+    return values.map(({ labels, value }) => ({ ...labels, value }));
+  }
 
   function request(headers: Record<string, string> = {}) {
     return {
@@ -105,5 +116,27 @@ describe('CorrelationMiddleware', () => {
       'request',
       expect.objectContaining({ route: '/health', status: 503 }),
     );
+  });
+
+  it('counts each request by route, and unmatched when there is no route', async () => {
+    handle(200, '/lost-items/:id');
+    handle(200, '/lost-items/:id');
+    handle(404);
+
+    expect(await counted()).toEqual(
+      expect.arrayContaining([
+        { method: 'GET', route: '/lost-items/:id', status: '200', value: 2 },
+        { method: 'GET', route: 'unmatched', status: '404', value: 1 },
+      ]),
+    );
+  });
+
+  it('leaves health checks and metric reads out of the metrics', async () => {
+    handle(200, '/health');
+    handle(503, '/health');
+    handle(200, '/metrics');
+
+    expect(await counted()).toEqual([]);
+    expect(log).not.toHaveBeenCalled();
   });
 });

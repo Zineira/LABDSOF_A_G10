@@ -102,6 +102,13 @@ services:
       API_URL: http://api:3001
     ports:
       - "3000:3000"
+    healthcheck:
+      # 127.0.0.1 e não localhost: o Next.js só escuta em IPv4 (HOSTNAME=0.0.0.0) e, na imagem alpine, localhost é ::1.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
     depends_on:
       api:
         condition: service_healthy
