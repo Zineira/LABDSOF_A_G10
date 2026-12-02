@@ -45,6 +45,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: code/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # Falha o build com vulnerabilidades altas ou críticas (T-17 do doc 12).
+      - run: pnpm audit --audit-level high
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm test

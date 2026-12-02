@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # Dependências do monorepo (pnpm), em code/.
+  - package-ecosystem: npm
+    directory: /code
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Imagens base dos Dockerfiles das apps.
+  - package-ecosystem: docker
+    directories:
+      - /code/apps/api
+      - /code/apps/web
+      - /code/apps/worker
+    schedule:
+      interval: weekly
+
+  # Imagens do docker compose (postgres, ollama).
+  - package-ecosystem: docker-compose
+    directory: /code
+    schedule:
+      interval: weekly
+
+  # Actions usadas nos workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
