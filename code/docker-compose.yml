@@ -119,6 +119,8 @@ services:
       WORKER_URL: http://worker:3002
       RABBITMQ_URL: *rabbitmq-url
       SMTP_URL: smtp://mailpit:1025
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      NOTIFICATIONS_TEST_RECIPIENT: ${NOTIFICATIONS_TEST_RECIPIENT:-membro@lostfound.local}
       PORT: 3001
     ports:
       - "127.0.0.1:3001:3001"
