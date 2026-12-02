@@ -1,0 +1,88 @@
+import { Injectable } from '@nestjs/common';
+import { DateRange, MatchingEvent } from './events.js';
+
+/** Cópia só com os campos públicos de uma perda ou de um objeto encontrado. */
+export type ProjectionEntry = {
+  side: 'lost' | 'found';
+  id: string;
+  category?: string;
+  description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  dates: DateRange;
+};
+
+/** Par (perda, encontrado) que vale a pena pontuar (US-12.2, US-13). */
+export type Candidate = { lostReportId: string; foundItemId: string };
+
+/**
+ * Onde o módulo guarda a projeção, os eventos já tratados e os candidatos.
+ * A versão em memória serve até haver o schema `matching` (ADR-004).
+ */
+export interface ProjectionStore {
+  hasProcessed(eventId: string): Promise<boolean>;
+  markProcessed(eventId: string): Promise<void>;
+  upsert(entry: ProjectionEntry): Promise<void>;
+  listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]>;
+  /** Devolve só os candidatos que ainda não existiam. */
+  addCandidates(candidates: Candidate[]): Promise<Candidate[]>;
+}
+
+export const PROJECTION_STORE = Symbol('PROJECTION_STORE');
+
+export function toEntry(event: MatchingEvent): ProjectionEntry {
+  if (event.type === 'LostItemReported') {
+    return {
+      side: 'lost',
+      id: event.lostReportId,
+      category: event.category,
+      description: event.description,
+      locations: event.locations,
+      approximateLocation: event.approximateLocation,
+      dates: event.lostBetween,
+    };
+  }
+  return {
+    side: 'found',
+    id: event.foundItemId,
+    category: event.category,
+    description: event.description,
+    locations: event.foundLocation ? [event.foundLocation] : [],
+    approximateLocation: false,
+    dates: { from: event.foundAt, to: event.foundAt },
+  };
+}
+
+@Injectable()
+export class InMemoryProjectionStore implements ProjectionStore {
+  private readonly processed = new Set<string>();
+  private readonly entries = new Map<string, ProjectionEntry>();
+  private readonly candidates = new Set<string>();
+
+  async hasProcessed(eventId: string): Promise<boolean> {
+    return this.processed.has(eventId);
+  }
+
+  async markProcessed(eventId: string): Promise<void> {
+    this.processed.add(eventId);
+  }
+
+  async upsert(entry: ProjectionEntry): Promise<void> {
+    this.entries.set(`${entry.side}:${entry.id}`, entry);
+  }
+
+  async listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]> {
+    return [...this.entries.values()].filter((entry) => entry.side === side);
+  }
+
+  async addCandidates(candidates: Candidate[]): Promise<Candidate[]> {
+    return candidates.filter(({ lostReportId, foundItemId }) => {
+      const key = `${lostReportId}:${foundItemId}`;
+      if (this.candidates.has(key)) {
+        return false;
+      }
+      this.candidates.add(key);
+      return true;
+    });
+  }
+}
