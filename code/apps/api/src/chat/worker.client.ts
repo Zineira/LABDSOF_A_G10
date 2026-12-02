@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  CORRELATION_HEADER,
+  getCorrelationId,
+} from '../logging/correlation.js';
 import { ChatDraftDto } from './dto/chat-message.dto.js';
 
 export type WorkerTurn = {
@@ -19,9 +23,18 @@ export class WorkerClient {
   }
 
   async chat(draft: ChatDraftDto, message: string): Promise<WorkerTurn> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    // O worker continua o mesmo pedido: os logs dos dois ligam-se pelo ID (EN-05).
+    const correlationId = getCorrelationId();
+    if (correlationId) {
+      headers[CORRELATION_HEADER] = correlationId;
+    }
+
     const res = await fetch(`${this.url}/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ draft, message }),
       // O worker pode chamar o modelo duas vezes por mensagem.
       signal: AbortSignal.timeout(90_000),
