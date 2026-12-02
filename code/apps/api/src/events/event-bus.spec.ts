@@ -1,18 +1,20 @@
-import { Test } from '@nestjs/testing';
 import { createEvent, type DomainEvent } from './event.js';
 import {
-  EventPublisher,
-  EventSubscriber,
   InMemoryEventBus,
+  InMemoryProcessedEvents,
+  onlyOnce,
 } from './event-bus.js';
-import { EventsModule } from './events.module.js';
+import { retryDelays } from './rabbitmq-event-bus.js';
+
+// Este ficheiro é igual na api e no worker: mudar nos dois.
 
 type Ping = DomainEvent<'Ping'> & { itemId: string };
+const ping = () => createEvent<Ping>({ type: 'Ping', itemId: '1' });
 
 describe('createEvent', () => {
   it('fills a unique eventId and occurredAt', () => {
-    const a = createEvent<Ping>({ type: 'Ping', itemId: '1' });
-    const b = createEvent<Ping>({ type: 'Ping', itemId: '1' });
+    const a = ping();
+    const b = ping();
 
     expect(a.eventId).not.toBe(b.eventId);
     expect(new Date(a.occurredAt).toISOString()).toBe(a.occurredAt);
@@ -20,46 +22,79 @@ describe('createEvent', () => {
   });
 });
 
+describe('onlyOnce', () => {
+  it('runs the handler once per consumer and event', async () => {
+    const processed = new InMemoryProcessedEvents();
+    const a = vi.fn();
+    const b = vi.fn();
+    const event = ping();
+
+    await onlyOnce(processed, 'a', a)(event);
+    await onlyOnce(processed, 'a', a)(event);
+    await onlyOnce(processed, 'b', b)(event);
+
+    expect(a).toHaveBeenCalledOnce();
+    expect(b).toHaveBeenCalledOnce();
+  });
+
+  it('does not mark the event when the handler fails, so a retry runs it again', async () => {
+    const processed = new InMemoryProcessedEvents();
+    const handler = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce(undefined);
+    const event = ping();
+
+    await expect(onlyOnce(processed, 'a', handler)(event)).rejects.toThrow();
+    await onlyOnce(processed, 'a', handler)(event);
+
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('InMemoryEventBus', () => {
   it('delivers an event only to the handlers of its type', async () => {
     const bus = new InMemoryEventBus();
-    const ping = vi.fn();
-    const other = vi.fn();
-    bus.subscribe<Ping>('Ping', ping);
-    bus.subscribe('Other', other);
+    const onPing = vi.fn();
+    const onOther = vi.fn();
+    bus.subscribe<Ping>('Ping', 'a', onPing);
+    bus.subscribe('Other', 'b', onOther);
 
-    const event = createEvent<Ping>({ type: 'Ping', itemId: '1' });
+    const event = ping();
     await bus.publish(event);
 
-    expect(ping).toHaveBeenCalledWith(event);
-    expect(other).not.toHaveBeenCalled();
+    expect(onPing).toHaveBeenCalledWith(event);
+    expect(onOther).not.toHaveBeenCalled();
+  });
+
+  it('ignores the same event published twice', async () => {
+    const bus = new InMemoryEventBus();
+    const handler = vi.fn();
+    bus.subscribe('Ping', 'a', handler);
+
+    const event = ping();
+    await bus.publish(event);
+    await bus.publish(event);
+
+    expect(handler).toHaveBeenCalledOnce();
   });
 
   it('keeps delivering when one handler fails', async () => {
     const bus = new InMemoryEventBus();
     const after = vi.fn();
-    bus.subscribe('Ping', () => {
+    bus.subscribe('Ping', 'a', () => {
       throw new Error('boom');
     });
-    bus.subscribe('Ping', after);
+    bus.subscribe('Ping', 'b', after);
 
-    await expect(
-      bus.publish(createEvent<Ping>({ type: 'Ping', itemId: '1' })),
-    ).resolves.toBeUndefined();
+    await expect(bus.publish(ping())).resolves.toBeUndefined();
     expect(after).toHaveBeenCalledOnce();
   });
+});
 
-  it('is the same instance behind EventPublisher and EventSubscriber', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [EventsModule],
-    }).compile();
-    const handler = vi.fn();
-    moduleRef.get(EventSubscriber).subscribe('Ping', handler);
-
-    await moduleRef
-      .get(EventPublisher)
-      .publish(createEvent<Ping>({ type: 'Ping', itemId: '1' }));
-
-    expect(handler).toHaveBeenCalledOnce();
+describe('retryDelays', () => {
+  it('defaults to the ADR-005 delays', () => {
+    expect(retryDelays()).toEqual([5000, 30000, 120000]);
+    expect(retryDelays('10,20')).toEqual([10, 20]);
   });
 });

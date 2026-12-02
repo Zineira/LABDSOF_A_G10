@@ -32,8 +32,21 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      rabbitmq:
+        image: rabbitmq:4.3.8-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: lostfound
+          RABBITMQ_DEFAULT_PASS: ci-only-password
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://lostfound:ci-only-password@localhost:5432/lostfound
+      RABBITMQ_URL: amqp://lostfound:ci-only-password@localhost:5672
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

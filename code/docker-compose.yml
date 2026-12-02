@@ -1,6 +1,7 @@
 name: lost-and-found
 
 x-database-url: &database-url postgresql://${POSTGRES_USER:?copiar .env.example para .env}:${POSTGRES_PASSWORD:?copiar .env.example para .env}@db:5432/${POSTGRES_DB:?copiar .env.example para .env}
+x-rabbitmq-url: &rabbitmq-url amqp://${RABBITMQ_USER:?copiar .env.example para .env}:${RABBITMQ_PASSWORD:?copiar .env.example para .env}@rabbitmq:5672
 
 services:
   db:
@@ -18,6 +19,23 @@ services:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
+      retries: 10
+
+  # Broker de eventos (ADR-005). A interface de gestão (filas e dead-letter queues) fica em http://localhost:15672.
+  rabbitmq:
+    image: rabbitmq:4.3.8-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
       retries: 10
 
   # Aplica as migrações do Prisma e termina; a API só arranca depois.
@@ -64,7 +82,12 @@ services:
     environment:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      RABBITMQ_URL: *rabbitmq-url
       PORT: 3002
+    # Arranca o broker, mas não espera por ele: sem broker, os eventos esperam (NFR-03).
+    depends_on:
+      rabbitmq:
+        condition: service_started
     ports:
       - "127.0.0.1:3002:3002"
     healthcheck:
@@ -81,12 +104,16 @@ services:
     environment:
       DATABASE_URL: *database-url
       WORKER_URL: http://worker:3002
+      RABBITMQ_URL: *rabbitmq-url
       PORT: 3001
     ports:
       - "127.0.0.1:3001:3001"
     depends_on:
       migrate:
         condition: service_completed_successfully
+      # Sem broker, a api continua e os eventos ficam no outbox (NFR-03).
+      rabbitmq:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
       interval: 10s
@@ -108,4 +135,5 @@ services:
 
 volumes:
   db-data:
+  rabbitmq-data:
   ollama-models:
