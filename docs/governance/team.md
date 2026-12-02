@@ -1,6 +1,6 @@
 # Equipa e responsabilidades
 
-**Estado:** Aceite · **Última revisão:** 2026-11-01
+**Estado:** Aceite · **Última revisão:** 2026-12-01
 
 ## Papéis
 
@@ -22,13 +22,29 @@ Cada pessoa é dona de uma fatia de ponta a ponta (interface, API, dados, testes
 
 | Fatia | O que inclui | Responsável |
 |---|---|---|
-| F1 Perdas e acompanhamento | Registo e acompanhamento de perdas, catálogo de espaços, participação, usabilidade e acessibilidade | Lourenço Mendes |
-| F2 Portaria e identidade | Login e papéis, registo de encontrados, inventário e indicadores, logs | Nuno Oliveira |
-| F3 Confirmação e entrega | Confirmação de posse no balcão, entrega, retenção, FB-01, deploy | Leonardo Gomes |
+| F1 Perdas e acompanhamento | Registo e acompanhamento de perdas, catálogo de espaços, contratos de API, testes E2E, participação, usabilidade e acessibilidade | Lourenço Mendes |
+| F2 Portaria e identidade | Login e papéis, registo de encontrados, inventário e indicadores, convenções da base de dados, limitações e arquitetura final | Nuno Oliveira |
+| F3 Confirmação e entrega | Confirmação de posse no balcão, entrega, retenção, FB-01, deploy, logs, health checks, dashboard, demo de falha, plano de testes e guia de operação | Leonardo Gomes |
 | F4 Correspondência e IA | Extração, sugestões, fallback por regras, salvaguardas e avaliação de IA | Henrique Dias |
-| F5 Notificações e plataforma | Notificações, broker de eventos, CI, backups, desempenho | Francisco Leal |
+| F5 Notificações e plataforma | Notificações, broker de eventos, CI, backups, desempenho, revisão de segurança, release e demo de resiliência | Francisco Leal |
+
+A 2026-12-01, os logs, o plano de testes e a demo de falha do Sprint B passaram do Nuno e do Henrique para o Leonardo, e a revisão de segurança do Sprint C passou do Leonardo para o Francisco, para equilibrar os pontos de cada fatia.
 
 Além da sua fatia, o Product Owner (Henrique Dias) é responsável pelo backlog, pela documentação de produto e pela coordenação da entrega final.
+
+Cada épico do board tem um responsável (o *assignee* do épico), que responde pela coerência do que lá está, mesmo quando as issues são de outras fatias.
+
+## Revisores
+
+Cada pessoa tem um revisor fixo, escolhido por quem consome o seu trabalho. Pede-se a revisão ao abrir o PR; sem resposta em 24 horas, revê qualquer outro membro.
+
+| Autor do PR | Revisor | Porquê |
+|---|---|---|
+| Lourenço Mendes | Henrique Dias | O F4 consome as perdas (`LostItemReported`) |
+| Nuno Oliveira | Leonardo Gomes | O F3 usa os objetos e os detalhes privados no balcão |
+| Leonardo Gomes | Nuno Oliveira | A entrega fecha os objetos e as perdas, que são do F2 e do F1 |
+| Henrique Dias | Francisco Leal | O F5 consome a validação (`SuggestionValidated`) |
+| Francisco Leal | Lourenço Mendes | A plataforma e o CI afetam todos, e o Lourenço faz os testes E2E |
 
 ## Acordos de equipa
 
@@ -38,7 +54,8 @@ Além da sua fatia, o Product Owner (Henrique Dias) é responsável pelo backlog
 | Sprint review | Na última semana de cada sprint, antes da entrega, com os docentes; plano no [âmbito do sprint](../sprint-a/10-next-sprint-scope.md#plano-de-review) |
 | Retrospetiva | Depois de cada review, no Discord, conduzida pelo Scrum Master: o que correu bem, o que mudar e se a DoR e a DoD continuam a servir |
 | Canal de comunicação | Discord |
-| Revisão de pull requests | 1 aprovação de outro membro antes do merge; regras em [Convenções de Git](git-workflow.md) |
+| Revisão de pull requests | 1 aprovação do revisor fixo (ver [Revisores](#revisores)) antes do merge; regras em [Convenções de Git](git-workflow.md) |
+| Board | O cartão anda com o trabalho: In progress ao criar a branch, no máximo 2 por pessoa. O Scrum Master revê o board à segunda e à quinta |
 
 ## Avaliação de pares
 

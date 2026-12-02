@@ -1,6 +1,13 @@
 import { ConfigService } from '@nestjs/config';
 import { metrics } from '../metrics/metrics.js';
 import { OllamaService } from './ollama.service.js';
+import { JsonSchema } from './schema.js';
+
+const SCHEMA: JsonSchema = {
+  type: 'object',
+  properties: { kind: { type: 'string', enum: ['lost', 'found'] } },
+  required: ['kind'],
+};
 
 describe('OllamaService metrics', () => {
   const fetch = vi.fn();
@@ -32,7 +39,7 @@ describe('OllamaService metrics', () => {
       answer({ message: { content: '{"kind":"lost"}' } }),
     );
 
-    await expect(ollama.generateJson('s', 'u', {})).resolves.toEqual({
+    await expect(ollama.generateJson('s', 'u', SCHEMA)).resolves.toEqual({
       kind: 'lost',
     });
     expect(await calls('success')).toBe(true);
@@ -44,14 +51,25 @@ describe('OllamaService metrics', () => {
   it('counts an error and still throws it, so the worker falls back', async () => {
     fetch.mockResolvedValue(answer({}, 500));
 
-    await expect(ollama.generateJson('s', 'u', {})).rejects.toThrow('500');
+    await expect(ollama.generateJson('s', 'u', SCHEMA)).rejects.toThrow('500');
+    expect(await calls('error')).toBe(true);
+  });
+
+  it('counts an answer outside the schema as an error', async () => {
+    fetch.mockResolvedValue(
+      answer({ message: { content: '{"kind":"stolen"}' } }),
+    );
+
+    await expect(ollama.generateJson('s', 'u', SCHEMA)).rejects.toThrow(
+      'fora do esquema',
+    );
     expect(await calls('error')).toBe(true);
   });
 
   it('counts a call that runs out of time as a timeout', async () => {
     fetch.mockRejectedValue(new DOMException('too slow', 'TimeoutError'));
 
-    await expect(ollama.generateJson('s', 'u', {})).rejects.toThrow();
+    await expect(ollama.generateJson('s', 'u', SCHEMA)).rejects.toThrow();
     expect(await calls('timeout')).toBe(true);
   });
 

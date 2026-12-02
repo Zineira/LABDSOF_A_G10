@@ -1,6 +1,6 @@
 # Definition of Done
 
-**Estado:** Aceite · **Última revisão:** 2026-11-01
+**Estado:** Aceite · **Última revisão:** 2026-12-01
 
 Uma issue está concluída (*Done*) quando:
 
@@ -14,9 +14,15 @@ Uma issue está concluída (*Done*) quando:
   *Porquê:* Os documentos citam-se uns aos outros; um documento desatualizado contradiz os outros e confunde quem o lê.
 - [ ] Código: os testes passam e o CI está verde<br>
   *Porquê:* O CI já existe desde o walking skeleton; uma alteração que o parte bloqueia o trabalho dos outros.
+- [ ] Código: as tabelas novas estão no ficheiro do schema da fatia, e os dados de que a história precisa estão no seed dessa fatia<br>
+  *Porquê:* Cada fatia trabalha sem esperar pelas outras, e o seed da jornada (EN-16) junta os seeds das fatias para o desenvolvimento e a demo.
 - [ ] Decisões relevantes ficaram registadas (ADR ou feedback, quando aplicável)<br>
   *Porquê:* Sem registo, a mesma decisão volta a ser discutida e não se explica na review porque foi tomada.
 
 ## Revisão
 
 A Definition of Done é revista em cada retrospetiva: a equipa vê se algo dado como feito voltou atrás e se algum critério deve mudar. As alterações ficam registadas neste documento, com a data na última revisão.
+
+| Data | Alteração | Porquê |
+|---|---|---|
+| 2026-12-01 | Tabelas no ficheiro do schema da fatia e seed com os dados da história | Tirar o modelo de dados e o seed do caminho crítico das outras fatias (EN-13 e EN-16) |

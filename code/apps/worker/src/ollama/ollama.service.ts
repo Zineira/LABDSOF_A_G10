@@ -5,6 +5,7 @@ import {
   recordLlmCall,
   watchLlmAvailability,
 } from './llm-metrics.js';
+import { JsonSchema, matchesSchema } from './schema.js';
 
 type OllamaChatResponse = { message: { content: string } };
 type OllamaTagsResponse = { models: { name: string }[] };
@@ -37,11 +38,11 @@ export class OllamaService implements OnApplicationBootstrap {
     }).catch(() => undefined);
   }
 
-  /** Pede ao modelo uma resposta em JSON que siga o esquema dado. */
+  /** Pede ao modelo uma resposta em JSON que siga o esquema dado. Falha se não seguir. */
   async generateJson<T>(
     system: string,
     user: string,
-    schema: object,
+    schema: JsonSchema,
     examples: Example[] = [],
   ): Promise<T> {
     // Todas as chamadas ao modelo passam por aqui: é aqui que se contam (EN-06).
@@ -60,7 +61,7 @@ export class OllamaService implements OnApplicationBootstrap {
   private async chat<T>(
     system: string,
     user: string,
-    schema: object,
+    schema: JsonSchema,
     examples: Example[],
   ): Promise<T> {
     const res = await fetch(`${this.url}/api/chat`, {
@@ -87,7 +88,11 @@ export class OllamaService implements OnApplicationBootstrap {
       throw new Error(`Ollama respondeu ${res.status}`);
     }
     const body = (await res.json()) as OllamaChatResponse;
-    return JSON.parse(body.message.content) as T;
+    const answer: unknown = JSON.parse(body.message.content);
+    if (!matchesSchema(answer, schema)) {
+      throw new Error('Resposta do modelo fora do esquema');
+    }
+    return answer as T;
   }
 
   /** O Ollama responde e já tem o modelo descarregado. */
