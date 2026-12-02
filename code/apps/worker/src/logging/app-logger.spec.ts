@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import { AppLogger } from './app-logger.js';
 import { runWithCorrelationId } from './correlation.js';
 
@@ -10,8 +11,9 @@ describe('AppLogger', () => {
 
   beforeEach(() => write.mockClear());
 
+  // Sem as cores do modo texto, que dependem do terminal (o CI liga-as).
   function lastLine(): string {
-    return String(write.mock.calls.at(-1)?.[0]);
+    return stripVTControlCharacters(String(write.mock.calls.at(-1)?.[0]));
   }
 
   it('writes one JSON line with the correlation id of the request', () => {
