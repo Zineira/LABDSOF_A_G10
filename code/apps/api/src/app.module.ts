@@ -2,9 +2,11 @@ import { Module, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { ChatModule } from './chat/chat.module.js';
+import { EventsModule } from './events/events.module.js';
 import { HealthController } from './health/health.controller.js';
 import { LostItemsModule } from './lost-items/lost-items.module.js';
 import { MetricsController } from './metrics/metrics.controller.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -12,8 +14,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
     // Fora do Docker, as variáveis vêm do .env da pasta code/.
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '../../.env' }),
     PrismaModule,
+    EventsModule,
     LostItemsModule,
     ChatModule,
+    NotificationsModule,
   ],
   controllers: [HealthController, MetricsController],
   providers: [
