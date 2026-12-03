@@ -38,6 +38,19 @@ services:
       timeout: 5s
       retries: 10
 
+  # Simulador de email (EN-15): recebe os emails da api e não os entrega a ninguém.
+  # A caixa de entrada fica em http://localhost:8025 (no servidor, por túnel SSH).
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
   # Backup diário da base de dados, com rotação (EN-11, NFR-09). Ver docs/sprint-b/backup.md.
   # Por omissão guarda no volume db-backups; BACKUP_DIR muda para uma pasta do servidor.
   db-backup:
@@ -133,6 +146,7 @@ services:
       DATABASE_URL: *database-url
       WORKER_URL: http://worker:3002
       RABBITMQ_URL: *rabbitmq-url
+      SMTP_URL: smtp://mailpit:1025
       PORT: 3001
     ports:
       - "127.0.0.1:3001:3001"
@@ -141,6 +155,9 @@ services:
         condition: service_completed_successfully
       # Sem broker, a api continua e os eventos ficam no outbox (NFR-03).
       rabbitmq:
+        condition: service_started
+      # Sem o simulador, os avisos ficam à espera nos retries dos eventos.
+      mailpit:
         condition: service_started
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
