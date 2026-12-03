@@ -1,0 +1,14 @@
+// F1 Perdas e acompanhamento (Lourenço).
+
+// Local, hora e detalhes são opcionais: o formulário só pede a descrição, o assistente pede tudo.
+model LostItemReport {
+  id              String   @id @default(uuid()) @db.Uuid
+  description     String
+  location        String?
+  timeDescription String?  @map("time_description")
+  details         String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("lost_item_reports")
+  @@schema("cases")
+}

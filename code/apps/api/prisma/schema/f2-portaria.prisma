@@ -1,0 +1,15 @@
+// F2 Portaria e identidade (Nuno).
+
+// Objeto comunicado pelo assistente no walking skeleton. Fica até a US-09 (Sprint C)
+// passar a criar um FoundItem por confirmar.
+model FoundItemReport {
+  id              String   @id @default(uuid()) @db.Uuid
+  description     String
+  location        String?
+  timeDescription String?  @map("time_description")
+  details         String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("found_item_reports")
+  @@schema("cases")
+}
