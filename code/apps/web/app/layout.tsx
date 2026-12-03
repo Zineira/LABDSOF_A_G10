@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import { BrandMark } from "./brand-mark";
+import { NotificationsLink } from "./notifications-link";
 import "./globals.css";
 
 const serif = Source_Serif_4({
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <BrandMark className="brand-mark" />
               Lost&amp;Found ISEP
             </Link>
+            <NotificationsLink />
           </div>
         </header>
         {children}

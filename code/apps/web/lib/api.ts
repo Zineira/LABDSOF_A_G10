@@ -66,3 +66,64 @@ export async function getLostItem(id: string): Promise<LostItemReport | null> {
   }
   return res.json();
 }
+
+/**
+ * PROVISÓRIO, até ao login (US-01, ADR-007): todas as pessoas são o mesmo membro de
+ * teste, o mesmo a quem a api envia os avisos enquanto as perdas não têm dono.
+ * A US-01 troca isto pelo token do cookie de sessão.
+ */
+const CURRENT_USER_ID = process.env.DEMO_USER_ID ?? "test-member";
+const asCurrentUser = { "X-User-Id": CURRENT_USER_ID };
+
+export type AppNotification = {
+  id: string;
+  subject: string;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+};
+
+export async function listNotifications(): Promise<AppNotification[]> {
+  const res = await fetch(`${API_URL}/me/notifications`, {
+    headers: asCurrentUser,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** `null` se a API não responder: o cabeçalho mostra-se na mesma, sem o contador. */
+export async function countUnreadNotifications(): Promise<number | null> {
+  try {
+    const res = await fetch(`${API_URL}/me/notifications/unread-count`, {
+      headers: asCurrentUser,
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      return null;
+    }
+    const { unread } = (await res.json()) as { unread: number };
+    return unread;
+  } catch {
+    return null;
+  }
+}
+
+/** Abre uma notificação, o que a marca como lida. `null` se não existir ou não for minha. */
+export async function openNotification(
+  id: string,
+): Promise<AppNotification | null> {
+  const res = await fetch(
+    `${API_URL}/me/notifications/${encodeURIComponent(id)}/read`,
+    { method: "POST", headers: asCurrentUser },
+  );
+  if ([400, 403, 404].includes(res.status)) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
