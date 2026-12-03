@@ -59,7 +59,7 @@ services:
 
   # Corre o modelo de linguagem localmente; os modelos ficam no volume ollama-models.
   ollama:
-    image: ollama/ollama:0.40.12
+    image: ollama/ollama:0.40.19
     volumes:
       - ollama-models:/root/.ollama
     ports:
@@ -72,7 +72,7 @@ services:
 
   # Descarrega o modelo (cerca de 2 GB na primeira vez) e termina.
   ollama-pull:
-    image: ollama/ollama:0.40.12
+    image: ollama/ollama:0.40.19
     entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5:3b}"]
     environment:
       OLLAMA_HOST: http://ollama:11434
