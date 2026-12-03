@@ -1,36 +1,4 @@
-generator client {
-  provider            = "prisma-client"
-  output              = "../src/generated/prisma"
-  moduleFormat        = "esm"
-  importFileExtension = "js"
-}
-
-datasource db {
-  provider = "postgresql"
-}
-
-// Local, hora e detalhes são opcionais: o formulário só pede a descrição, o assistente pede tudo.
-model LostItemReport {
-  id              String   @id @default(uuid()) @db.Uuid
-  description     String
-  location        String?
-  timeDescription String?  @map("time_description")
-  details         String?
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  @@map("lost_item_reports")
-}
-
-model FoundItemReport {
-  id              String   @id @default(uuid()) @db.Uuid
-  description     String
-  location        String?
-  timeDescription String?  @map("time_description")
-  details         String?
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  @@map("found_item_reports")
-}
+// F5 Notificações e plataforma (Francisco).
 
 // Outbox (ADR-005): o evento é gravado na mesma transação que o registo e publicado
 // depois. Se o broker estiver em baixo, fica aqui até voltar e nenhum se perde.
@@ -43,6 +11,7 @@ model OutboxEvent {
 
   @@index([publishedAt, createdAt])
   @@map("outbox_events")
+  @@schema("cases")
 }
 
 // Eventos já tratados por cada consumidor da api, para ignorar repetidos (ADR-005).
@@ -53,6 +22,7 @@ model ProcessedEvent {
 
   @@id([consumer, eventId])
   @@map("processed_events")
+  @@schema("cases")
 }
 
 // Aviso a um membro (US-17). Um por sugestão validada: a chave dedup_key impede que o
@@ -74,4 +44,5 @@ model Notification {
 
   @@index([recipientId, createdAt])
   @@map("notifications")
+  @@schema("cases")
 }

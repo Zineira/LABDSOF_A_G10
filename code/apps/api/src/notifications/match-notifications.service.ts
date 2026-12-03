@@ -77,7 +77,7 @@ export class MatchNotificationsService implements OnModuleInit {
       async (tx) => {
         const [notification] = await tx.$queryRaw<
           { id: string; status: string; subject: string; body: string }[]
-        >`SELECT id, status, subject, body FROM notifications WHERE dedup_key = ${dedupKey} FOR UPDATE`;
+        >`SELECT id, status, subject, body FROM cases.notifications WHERE dedup_key = ${dedupKey} FOR UPDATE`;
         if (notification.status === 'SENT') return;
 
         await this.mail.send({

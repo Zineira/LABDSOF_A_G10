@@ -20,8 +20,9 @@ trap 'dropdb --if-exists "$check"; rm -rf "$backup_dir"' EXIT
 RESTORE_DATABASE=$check sh "$(dirname "$0")/restore.sh" "$file"
 
 counts() {
-  for table in $(psql -d "$1" -Atc "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1"); do
-    echo "$table $(psql -d "$1" -Atc "SELECT count(*) FROM \"$table\"")"
+  # As tabelas da api estão no schema cases (ADR-004); as do Prisma ficam no public.
+  for table in $(psql -d "$1" -Atc "SELECT schemaname || '.' || tablename FROM pg_tables WHERE schemaname IN ('public', 'cases') ORDER BY 1"); do
+    echo "$table $(psql -d "$1" -Atc "SELECT count(*) FROM $table")"
   done
 }
 
