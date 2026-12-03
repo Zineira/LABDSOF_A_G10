@@ -240,6 +240,43 @@ export async function registerFoundItem(
   return res.json();
 }
 
+export type InventoryFilters = {
+  status?: string;
+  category?: string;
+  dropOffPointId?: string;
+  location?: string;
+  from?: string;
+  to?: string;
+  code?: string;
+};
+
+/**
+ * Inventário da portaria (US-26). `null` se a pessoa não tiver permissão (403);
+ * `{ error }` se um filtro for inválido (400).
+ */
+export async function listFoundItems(
+  filters: InventoryFilters,
+): Promise<FoundItem[] | { error: string } | null> {
+  const query = new URLSearchParams(
+    Object.entries(filters).filter((entry): entry is [string, string] =>
+      Boolean(entry[1]),
+    ),
+  );
+  const res = await apiFetch(`/found-items?${query}`, { cache: "no-store" });
+  if (res.status === 403) {
+    return null;
+  }
+  if (res.status === 400) {
+    const body = await res.json().catch(() => ({}));
+    const message = Array.isArray(body.message) ? body.message[0] : body.message;
+    return { error: message ?? "Verifica os filtros." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function getFoundItem(id: string): Promise<FoundItem | null> {
   const res = await apiFetch(`/found-items/${encodeURIComponent(id)}`);
   if (res.status === 404 || res.status === 400 || res.status === 403) {

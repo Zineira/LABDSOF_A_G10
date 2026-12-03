@@ -13,6 +13,7 @@ import { getCorrelationId } from '../logging/correlation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { generateCustodyCode } from './custody-code.js';
 import { CreateFoundItemDto } from './dto/create-found-item.dto.js';
+import type { ListFoundItemsDto } from './dto/list-found-items.dto.js';
 import type { FoundItemRegistered } from './found-item-registered.js';
 
 export type CreateFoundItem = {
@@ -80,6 +81,31 @@ function toView(row: Row): FoundItemForGuard {
 }
 
 const CODE_ATTEMPTS = 3;
+
+/** Máximo de objetos numa página do inventário (US-26). */
+export const INVENTORY_LIMIT = 100;
+
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Fim do dia em Lisboa, para o filtro "até" incluir o dia todo. */
+function endOfDay(value: string): Date {
+  if (!DAY_ONLY.test(value)) return new Date(value);
+  const end = new Date(`${value}T23:59:59.999Z`);
+  // Em Lisboa o dia acaba à meia-noite local: no horário de verão, uma hora antes em UTC.
+  const lisbon = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Lisbon',
+    timeZoneName: 'shortOffset',
+  }).formatToParts(end);
+  const offset = lisbon.find((part) => part.type === 'timeZoneName')?.value;
+  const hours = Number(offset?.replace('GMT', '') || 0);
+  return new Date(end.getTime() - hours * 3_600_000);
+}
+
+/** Início do dia em Lisboa. */
+function startOfDay(value: string): Date {
+  if (!DAY_ONLY.test(value)) return new Date(value);
+  return new Date(endOfDay(value).getTime() - 86_400_000 + 1);
+}
 
 @Injectable()
 export class FoundItemsService {
@@ -157,6 +183,35 @@ export class FoundItemsService {
         throw error;
       }
     }
+  }
+
+  /**
+   * O inventário da portaria (US-26): os objetos que cumprem todos os filtros,
+   * os encontrados mais recentemente primeiro, até `INVENTORY_LIMIT`.
+   */
+  async list(filters: ListFoundItemsDto): Promise<FoundItemForGuard[]> {
+    const foundAt: Prisma.DateTimeFilter = {};
+    if (filters.from) foundAt.gte = startOfDay(filters.from);
+    if (filters.to) foundAt.lte = endOfDay(filters.to);
+
+    const rows = await this.prisma.foundItem.findMany({
+      where: {
+        status: filters.status,
+        categoryId: filters.category,
+        custodyPointId: filters.dropOffPointId,
+        location: filters.location
+          ? { contains: filters.location, mode: 'insensitive' }
+          : undefined,
+        foundAt: filters.from || filters.to ? foundAt : undefined,
+        custodyCode: filters.code
+          ? { startsWith: filters.code.toUpperCase() }
+          : undefined,
+      },
+      orderBy: [{ foundAt: 'desc' }, { createdAt: 'desc' }],
+      take: INVENTORY_LIMIT,
+      select: ROW,
+    });
+    return rows.map(toView);
   }
 
   /** Um objeto com os detalhes privados, para o vigilante (US-08.1, US-20). */
