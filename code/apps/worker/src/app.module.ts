@@ -4,6 +4,7 @@ import { APP_PIPE } from '@nestjs/core';
 import { ChatModule } from './chat/chat.module.js';
 import { EventsModule } from './events/events.module.js';
 import { HealthController } from './health/health.controller.js';
+import { MatchingModule } from './matching/matching.module.js';
 import { OllamaModule } from './ollama/ollama.module.js';
 
 @Module({
@@ -13,6 +14,7 @@ import { OllamaModule } from './ollama/ollama.module.js';
     EventsModule,
     OllamaModule,
     ChatModule,
+    MatchingModule,
   ],
   controllers: [HealthController],
   providers: [

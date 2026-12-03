@@ -15,10 +15,10 @@ export class PrismaProcessedEvents implements ProcessedEvents {
   }
 
   async add(consumer: string, eventId: string): Promise<void> {
-    await this.prisma.processedEvent.upsert({
-      where: { consumer_eventId: { consumer, eventId } },
-      create: { consumer, eventId },
-      update: {},
+    // ON CONFLICT DO NOTHING: duas entregas em paralelo do mesmo evento não falham.
+    await this.prisma.processedEvent.createMany({
+      data: [{ consumer, eventId }],
+      skipDuplicates: true,
     });
   }
 }

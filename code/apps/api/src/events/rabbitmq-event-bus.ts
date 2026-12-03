@@ -166,8 +166,6 @@ export class RabbitMqEventBus
     try {
       event = JSON.parse(message.content.toString()) as DomainEvent;
       await handler(event);
-      channel.ack(message);
-      return;
     } catch (error) {
       const next = attempt + 1;
       const target =
@@ -187,11 +185,28 @@ export class RabbitMqEventBus
             'x-error': String(error).slice(0, 500),
           },
         });
-        channel.ack(message);
+        this.settle(queue, () => channel.ack(message));
       } catch {
         // Sem confirmação do broker, a mensagem volta à fila: nada se perde.
-        channel.nack(message, false, true);
+        this.settle(queue, () => channel.nack(message, false, true));
       }
+      return;
+    }
+    this.settle(queue, () => channel.ack(message));
+  }
+
+  /**
+   * Com a ligação em baixo, o ack e o nack lançam (o canal está fechado). Não pode
+   * escapar: o deliver corre sem await e o processo terminava. O broker volta a
+   * entregar a mensagem quando a ligação voltar.
+   */
+  private settle(queue: string, confirm: () => void): void {
+    try {
+      confirm();
+    } catch (error) {
+      this.logger.warn(
+        `${queue}: não foi possível confirmar a mensagem, o broker volta a entregá-la: ${String(error)}`,
+      );
     }
   }
 
