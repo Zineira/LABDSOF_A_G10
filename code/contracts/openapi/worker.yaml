@@ -1,0 +1,113 @@
+openapi: 3.1.0
+info:
+  title: Lost&Found — worker
+  version: 0.2.0
+  description: |
+    Contrato HTTP do worker (EN-07). Só a api chama o worker, dentro da rede do
+    docker compose (doc 05). A correspondência não tem endpoints: entra e sai por
+    eventos (ver `code/contracts/events/`).
+
+    `x-slice` e `x-status` como no contrato da api.
+servers:
+  - url: http://localhost:3002
+    description: Desenvolvimento (docker compose)
+components:
+  schemas:
+    Draft:
+      description: O que já se sabe do objeto. Os nomes dos campos são os mesmos dos registos na api.
+      type: object
+      properties:
+        kind: { enum: [lost, found] }
+        description: { type: string, minLength: 1, maxLength: 500 }
+        location: { type: string, minLength: 1, maxLength: 500 }
+        timeDescription: { type: string, minLength: 1, maxLength: 500 }
+        details: { type: string, minLength: 1, maxLength: 500 }
+        asking: { enum: [kind, description, location, timeDescription, details] }
+      additionalProperties: false
+    ChatTurnRequest:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 1000 }
+        draft: { $ref: '#/components/schemas/Draft' }
+      additionalProperties: false
+    ChatTurn:
+      type: object
+      required: [reply, draft, complete, usedAi]
+      properties:
+        reply: { type: string }
+        draft: { $ref: '#/components/schemas/Draft' }
+        complete:
+          description: Todos os campos preenchidos; a api pode gravar o registo.
+          type: boolean
+        usedAi:
+          description: O modelo foi usado nesta mensagem. Falso no modo degradado (perguntas fixas).
+          type: boolean
+      additionalProperties: false
+    Error:
+      type: object
+      required: [statusCode, message]
+      properties:
+        statusCode: { type: integer }
+        message:
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: string }
+        error: { type: string }
+    Health:
+      type: object
+      required: [status, llm, model]
+      properties:
+        status: { enum: [ok] }
+        llm:
+          description: Sem o modelo, o worker continua com perguntas fixas e regras (modo degradado).
+          enum: [up, down]
+        model: { type: string }
+paths:
+  /chat:
+    post:
+      operationId: chatTurn
+      summary: Uma mensagem da conversa do assistente (US-05)
+      x-slice: F1
+      x-status: implemented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChatTurnRequest' }
+      responses:
+        '200':
+          description: A resposta e o rascunho atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatTurn' }
+        '400':
+          description: Pedido inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /health:
+    get:
+      operationId: getHealth
+      summary: Health check, com o estado do modelo
+      x-slice: F3
+      x-status: implemented
+      responses:
+        '200':
+          description: O worker responde
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /metrics:
+    get:
+      operationId: getMetrics
+      summary: Métricas em formato Prometheus (EN-06)
+      x-slice: F3
+      x-status: implemented
+      responses:
+        '200':
+          description: As métricas
+          content:
+            text/plain:
+              schema: { type: string }

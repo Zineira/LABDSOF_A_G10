@@ -110,6 +110,8 @@ Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes
 
 ## API (esboço)
 
+O contrato completo, com os pedidos, as respostas e os erros de cada operação, está em [`code/contracts/openapi/api.yaml`](../../code/contracts/openapi/api.yaml) (EN-07). Esta tabela é o resumo.
+
 O que já existe no skeleton está marcado com ✓. O resto segue as stories do [backlog](09-product-backlog.md) e é para o Sprint B, exceto o que está marcado como Sprint C.
 
 | Método | Endpoint | Componente | Descrição | Quem pode chamar |
