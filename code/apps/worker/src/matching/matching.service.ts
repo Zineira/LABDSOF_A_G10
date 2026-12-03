@@ -31,8 +31,17 @@ export class MatchingService {
     this.windowDays = Number(config.get('MATCH_WINDOW_DAYS', 14));
   }
 
-  /** Devolve os candidatos novos, já pontuados. O mesmo evento duas vezes não cria nada (idempotente). */
-  async handle(event: MatchingEvent): Promise<ScoredCandidate[]> {
+  /**
+   * Devolve os candidatos novos, já pontuados. O mesmo evento duas vezes não cria nada (idempotente).
+   *
+   * `onScored` corre antes de o evento ficar marcado como tratado: é aí que o consumidor
+   * publica as sugestões. Se falhar, nada fica gravado e o evento repetido volta a dar os
+   * mesmos candidatos, para nenhuma sugestão se perder entre o worker e o broker.
+   */
+  async handle(
+    event: MatchingEvent,
+    onScored?: (candidates: ScoredCandidate[]) => Promise<void>,
+  ): Promise<ScoredCandidate[]> {
     if (await this.store.hasProcessed(event.eventId)) {
       this.logger.log(`Evento repetido ignorado: ${event.eventId}`);
       return [];
@@ -53,20 +62,22 @@ export class MatchingService {
       }
     }
 
-    const created = await this.store.addCandidates(
+    const fresh = await this.store.filterNew(
       [...pairs.values()].map(([lost, found]) => ({
         lostReportId: lost.id,
         foundItemId: found.id,
       })),
     );
     const scored = await Promise.all(
-      created.map(async (candidate) => {
+      fresh.map(async (candidate) => {
         const [lost, found] = pairs.get(
           `${candidate.lostReportId}:${candidate.foundItemId}`,
         )!;
         return { ...candidate, score: await this.scorer.score(lost, found) };
       }),
     );
+    if (onScored) await onScored(scored);
+    await this.store.addCandidates(fresh);
     await this.store.markProcessed(event.eventId);
     return scored;
   }
