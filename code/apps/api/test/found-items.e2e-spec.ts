@@ -162,6 +162,114 @@ describe('Found items (e2e)', () => {
     expect(categories.body).toContainEqual({ id: 'chaves', name: 'Chaves' });
   });
 
+  describe('inventory (US-26)', () => {
+    // Um sítio só deste teste, para não apanhar objetos de outros testes.
+    const place = `Sala ${Date.now()}`;
+    const items: Record<string, { id: string; custodyCode: string }> = {};
+
+    const list = (
+      query: Record<string, string>,
+      role: keyof typeof TEST_USERS = 'guard',
+    ) =>
+      request(app.getHttpServer())
+        .get('/found-items')
+        .query(query)
+        .set(asUser(app, role));
+    const ids = (res: { body: { id: string }[] }) =>
+      res.body.map((item) => item.id).sort();
+
+    beforeAll(async () => {
+      const add = async (name: string, change: object) => {
+        const res = await register({ ...valid, location: place, ...change });
+        items[name] = res.body;
+      };
+      await add('keys', {
+        category: 'chaves',
+        foundAt: '2026-11-10T09:00:00.000Z',
+      });
+      await add('charger', {
+        category: 'carregadores',
+        foundAt: '2026-11-20T15:00:00.000Z',
+        dropOffPointId: 'portaria-h',
+      });
+      await add('bottle', {
+        category: 'garrafas',
+        location: `${place} (bar)`,
+        foundAt: '2026-11-30T23:30:00.000Z',
+      });
+      const service = app.get(FoundItemsService);
+      await prisma.$transaction((tx) =>
+        service.changeStatus(tx, items.bottle.id, {
+          from: ['IN_CUSTODY'],
+          to: 'HANDED_OVER',
+        }),
+      );
+    });
+
+    it('lists the most recently found first', async () => {
+      const res = await list({ location: place }).expect(200);
+      expect(res.body.map((item: { id: string }) => item.id)).toEqual([
+        items.bottle.id,
+        items.charger.id,
+        items.keys.id,
+      ]);
+      expect(res.body[0]).toMatchObject({
+        custodyCode: items.bottle.custodyCode,
+        category: 'garrafas',
+        status: 'HANDED_OVER',
+        dropOffPoint: { id: 'bloco-b' },
+      });
+    });
+
+    it.each([
+      ['status', { status: 'IN_CUSTODY' }, ['charger', 'keys']],
+      ['category', { category: 'chaves' }, ['keys']],
+      ['drop-off point', { dropOffPointId: 'portaria-h' }, ['charger']],
+      ['location', { location: `${place} (BAR)` }, ['bottle']],
+      ['date from', { from: '2026-11-20' }, ['bottle', 'charger']],
+      [
+        'date to, including the whole day',
+        { to: '2026-11-20' },
+        ['charger', 'keys'],
+      ],
+      // 23:30 UTC a 30/11 ainda é 30/11 em Lisboa (inverno, UTC+0).
+      ['a single day', { from: '2026-11-30', to: '2026-11-30' }, ['bottle']],
+      [
+        'several filters at once',
+        { status: 'IN_CUSTODY', from: '2026-11-15' },
+        ['charger'],
+      ],
+    ])('filters by %s', async (_case, query, expected) => {
+      const res = await list({ location: place, ...query }).expect(200);
+      expect(ids(res)).toEqual(expected.map((name) => items[name].id).sort());
+    });
+
+    it('searches by the custody code, whole or just the start, in any case', async () => {
+      const code = items.keys.custodyCode;
+      const whole = await list({ code }).expect(200);
+      expect(ids(whole)).toEqual([items.keys.id]);
+      const start = await list({
+        code: code.slice(0, 7).toLowerCase(),
+        location: place,
+      }).expect(200);
+      expect(ids(start)).toContain(items.keys.id);
+    });
+
+    it.each([
+      ['an unknown status', { status: 'LOST' }],
+      ['an invalid date', { from: 'ontem' }],
+      ['an unknown filter', { owner: 'x' }],
+    ])('rejects %s (400)', async (_case, query) => {
+      await list(query).expect(400);
+    });
+
+    it('is only for guards and admins (FB-01)', async () => {
+      await request(app.getHttpServer()).get('/found-items').expect(401);
+      await list({}, 'member').expect(403);
+      await list({ location: place }, 'admin').expect(200);
+    });
+  });
+
   it('changes the state with optimistic locking for the desk (F3)', async () => {
     const { body } = await register();
     const service = app.get(FoundItemsService);
