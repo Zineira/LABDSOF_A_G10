@@ -32,8 +32,28 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      rabbitmq:
+        image: rabbitmq:4.3.8-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: lostfound
+          RABBITMQ_DEFAULT_PASS: ci-only-password
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.33.1
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgresql://lostfound:ci-only-password@localhost:5432/lostfound
+      RABBITMQ_URL: amqp://lostfound:ci-only-password@localhost:5672
+      SMTP_URL: smtp://localhost:1025
+      MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -45,6 +65,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: code/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # Falha o build com vulnerabilidades altas ou críticas (T-17 do doc 12).
+      - run: pnpm audit --audit-level high
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm test
@@ -71,6 +93,9 @@ jobs:
           curl --fail --silent -X POST http://localhost:3001/chat \
             -H 'Content-Type: application/json' \
             -d '{"message":"Perdi a minha mochila"}' | jq -e '.reply | length > 0'
+      # Backup, reposição numa base de dados à parte e comparação das linhas (EN-11, NFR-09).
+      - name: Ensaio da reposição do backup
+        run: docker compose run --rm --entrypoint sh db-backup /scripts/test-restore.sh
       - if: failure()
         run: docker compose logs
       - if: always()

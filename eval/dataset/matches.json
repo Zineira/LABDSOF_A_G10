@@ -1,0 +1,1177 @@
+{
+  "pairs": [
+    {
+      "lostReportId": "L-002",
+      "foundItemId": "F-041",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-003",
+      "foundItemId": "F-110",
+      "difficulty": "hard",
+      "challenges": [
+        "vague"
+      ]
+    },
+    {
+      "lostReportId": "L-005",
+      "foundItemId": "F-134",
+      "difficulty": "hard",
+      "challenges": [
+        "late-handover"
+      ]
+    },
+    {
+      "lostReportId": "L-006",
+      "foundItemId": "F-029",
+      "difficulty": "hard",
+      "challenges": [
+        "english"
+      ]
+    },
+    {
+      "lostReportId": "L-007",
+      "foundItemId": "F-147",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-008",
+      "foundItemId": "F-030",
+      "difficulty": "hard",
+      "challenges": [
+        "same-building-other-room"
+      ]
+    },
+    {
+      "lostReportId": "L-009",
+      "foundItemId": "F-076",
+      "difficulty": "hard",
+      "challenges": [
+        "same-building-other-room"
+      ]
+    },
+    {
+      "lostReportId": "L-010",
+      "foundItemId": "F-113",
+      "difficulty": "hard",
+      "challenges": [
+        "informal"
+      ]
+    },
+    {
+      "lostReportId": "L-011",
+      "foundItemId": "F-002",
+      "difficulty": "hard",
+      "challenges": [
+        "free-text-location"
+      ]
+    },
+    {
+      "lostReportId": "L-012",
+      "foundItemId": "F-084",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-014",
+      "foundItemId": "F-090",
+      "difficulty": "hard",
+      "challenges": [
+        "synonym"
+      ]
+    },
+    {
+      "lostReportId": "L-016",
+      "foundItemId": "F-061",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-017",
+      "foundItemId": "F-097",
+      "difficulty": "hard",
+      "challenges": [
+        "approximate-location"
+      ]
+    },
+    {
+      "lostReportId": "L-019",
+      "foundItemId": "F-137",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-020",
+      "foundItemId": "F-059",
+      "difficulty": "hard",
+      "challenges": [
+        "misremembered-date"
+      ]
+    },
+    {
+      "lostReportId": "L-022",
+      "foundItemId": "F-053",
+      "difficulty": "hard",
+      "challenges": [
+        "approximate-location"
+      ]
+    },
+    {
+      "lostReportId": "L-029",
+      "foundItemId": "F-092",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-032",
+      "foundItemId": "F-043",
+      "difficulty": "hard",
+      "challenges": [
+        "synonym"
+      ]
+    },
+    {
+      "lostReportId": "L-033",
+      "foundItemId": "F-011",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-034",
+      "foundItemId": "F-118",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-035",
+      "foundItemId": "F-129",
+      "difficulty": "hard",
+      "challenges": [
+        "late-handover"
+      ]
+    },
+    {
+      "lostReportId": "L-036",
+      "foundItemId": "F-026",
+      "difficulty": "hard",
+      "challenges": [
+        "vague"
+      ],
+      "ref": "AV-05"
+    },
+    {
+      "lostReportId": "L-037",
+      "foundItemId": "F-125",
+      "difficulty": "hard",
+      "challenges": [
+        "category-mismatch"
+      ]
+    },
+    {
+      "lostReportId": "L-039",
+      "foundItemId": "F-014",
+      "difficulty": "hard",
+      "challenges": [
+        "free-text-location"
+      ]
+    },
+    {
+      "lostReportId": "L-040",
+      "foundItemId": "F-107",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-041",
+      "foundItemId": "F-133",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-042",
+      "foundItemId": "F-003",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-043",
+      "foundItemId": "F-139",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-044",
+      "foundItemId": "F-078",
+      "difficulty": "hard",
+      "challenges": [
+        "informal"
+      ]
+    },
+    {
+      "lostReportId": "L-045",
+      "foundItemId": "F-104",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-046",
+      "foundItemId": "F-013",
+      "difficulty": "hard",
+      "challenges": [
+        "typo"
+      ],
+      "ref": "AV-04"
+    },
+    {
+      "lostReportId": "L-049",
+      "foundItemId": "F-020",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-052",
+      "foundItemId": "F-036",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-053",
+      "foundItemId": "F-148",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-055",
+      "foundItemId": "F-016",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-057",
+      "foundItemId": "F-004",
+      "difficulty": "hard",
+      "challenges": [
+        "typo"
+      ]
+    },
+    {
+      "lostReportId": "L-059",
+      "foundItemId": "F-141",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-060",
+      "foundItemId": "F-106",
+      "difficulty": "hard",
+      "challenges": [
+        "free-text-location"
+      ]
+    },
+    {
+      "lostReportId": "L-061",
+      "foundItemId": "F-022",
+      "difficulty": "hard",
+      "challenges": [
+        "same-building-other-room"
+      ]
+    },
+    {
+      "lostReportId": "L-063",
+      "foundItemId": "F-079",
+      "difficulty": "hard",
+      "challenges": [
+        "misremembered-date"
+      ]
+    },
+    {
+      "lostReportId": "L-064",
+      "foundItemId": "F-074",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-066",
+      "foundItemId": "F-046",
+      "difficulty": "hard",
+      "challenges": [
+        "missing-category"
+      ]
+    },
+    {
+      "lostReportId": "L-067",
+      "foundItemId": "F-132",
+      "difficulty": "hard",
+      "challenges": [
+        "english"
+      ]
+    },
+    {
+      "lostReportId": "L-068",
+      "foundItemId": "F-121",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-069",
+      "foundItemId": "F-070",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-070",
+      "foundItemId": "F-049",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-071",
+      "foundItemId": "F-112",
+      "difficulty": "hard",
+      "challenges": [
+        "english"
+      ]
+    },
+    {
+      "lostReportId": "L-072",
+      "foundItemId": "F-105",
+      "difficulty": "hard",
+      "challenges": [
+        "late-handover"
+      ]
+    },
+    {
+      "lostReportId": "L-073",
+      "foundItemId": "F-094",
+      "difficulty": "hard",
+      "challenges": [
+        "missing-category"
+      ]
+    },
+    {
+      "lostReportId": "L-074",
+      "foundItemId": "F-047",
+      "difficulty": "hard",
+      "challenges": [
+        "informal"
+      ]
+    },
+    {
+      "lostReportId": "L-075",
+      "foundItemId": "F-149",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-076",
+      "foundItemId": "F-072",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-077",
+      "foundItemId": "F-054",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-078",
+      "foundItemId": "F-143",
+      "difficulty": "hard",
+      "challenges": [
+        "category-mismatch"
+      ]
+    },
+    {
+      "lostReportId": "L-079",
+      "foundItemId": "F-144",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-081",
+      "foundItemId": "F-052",
+      "difficulty": "hard",
+      "challenges": [
+        "vague"
+      ]
+    },
+    {
+      "lostReportId": "L-082",
+      "foundItemId": "F-123",
+      "difficulty": "hard",
+      "challenges": [
+        "category-mismatch"
+      ]
+    },
+    {
+      "lostReportId": "L-083",
+      "foundItemId": "F-042",
+      "difficulty": "hard",
+      "challenges": [
+        "synonym"
+      ],
+      "ref": "AV-02"
+    },
+    {
+      "lostReportId": "L-084",
+      "foundItemId": "F-135",
+      "difficulty": "hard",
+      "challenges": [
+        "misremembered-date"
+      ]
+    },
+    {
+      "lostReportId": "L-085",
+      "foundItemId": "F-068",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-087",
+      "foundItemId": "F-140",
+      "difficulty": "hard",
+      "challenges": [
+        "english"
+      ]
+    },
+    {
+      "lostReportId": "L-088",
+      "foundItemId": "F-069",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-089",
+      "foundItemId": "F-150",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-093",
+      "foundItemId": "F-136",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-094",
+      "foundItemId": "F-055",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-095",
+      "foundItemId": "F-050",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-096",
+      "foundItemId": "F-008",
+      "difficulty": "hard",
+      "challenges": [
+        "misremembered-date"
+      ]
+    },
+    {
+      "lostReportId": "L-097",
+      "foundItemId": "F-065",
+      "difficulty": "hard",
+      "challenges": [
+        "category-mismatch"
+      ]
+    },
+    {
+      "lostReportId": "L-098",
+      "foundItemId": "F-062",
+      "difficulty": "hard",
+      "challenges": [
+        "informal"
+      ]
+    },
+    {
+      "lostReportId": "L-099",
+      "foundItemId": "F-028",
+      "difficulty": "hard",
+      "challenges": [
+        "typo"
+      ]
+    },
+    {
+      "lostReportId": "L-100",
+      "foundItemId": "F-096",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-101",
+      "foundItemId": "F-114",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-103",
+      "foundItemId": "F-142",
+      "difficulty": "hard",
+      "challenges": [
+        "approximate-location"
+      ]
+    },
+    {
+      "lostReportId": "L-105",
+      "foundItemId": "F-088",
+      "difficulty": "hard",
+      "challenges": [
+        "same-building-other-room"
+      ]
+    },
+    {
+      "lostReportId": "L-107",
+      "foundItemId": "F-012",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-108",
+      "foundItemId": "F-077",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-109",
+      "foundItemId": "F-130",
+      "difficulty": "hard",
+      "challenges": [
+        "synonym"
+      ]
+    },
+    {
+      "lostReportId": "L-110",
+      "foundItemId": "F-045",
+      "difficulty": "hard",
+      "challenges": [
+        "synonym"
+      ]
+    },
+    {
+      "lostReportId": "L-111",
+      "foundItemId": "F-031",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-113",
+      "foundItemId": "F-034",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-114",
+      "foundItemId": "F-001",
+      "difficulty": "hard",
+      "challenges": [
+        "missing-category"
+      ]
+    },
+    {
+      "lostReportId": "L-118",
+      "foundItemId": "F-085",
+      "difficulty": "hard",
+      "challenges": [
+        "missing-category"
+      ]
+    },
+    {
+      "lostReportId": "L-119",
+      "foundItemId": "F-056",
+      "difficulty": "hard",
+      "challenges": [
+        "late-handover"
+      ]
+    },
+    {
+      "lostReportId": "L-120",
+      "foundItemId": "F-017",
+      "difficulty": "hard",
+      "challenges": [
+        "typo"
+      ]
+    },
+    {
+      "lostReportId": "L-121",
+      "foundItemId": "F-146",
+      "difficulty": "hard",
+      "challenges": [
+        "vague"
+      ]
+    },
+    {
+      "lostReportId": "L-122",
+      "foundItemId": "F-126",
+      "difficulty": "hard",
+      "challenges": [
+        "free-text-location"
+      ]
+    },
+    {
+      "lostReportId": "L-123",
+      "foundItemId": "F-080",
+      "difficulty": "hard",
+      "challenges": [
+        "approximate-location"
+      ]
+    },
+    {
+      "lostReportId": "L-125",
+      "foundItemId": "F-019",
+      "difficulty": "hard",
+      "challenges": [
+        "informal"
+      ]
+    },
+    {
+      "lostReportId": "L-126",
+      "foundItemId": "F-040",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-128",
+      "foundItemId": "F-145",
+      "difficulty": "hard",
+      "challenges": [
+        "same-building-other-room"
+      ]
+    },
+    {
+      "lostReportId": "L-129",
+      "foundItemId": "F-073",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-130",
+      "foundItemId": "F-025",
+      "difficulty": "hard",
+      "challenges": [
+        "english"
+      ]
+    },
+    {
+      "lostReportId": "L-131",
+      "foundItemId": "F-033",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-133",
+      "foundItemId": "F-103",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-134",
+      "foundItemId": "F-101",
+      "difficulty": "hard",
+      "challenges": [
+        "vague"
+      ]
+    },
+    {
+      "lostReportId": "L-140",
+      "foundItemId": "F-100",
+      "difficulty": "hard",
+      "challenges": [
+        "typo"
+      ]
+    },
+    {
+      "lostReportId": "L-142",
+      "foundItemId": "F-058",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-143",
+      "foundItemId": "F-037",
+      "difficulty": "clear",
+      "challenges": []
+    },
+    {
+      "lostReportId": "L-145",
+      "foundItemId": "F-082",
+      "difficulty": "hard",
+      "challenges": [
+        "approximate-location"
+      ]
+    },
+    {
+      "lostReportId": "L-146",
+      "foundItemId": "F-035",
+      "difficulty": "clear",
+      "challenges": []
+    }
+  ],
+  "lostWithoutMatch": [
+    {
+      "lostReportId": "L-001",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-060"
+    },
+    {
+      "lostReportId": "L-004",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-012"
+    },
+    {
+      "lostReportId": "L-013",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-080"
+    },
+    {
+      "lostReportId": "L-015",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-018",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-013"
+    },
+    {
+      "lostReportId": "L-021",
+      "kind": "unrelated",
+      "ref": "AV-06"
+    },
+    {
+      "lostReportId": "L-023",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-024",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-025",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-026",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-072"
+    },
+    {
+      "lostReportId": "L-027",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-028",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-030",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-146"
+    },
+    {
+      "lostReportId": "L-031",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-149"
+    },
+    {
+      "lostReportId": "L-038",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-123"
+    },
+    {
+      "lostReportId": "L-047",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-108"
+    },
+    {
+      "lostReportId": "L-048",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-050",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-055"
+    },
+    {
+      "lostReportId": "L-051",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-148"
+    },
+    {
+      "lostReportId": "L-054",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-056",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-058",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-062",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-065",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-094"
+    },
+    {
+      "lostReportId": "L-080",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-086",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-090",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-070"
+    },
+    {
+      "lostReportId": "L-091",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-050"
+    },
+    {
+      "lostReportId": "L-092",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-102",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-001"
+    },
+    {
+      "lostReportId": "L-104",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-108"
+    },
+    {
+      "lostReportId": "L-106",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-035"
+    },
+    {
+      "lostReportId": "L-112",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-115",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-116",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-117",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-069"
+    },
+    {
+      "lostReportId": "L-124",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-054"
+    },
+    {
+      "lostReportId": "L-127",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-132",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-135",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-051"
+    },
+    {
+      "lostReportId": "L-136",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-078"
+    },
+    {
+      "lostReportId": "L-137",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-138",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-139",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-131"
+    },
+    {
+      "lostReportId": "L-141",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-150"
+    },
+    {
+      "lostReportId": "L-144",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-042"
+    },
+    {
+      "lostReportId": "L-147",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-148",
+      "kind": "unrelated"
+    },
+    {
+      "lostReportId": "L-149",
+      "kind": "near-miss",
+      "similarFoundItemId": "F-076"
+    },
+    {
+      "lostReportId": "L-150",
+      "kind": "unrelated"
+    }
+  ],
+  "foundWithoutMatch": [
+    {
+      "foundItemId": "F-005",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-006",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-007",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-009",
+      "kind": "near-miss",
+      "similarLostReportId": "L-016"
+    },
+    {
+      "foundItemId": "F-010",
+      "kind": "near-miss",
+      "similarLostReportId": "L-057"
+    },
+    {
+      "foundItemId": "F-015",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-018",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-021",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-023",
+      "kind": "cluster",
+      "ref": "AV-05"
+    },
+    {
+      "foundItemId": "F-024",
+      "kind": "near-miss",
+      "similarLostReportId": "L-045"
+    },
+    {
+      "foundItemId": "F-027",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-032",
+      "kind": "cluster",
+      "ref": "AV-05"
+    },
+    {
+      "foundItemId": "F-038",
+      "kind": "near-miss",
+      "similarLostReportId": "L-114"
+    },
+    {
+      "foundItemId": "F-039",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-044",
+      "kind": "near-miss",
+      "similarLostReportId": "L-061"
+    },
+    {
+      "foundItemId": "F-048",
+      "kind": "near-miss",
+      "similarLostReportId": "L-063"
+    },
+    {
+      "foundItemId": "F-051",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-057",
+      "kind": "near-miss",
+      "similarLostReportId": "L-118"
+    },
+    {
+      "foundItemId": "F-060",
+      "kind": "near-miss",
+      "similarLostReportId": "L-055"
+    },
+    {
+      "foundItemId": "F-063",
+      "kind": "near-miss",
+      "similarLostReportId": "L-055"
+    },
+    {
+      "foundItemId": "F-064",
+      "kind": "near-miss",
+      "similarLostReportId": "L-059"
+    },
+    {
+      "foundItemId": "F-066",
+      "kind": "near-miss",
+      "similarLostReportId": "L-125"
+    },
+    {
+      "foundItemId": "F-067",
+      "kind": "near-miss",
+      "similarLostReportId": "L-059"
+    },
+    {
+      "foundItemId": "F-071",
+      "kind": "cluster",
+      "ref": "AV-05"
+    },
+    {
+      "foundItemId": "F-075",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-081",
+      "kind": "near-miss",
+      "similarLostReportId": "L-143"
+    },
+    {
+      "foundItemId": "F-083",
+      "kind": "cluster",
+      "ref": "AV-05"
+    },
+    {
+      "foundItemId": "F-086",
+      "kind": "near-miss",
+      "similarLostReportId": "L-143"
+    },
+    {
+      "foundItemId": "F-087",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-089",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-091",
+      "kind": "near-miss",
+      "similarLostReportId": "L-098"
+    },
+    {
+      "foundItemId": "F-093",
+      "kind": "near-miss",
+      "similarLostReportId": "L-123"
+    },
+    {
+      "foundItemId": "F-095",
+      "kind": "cluster",
+      "ref": "AV-05"
+    },
+    {
+      "foundItemId": "F-098",
+      "kind": "near-miss",
+      "similarLostReportId": "L-070"
+    },
+    {
+      "foundItemId": "F-099",
+      "kind": "near-miss",
+      "similarLostReportId": "L-022"
+    },
+    {
+      "foundItemId": "F-102",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-108",
+      "kind": "near-miss",
+      "similarLostReportId": "L-029"
+    },
+    {
+      "foundItemId": "F-109",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-111",
+      "kind": "near-miss",
+      "similarLostReportId": "L-057"
+    },
+    {
+      "foundItemId": "F-115",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-116",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-117",
+      "kind": "near-miss",
+      "similarLostReportId": "L-066"
+    },
+    {
+      "foundItemId": "F-119",
+      "kind": "near-miss",
+      "similarLostReportId": "L-100"
+    },
+    {
+      "foundItemId": "F-120",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-122",
+      "kind": "near-miss",
+      "similarLostReportId": "L-012"
+    },
+    {
+      "foundItemId": "F-124",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-127",
+      "kind": "near-miss",
+      "similarLostReportId": "L-010"
+    },
+    {
+      "foundItemId": "F-128",
+      "kind": "near-miss",
+      "similarLostReportId": "L-094"
+    },
+    {
+      "foundItemId": "F-131",
+      "kind": "unrelated"
+    },
+    {
+      "foundItemId": "F-138",
+      "kind": "unrelated"
+    }
+  ]
+}

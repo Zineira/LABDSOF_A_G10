@@ -1,6 +1,7 @@
 name: lost-and-found
 
 x-database-url: &database-url postgresql://${POSTGRES_USER:?copiar .env.example para .env}:${POSTGRES_PASSWORD:?copiar .env.example para .env}@db:5432/${POSTGRES_DB:?copiar .env.example para .env}
+x-rabbitmq-url: &rabbitmq-url amqp://${RABBITMQ_USER:?copiar .env.example para .env}:${RABBITMQ_PASSWORD:?copiar .env.example para .env}@rabbitmq:5672
 
 services:
   db:
@@ -19,6 +20,60 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Broker de eventos (ADR-005). A interface de gestão (filas e dead-letter queues) fica em http://localhost:15672.
+  rabbitmq:
+    image: rabbitmq:4.3.8-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Simulador de email (EN-15): recebe os emails da api e não os entrega a ninguém.
+  # A caixa de entrada fica em http://localhost:8025 (no servidor, por túnel SSH).
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Backup diário da base de dados, com rotação (EN-11, NFR-09). Ver docs/sprint-b/backup.md.
+  # Por omissão guarda no volume db-backups; BACKUP_DIR muda para uma pasta do servidor.
+  db-backup:
+    image: postgres:18-alpine
+    entrypoint: ["sh", "/scripts/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
+    volumes:
+      - ./scripts/backup:/scripts:ro
+      - ${BACKUP_DIR:-db-backups}:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Unhealthy se o último backup tiver mais de 25 h.
+      test: ["CMD-SHELL", "find /backups -name '*.dump' -mmin -1500 | grep -q ."]
+      interval: 5m
+      timeout: 5s
+      start_period: 1m
 
   # Aplica as migrações do Prisma e termina; a API só arranca depois.
   migrate:
@@ -61,10 +116,17 @@ services:
     build:
       context: .
       dockerfile: apps/worker/Dockerfile
+    # Se o processo terminar, volta a arrancar (NFR-03).
+    restart: unless-stopped
     environment:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      RABBITMQ_URL: *rabbitmq-url
       PORT: 3002
+    # Arranca o broker, mas não espera por ele: sem broker, os eventos esperam (NFR-03).
+    depends_on:
+      rabbitmq:
+        condition: service_started
     ports:
       - "127.0.0.1:3002:3002"
     healthcheck:
@@ -78,15 +140,27 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    # Se o processo terminar, volta a arrancar (NFR-03).
+    restart: unless-stopped
     environment:
       DATABASE_URL: *database-url
       WORKER_URL: http://worker:3002
+      RABBITMQ_URL: *rabbitmq-url
+      SMTP_URL: smtp://mailpit:1025
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      NOTIFICATIONS_TEST_RECIPIENT: ${NOTIFICATIONS_TEST_RECIPIENT:-membro@lostfound.local}
       PORT: 3001
     ports:
       - "127.0.0.1:3001:3001"
     depends_on:
       migrate:
         condition: service_completed_successfully
+      # Sem broker, a api continua e os eventos ficam no outbox (NFR-03).
+      rabbitmq:
+        condition: service_started
+      # Sem o simulador, os avisos ficam à espera nos retries dos eventos.
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
       interval: 10s
@@ -108,4 +182,6 @@ services:
 
 volumes:
   db-data:
+  rabbitmq-data:
+  db-backups:
   ollama-models:
