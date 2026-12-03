@@ -6,7 +6,11 @@
 export type DateRange = { from: string; to: string };
 
 /** Campos do envelope (ADR-005) que a correspondência usa. */
-type Envelope = { eventId: string; occurredAt?: string; correlationId?: string };
+type Envelope = {
+  eventId: string;
+  occurredAt?: string;
+  correlationId?: string;
+};
 
 export type LostItemReported = Envelope & {
   type: 'LostItemReported';
@@ -39,5 +43,10 @@ export type MatchSuggested = Envelope & {
   occurredAt: string;
   lostReportId: string;
   foundItemId: string;
-  score: { value: number; origin: 'AI' | 'RULES'; version: string; explanation: string };
+  score: {
+    value: number;
+    origin: 'AI' | 'RULES';
+    version: string;
+    explanation: string;
+  };
 };
