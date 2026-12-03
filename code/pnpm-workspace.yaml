@@ -6,3 +6,8 @@ allowBuilds:
   prisma: true
   sharp: false
   unrs-resolver: false
+
+# O @prisma/config 7.10.1 fixa o effect numa versão com ReDoS (GHSA-7589-6fvf-x4pw).
+# Tirar quando o Prisma subir o effect para >=3.22.1.
+overrides:
+  effect: ^3.22.1

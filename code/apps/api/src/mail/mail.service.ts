@@ -18,8 +18,12 @@ export class MailService implements OnModuleDestroy {
   private readonly from: string;
 
   constructor(config: ConfigService) {
+    const url = config.get<string>('SMTP_URL');
+    // Em produção não há Mailpit em localhost: sem SMTP_URL os avisos perdiam-se.
+    if (!url && config.get('NODE_ENV') === 'production')
+      throw new Error('SMTP_URL é obrigatória em produção');
     this.transport = createTransport({
-      url: config.get<string>('SMTP_URL', 'smtp://localhost:1025'),
+      url: url ?? 'smtp://localhost:1025',
       connectionTimeout: 5000,
       greetingTimeout: 5000,
       socketTimeout: 10000,

@@ -4,7 +4,7 @@ import {
   InMemoryProcessedEvents,
   onlyOnce,
 } from './event-bus.js';
-import { retryDelays } from './rabbitmq-event-bus.js';
+import { RabbitMqEventBus, retryDelays } from './rabbitmq-event-bus.js';
 
 // Este ficheiro é igual na api e no worker: mudar nos dois.
 
@@ -96,5 +96,47 @@ describe('retryDelays', () => {
   it('defaults to the ADR-005 delays', () => {
     expect(retryDelays()).toEqual([5000, 30000, 120000]);
     expect(retryDelays('10,20')).toEqual([10, 20]);
+  });
+});
+
+describe('RabbitMqEventBus with the connection down', () => {
+  // Canal fechado: o ack e o nack lançam e o publish falha.
+  const closedChannel = {
+    ack: vi.fn(() => {
+      throw new Error('Channel closed');
+    }),
+    nack: vi.fn(() => {
+      throw new Error('Channel closed');
+    }),
+    publish: vi.fn((...args: unknown[]) =>
+      (args.at(-1) as (error: Error) => void)(new Error('Channel closed')),
+    ),
+  };
+  const deliver = (handler: () => Promise<void>) => {
+    const bus = new RabbitMqEventBus({
+      url: 'amqp://unused',
+      service: 'test',
+      retryDelaysMs: [10],
+      processed: new InMemoryProcessedEvents(),
+    });
+    const message = {
+      content: Buffer.from(JSON.stringify(ping())),
+      properties: { headers: {} },
+    };
+    return (bus as any).deliver(closedChannel, 'test.c', handler, message);
+  };
+
+  it('does not reject when the ack fails after the handler succeeds', async () => {
+    await expect(deliver(async () => {})).resolves.toBeUndefined();
+    expect(closedChannel.ack).toHaveBeenCalled();
+  });
+
+  it('does not reject when the retry and the nack both fail', async () => {
+    await expect(
+      deliver(async () => {
+        throw new Error('boom');
+      }),
+    ).resolves.toBeUndefined();
+    expect(closedChannel.nack).toHaveBeenCalled();
   });
 });

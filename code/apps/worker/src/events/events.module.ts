@@ -29,6 +29,9 @@ const EVENT_BUS = Symbol('EVENT_BUS');
         const processed = new InMemoryProcessedEvents();
         const url = config.get<string>('RABBITMQ_URL');
         if (!url) {
+          // Em produção, sem broker a api e o worker não falam um com o outro.
+          if (config.get('NODE_ENV') === 'production')
+            throw new Error('RABBITMQ_URL é obrigatória em produção');
           new Logger('EventsModule').warn(
             'Sem RABBITMQ_URL: eventos entregues em memória',
           );

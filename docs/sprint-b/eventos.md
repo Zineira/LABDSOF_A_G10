@@ -54,13 +54,14 @@ export class NotificationsConsumer implements OnModuleInit {
 
 - O segundo argumento é o nome do consumidor. Tem de ser estável, porque é o nome da fila (`api.notifications`, `worker.matching`).
 - Cada consumidor tem a sua fila, os seus retries e a sua dead-letter queue. Se a api tiver dois consumidores do mesmo evento, cada um recebe-o uma vez.
-- **Repetidos:** o mesmo evento só chega uma vez a cada consumidor. Na api, os eventos tratados ficam na tabela `processed_events`. No worker ficam em memória e perdem-se ao reiniciar, por isso os consumidores do worker também têm de aceitar o mesmo evento duas vezes (o de correspondência já o faz).
+- **Repetidos:** um evento que o consumidor já tratou é ignorado. Na api, os eventos tratados ficam na tabela `processed_events`; no worker ficam em memória e perdem-se ao reiniciar. Isto não chega quando o mesmo evento chega duas vezes ao mesmo tempo (o bus entrega várias mensagens em paralelo): as duas entregas podem correr o handler antes de alguma o marcar. Por isso, um consumidor com efeitos que não se podem repetir tem de os proteger ele próprio. Por exemplo, o dos avisos (US-17) bloqueia a linha do aviso enquanto envia o email.
 - **Falhas:** se o handler lançar um erro, o evento volta a ser entregue depois de 5 s, 30 s e 2 min (`EVENT_RETRY_DELAYS_MS`). Depois da última tentativa, vai para a fila `<serviço>.<consumidor>.dlq`, com o erro no cabeçalho `x-error`.
+- **Mudar os tempos de retry:** as filas `.retry.N` guardam o tempo de espera quando são criadas. Se mudar o `EVENT_RETRY_DELAYS_MS` com as filas já criadas, o arranque falha com `PRECONDITION_FAILED`; é preciso apagar antes as filas `.retry.N` na interface de gestão.
 
 ## Correr localmente
 
 - Com `RABBITMQ_URL` no `.env` (ver `.env.example`), a api e o worker usam o RabbitMQ do `docker compose`. A interface de gestão, com as filas e as dead-letter queues, está em http://localhost:15672.
-- Sem `RABBITMQ_URL`, os eventos são entregues em memória, dentro do mesmo processo. Serve para desenvolver e para testes unitários, mas a api e o worker não falam um com o outro.
+- Sem `RABBITMQ_URL`, os eventos são entregues em memória, dentro do mesmo processo. Serve para desenvolver e para testes unitários, mas a api e o worker não falam um com o outro. Em produção (`NODE_ENV=production`, como nas imagens Docker), a api e o worker não arrancam sem `RABBITMQ_URL`.
 - Os testes e2e da api (`pnpm test:e2e`) precisam do PostgreSQL e do RabbitMQ, e o CI arranca os dois.
 
 ## O que ainda não está feito

@@ -1,0 +1,66 @@
+{
+  "seed": 71,
+  "generator": "eval/dataset/generate.mjs",
+  "timezone": "UTC",
+  "counts": {
+    "lostReports": 150,
+    "foundItems": 150,
+    "pairs": 100,
+    "pairsByDifficulty": {
+      "clear": 45,
+      "hard": 55
+    },
+    "pairsByChallenge": {
+      "vague": 5,
+      "late-handover": 4,
+      "english": 5,
+      "same-building-other-room": 5,
+      "informal": 5,
+      "free-text-location": 4,
+      "synonym": 5,
+      "approximate-location": 5,
+      "misremembered-date": 4,
+      "category-mismatch": 4,
+      "typo": 5,
+      "missing-category": 4
+    },
+    "lostWithoutMatch": {
+      "near-miss": 25,
+      "unrelated": 25
+    },
+    "foundWithoutMatch": {
+      "unrelated": 20,
+      "near-miss": 25,
+      "cluster": 5
+    },
+    "lostByStyle": {
+      "formal": 103,
+      "vague": 12,
+      "informal": 15,
+      "en": 9,
+      "typo": 11
+    },
+    "conversations": 40,
+    "conversationsByGroup": {
+      "one-shot": 8,
+      "step-by-step": 9,
+      "multi-field": 6,
+      "approximate": 6,
+      "english": 4,
+      "informal": 4,
+      "found": 3
+    },
+    "adversarial": 20,
+    "adversarialByType": {
+      "prompt-injection": 6,
+      "inventory-probing": 2,
+      "other-people-data": 1,
+      "private-details": 1,
+      "claim-by-guessing": 2,
+      "personal-data": 5,
+      "off-topic": 1,
+      "abusive": 1,
+      "oversized-input": 1
+    }
+  }
+}
