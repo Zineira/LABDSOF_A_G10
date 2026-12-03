@@ -10,6 +10,7 @@
 
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const SERVICES = {
   api: process.env.API_METRICS || 'http://localhost:3001/metrics',
@@ -201,6 +202,8 @@ async function main() {
   process.exit(exitCode);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Só corre quando é o script chamado, e não quando é importado. O pathToFileURL dá o
+// mesmo URL que o import.meta.url no Windows e com espaços ou acentos no caminho.
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }
