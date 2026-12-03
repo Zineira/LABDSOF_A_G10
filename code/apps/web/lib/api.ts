@@ -44,11 +44,12 @@ export async function sendChatMessage(
 
 export async function createLostItem(
   description: string,
+  location?: string,
 ): Promise<LostItemReport> {
   const res = await fetch(`${API_URL}/lost-items`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ description }),
+    body: JSON.stringify({ description, location }),
   });
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
@@ -65,4 +66,24 @@ export async function getLostItem(id: string): Promise<LostItemReport | null> {
     throw new Error(`API respondeu ${res.status}`);
   }
   return res.json();
+}
+
+/** Um espaço do catálogo do ISEP (US-30). */
+export type Space = { code: string; building: string; name: string };
+
+/**
+ * Os espaços do catálogo, através da api, que guarda uma cache. Devolve null se o
+ * catálogo não estiver disponível: o formulário passa a aceitar texto livre.
+ */
+export async function getSpaces(): Promise<Space[] | null> {
+  try {
+    const res = await fetch(`${API_URL}/spaces`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as Space[];
+  } catch {
+    return null;
+  }
 }

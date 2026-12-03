@@ -261,6 +261,50 @@ input:focus-visible {
   justify-self: start;
 }
 
+.report-form select {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.report-form .rooms {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+}
+
+.report-form .rooms legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.report-form .room {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.report-form .room input {
+  width: auto;
+}
+
+.report-form .hint {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 /* Registo */
 
 .record {

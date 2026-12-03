@@ -1,0 +1,18 @@
+[
+  { "code": "B101", "building": "B", "name": "Sala B101" },
+  { "code": "B102", "building": "B", "name": "Sala B102" },
+  { "code": "B201", "building": "B", "name": "Sala B201" },
+  { "code": "B202", "building": "B", "name": "Sala B202" },
+  { "code": "B-ESTUDO", "building": "B", "name": "Sala de estudo do Bloco B" },
+  { "code": "E101", "building": "E", "name": "Sala E101" },
+  { "code": "E201", "building": "E", "name": "Laboratório E201" },
+  { "code": "F201", "building": "F", "name": "Sala F201" },
+  { "code": "F202", "building": "F", "name": "Sala F202" },
+  { "code": "G101", "building": "G", "name": "Auditório G101" },
+  { "code": "H-PORTARIA", "building": "H", "name": "Portaria do Bloco H" },
+  { "code": "H201", "building": "H", "name": "Sala H201" },
+  { "code": "I101", "building": "I", "name": "Laboratório I101" },
+  { "code": "I102", "building": "I", "name": "Laboratório I102" },
+  { "code": "J-BIBLIOTECA", "building": "J", "name": "Biblioteca" },
+  { "code": "J-BAR", "building": "J", "name": "Bar" }
+]

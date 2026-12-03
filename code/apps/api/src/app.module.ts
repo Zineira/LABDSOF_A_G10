@@ -8,6 +8,7 @@ import { LostItemsModule } from './lost-items/lost-items.module.js';
 import { MetricsController } from './metrics/metrics.controller.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SpacesModule } from './spaces/spaces.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     LostItemsModule,
     ChatModule,
     NotificationsModule,
+    SpacesModule,
   ],
   controllers: [HealthController, MetricsController],
   providers: [
