@@ -31,7 +31,7 @@ O resumo completo fica em `perf/results/<data>-<cenário>.json`. No ecrã aparec
 Para apagar as perdas criadas pelo teste:
 
 ```sql
-DELETE FROM lost_item_reports WHERE description LIKE '%(teste de carga)';
+DELETE FROM cases.lost_item_reports WHERE description LIKE '%(teste de carga)';
 ```
 
 ## O que falta
