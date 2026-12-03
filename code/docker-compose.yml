@@ -79,6 +79,8 @@ services:
     build:
       context: .
       dockerfile: apps/worker/Dockerfile
+    # Se o processo terminar, volta a arrancar (NFR-03).
+    restart: unless-stopped
     environment:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
@@ -101,6 +103,8 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    # Se o processo terminar, volta a arrancar (NFR-03).
+    restart: unless-stopped
     environment:
       DATABASE_URL: *database-url
       WORKER_URL: http://worker:3002
