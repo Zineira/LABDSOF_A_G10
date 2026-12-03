@@ -8,6 +8,7 @@ import {
   runWithCorrelationId,
 } from '../src/logging/correlation.js';
 import { OutboxService } from '../src/events/outbox.service.js';
+import { metrics } from '../src/metrics/metrics.js';
 import { RabbitMqEventBus } from '../src/events/rabbitmq-event-bus.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
@@ -198,5 +199,28 @@ describe('Events (e2e)', () => {
       await prisma.outboxEvent.delete({ where: { id: event.eventId } });
       await prisma.$disconnect();
     }
+  });
+
+  it('shows the size of the queue and of the dead-letter queue in /metrics', async () => {
+    // Sem retries: o evento que falha vai logo para a dead-letter queue.
+    const { bus, queue } = await newBus([]);
+    const type = `Ping-${randomUUID()}`;
+    const handler = vi.fn().mockRejectedValue(new Error('always'));
+    bus.subscribe(type, 'c', handler);
+    await new Promise((r) => setTimeout(r, 200));
+
+    await bus.publish(createEvent<Ping>({ type, n: 1 }));
+
+    await until(async () =>
+      (await metrics.metrics()).includes(
+        `event_dead_letter_messages{queue="${queue}"} 1`,
+      ),
+    );
+    const text = await metrics.metrics();
+    expect(text).toContain(`event_queue_messages{queue="${queue}"} 0`);
+    expect(text).toContain('event_broker_connected 1');
+    expect(text).toContain(
+      `events_consumed_total{queue="${queue}",outcome="dead_letter"} 1`,
+    );
   });
 });

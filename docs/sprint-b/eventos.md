@@ -66,5 +66,5 @@ export class NotificationsConsumer implements OnModuleInit {
 
 ## O que ainda não está feito
 
-- A dead-letter queue ainda só se vê na interface do RabbitMQ; o dashboard é a EN-10 (#69).
+- O tamanho das filas e da dead-letter queue já está no `/metrics` ([observabilidade.md](observabilidade.md#métricas)), mas o dashboard é a EN-10 (#69).
 - Ainda nenhuma fatia publica eventos reais: `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4) e `ClaimDecided` (F3) entram com as respetivas histórias.

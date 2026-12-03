@@ -9,6 +9,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { DomainEvent } from './event.js';
 import { EventPublisher } from './event-bus.js';
+import { watchOutbox } from './outbox-metrics.js';
 
 /**
  * Outbox da api (ADR-005). Quem grava dados e publica um evento faz as duas
@@ -50,6 +51,9 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   onApplicationBootstrap() {
+    watchOutbox(() =>
+      this.prisma.outboxEvent.count({ where: { publishedAt: null } }),
+    );
     this.timer = setInterval(() => void this.publishPending(), this.intervalMs);
   }
 
