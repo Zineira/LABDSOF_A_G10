@@ -5,7 +5,7 @@ x-rabbitmq-url: &rabbitmq-url amqp://${RABBITMQ_USER:?copiar .env.example para .
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -41,7 +41,7 @@ services:
   # Backup diário da base de dados, com rotação (EN-11, NFR-09). Ver docs/sprint-b/backup.md.
   # Por omissão guarda no volume db-backups; BACKUP_DIR muda para uma pasta do servidor.
   db-backup:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     entrypoint: ["sh", "/scripts/backup.sh"]
     environment:
       PGHOST: db
