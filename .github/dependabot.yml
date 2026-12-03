@@ -1,10 +1,13 @@
 version: 2
+# Os títulos seguem as Conventional Commits (ver docs/governance/git-workflow.md).
 updates:
   # Dependências do monorepo (pnpm), em code/.
   - package-ecosystem: npm
     directory: /code
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -17,15 +20,21 @@ updates:
       - /code/apps/worker
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore
 
   # Imagens do docker compose (postgres, ollama).
   - package-ecosystem: docker-compose
     directory: /code
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore
 
   # Actions usadas nos workflows.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore
