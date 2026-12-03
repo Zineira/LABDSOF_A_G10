@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTestUsers } from "@/lib/api";
 import type { SessionUser } from "@/lib/session";
 import { login } from "./actions";
@@ -44,6 +45,11 @@ export default async function LoginPage() {
           </div>
         </section>
       )}
+      <div className="actions">
+        <Link href="/entregar">
+          Encontraste um objeto? Vê onde o entregar, sem entrar
+        </Link>
+      </div>
     </main>
   );
 }
