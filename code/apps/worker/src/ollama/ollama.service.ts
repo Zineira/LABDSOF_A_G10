@@ -1,5 +1,10 @@
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  LlmOutcome,
+  recordLlmCall,
+  watchLlmAvailability,
+} from './llm-metrics.js';
 import { JsonSchema, matchesSchema } from './schema.js';
 
 type OllamaChatResponse = { message: { content: string } };
@@ -21,6 +26,7 @@ export class OllamaService implements OnApplicationBootstrap {
     this.url = config.get('OLLAMA_URL', 'http://localhost:11434');
     this.model = config.get('OLLAMA_MODEL', 'qwen2.5:3b');
     this.timeoutMs = Number(config.get('OLLAMA_TIMEOUT_MS', 30000));
+    watchLlmAvailability(() => this.isReady());
   }
 
   // Carrega o modelo no arranque, para a primeira mensagem não esperar. Se falhar, não faz mal.
@@ -38,6 +44,25 @@ export class OllamaService implements OnApplicationBootstrap {
     user: string,
     schema: JsonSchema,
     examples: Example[] = [],
+  ): Promise<T> {
+    // Todas as chamadas ao modelo passam por aqui: é aqui que se contam (EN-06).
+    const start = performance.now();
+    let outcome: LlmOutcome = 'success';
+    try {
+      return await this.chat<T>(system, user, schema, examples);
+    } catch (error) {
+      outcome = (error as Error).name === 'TimeoutError' ? 'timeout' : 'error';
+      throw error;
+    } finally {
+      recordLlmCall(outcome, (performance.now() - start) / 1000);
+    }
+  }
+
+  private async chat<T>(
+    system: string,
+    user: string,
+    schema: JsonSchema,
+    examples: Example[],
   ): Promise<T> {
     const res = await fetch(`${this.url}/api/chat`, {
       method: 'POST',
