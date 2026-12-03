@@ -1,6 +1,6 @@
 # Arquitetura e tecnologia
 
-**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-03
 
 > Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. O que ainda não existe no código está marcado como **Sprint B**.
 
@@ -125,9 +125,10 @@ O que já existe no skeleton está marcado com ✓. O resto segue as stories do 
 | `GET` | `/match-suggestions` | api | Sugestões por rever, com a explicação | Vigilante |
 | `POST` | `/match-suggestions/:id/validate` | api | Valida a sugestão: gera o código do caso, a perda passa a «Possível correspondência» e sai o aviso ao dono (US-14, US-17) | Vigilante |
 | `POST` | `/match-suggestions/:id/reject` | api | Rejeita uma sugestão («não corresponde»), com motivo (US-14) | Vigilante |
-| `GET` | `/cases/:caseCode` | api | Abre o caso no balcão a partir do código que vem no aviso (US-20) | Vigilante |
+| `GET` | `/cases/:caseCode` ✓ | api | Abre o caso no balcão a partir do código que vem no aviso (US-20) | Vigilante |
+| `GET` | `/cases/without-notice/:foundItemId` ✓ | api | Abre o caso sem aviso, a partir de um objeto do inventário (US-20) | Vigilante |
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33) | Vigilante |
-| `POST` | `/desk-confirmations` | api | Regista a confirmação no balcão: respostas às perguntas, verificação de identidade, aprovada ou rejeitada. Sem aviso, o caso abre-se a partir de um objeto do inventário (US-20, US-24) | Vigilante |
+| `POST` | `/desk-confirmations` ✓ | api | Regista a decisão sobre a posse: aprovada, com a forma como se confirmou a identidade, ou rejeitada, com motivo. As respostas às perguntas não se guardam. Com aviso, pelo código do caso; sem aviso, pelo objeto do inventário (US-21, [balcão](../sprint-b/balcao.md)) | Vigilante |
 | `POST` | `/desk-confirmations/:id/handover` | api | Regista a entrega | Vigilante |
 | `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email e sem detalhes do objeto (US-18) | Membro |
 | `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |

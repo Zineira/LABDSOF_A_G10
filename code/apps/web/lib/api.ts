@@ -333,6 +333,66 @@ export async function getCaseWithoutNotice(
   return readCase(res);
 }
 
+/** Como o vigilante confirmou a identidade (US-21): só o tipo, nunca o número. */
+export type IdentityCheck = "ISEP_CARD" | "ID_DOCUMENT" | "OTHER";
+
+/** A decisão sobre a posse (US-21): com aviso, o código do caso; sem aviso, o objeto. */
+export type DeskDecision = {
+  caseCode?: string;
+  foundItemId?: string;
+  result: "APPROVED" | "REJECTED";
+  identityCheck?: IdentityCheck;
+  rejectionReason?: string;
+};
+
+export type DeskConfirmation = {
+  id: string;
+  foundItemId: string;
+  lostReportId: string | null;
+  suggestionId: string | null;
+  caseCode: string | null;
+  withoutNotice: boolean;
+  status: "APPROVED" | "REJECTED" | "HANDED_OVER";
+  rejectionReason: string | null;
+  identityCheck: IdentityCheck | null;
+  createdAt: string;
+};
+
+/**
+ * Regista a decisão sobre a posse (US-21). Se a api a recusar, devolve a mensagem
+ * para o vigilante.
+ */
+export async function decideOwnership(
+  decision: DeskDecision,
+): Promise<DeskConfirmation | { error: string }> {
+  const res = await apiFetch("/desk-confirmations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(decision),
+  });
+  if (res.status === 409) {
+    return {
+      error:
+        "O objeto já não está em custódia: entretanto foi registada outra decisão. Recarrega o caso.",
+    };
+  }
+  if (res.status === 404) {
+    return { error: "Este caso ou este objeto já não existe." };
+  }
+  if (res.status === 403) {
+    return { error: "Só os vigilantes da portaria podem decidir a posse." };
+  }
+  if (res.status === 400) {
+    const body = await res.json().catch(() => ({}));
+    const message = Array.isArray(body.message) ? body.message[0] : body.message;
+    return { error: message ?? "Verifica a decisão." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function getFoundItem(id: string): Promise<FoundItem | null> {
   const res = await apiFetch(`/found-items/${encodeURIComponent(id)}`);
   if (res.status === 404 || res.status === 400 || res.status === 403) {
