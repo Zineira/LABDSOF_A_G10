@@ -1,0 +1,182 @@
+import { randomUUID } from 'node:crypto';
+import { createServer, type Server } from 'node:net';
+import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../src/app.module.js';
+import { createEvent } from '../src/events/event.js';
+import { InMemoryEventBus } from '../src/events/event-bus.js';
+import { MailService } from '../src/mail/mail.service.js';
+import { MatchNotificationsService } from '../src/notifications/match-notifications.service.js';
+import type { SuggestionValidated } from '../src/notifications/suggestion-validated.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+
+// Dados pessoais fora dos logs, dos eventos e da dead-letter queue (T-13, NFR-02).
+//
+// Os pedidos levam dados pessoais "canário", fáceis de procurar. No fim, nenhum pode
+// aparecer no que a api escreveu (stdout e stderr) nem nos eventos gravados no outbox.
+// O prompt do modelo está testado no worker (privacy/personal-data.spec.ts, US-15).
+
+const CANARIES = [
+  'canario.t13@exemplo.pt',
+  '912 345 678',
+  'PT50000201231234567890154',
+  'Joana Canário',
+  'autocolante-canario-7Q',
+];
+const description = `Mochila azul da Joana Canário, contacto canario.t13@exemplo.pt ou 912 345 678`;
+const details = `Tem um autocolante-canario-7Q e o IBAN PT50000201231234567890154 num papel`;
+
+/** Tudo o que a api escreve no stdout e no stderr, enquanto o teste corre. */
+function captureOutput() {
+  const chunks: string[] = [];
+  const spies = [process.stdout, process.stderr].map((stream) =>
+    vi.spyOn(stream, 'write').mockImplementation((chunk) => {
+      chunks.push(String(chunk));
+      return true;
+    }),
+  );
+  return {
+    text: () => chunks.join(''),
+    restore: () => spies.forEach((spy) => spy.mockRestore()),
+  };
+}
+
+const leaked = (text: string) => CANARIES.filter((c) => text.includes(c));
+
+/**
+ * Servidor SMTP que rejeita o destinatário e repete o endereço na resposta, como
+ * fazem os servidores reais ("550 5.1.1 <pessoa@...>: Recipient address rejected").
+ */
+function rejectingSmtp(): Promise<{ server: Server; url: string }> {
+  const server = createServer((socket) => {
+    socket.write('220 smtp.test ESMTP\r\n');
+    let buffer = '';
+    socket.on('data', (data) => {
+      buffer += data.toString();
+      let end: number;
+      while ((end = buffer.indexOf('\r\n')) >= 0) {
+        const line = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const command = line.slice(0, 4).toUpperCase();
+        if (command === 'EHLO' || command === 'HELO') socket.write('250 smtp.test\r\n');
+        else if (command === 'MAIL') socket.write('250 OK\r\n');
+        else if (command === 'RCPT')
+          socket.write(
+            `550 5.1.1 ${line.slice(line.indexOf('<'))}: Recipient address rejected\r\n`,
+          );
+        else if (command === 'QUIT') socket.end('221 Bye\r\n');
+        else socket.write('503 Bad sequence\r\n');
+      }
+    });
+  });
+  return new Promise((resolve) =>
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address() as { port: number };
+      resolve({ server, url: `smtp://127.0.0.1:${port}` });
+    }),
+  );
+}
+
+describe('Personal data in logs and events (e2e, T-13)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  const createdIds: string[] = [];
+  const start = new Date();
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleFixture.createNestApplication();
+    await app.init();
+    prisma = app.get(PrismaService);
+  });
+
+  afterAll(async () => {
+    await prisma.lostItemReport.deleteMany({ where: { id: { in: createdIds } } });
+    await app.close();
+  });
+
+  it('keeps the personal data of a report out of the logs and of the events', async () => {
+    const output = captureOutput();
+    const server = app.getHttpServer();
+    try {
+      const created = await request(server)
+        .post('/lost-items')
+        .send({ description, location: 'Bar do B', details })
+        .expect(201);
+      createdIds.push(created.body.id);
+      await request(server).get(`/lost-items/${created.body.id}`).expect(200);
+
+      // Pedido inválido: o erro de validação não pode ir para o log com o corpo.
+      await request(server)
+        .post('/lost-items')
+        .send({ description, email: 'canario.t13@exemplo.pt' })
+        .expect(400);
+
+      // O assistente: com ou sem worker, a mensagem não vai para o log.
+      await request(server)
+        .post('/chat')
+        .send({ message: description, draft: { details } });
+    } finally {
+      output.restore();
+    }
+
+    expect(leaked(output.text())).toEqual([]);
+
+    const events = await prisma.outboxEvent.findMany({
+      where: { createdAt: { gte: start } },
+    });
+    expect(leaked(JSON.stringify(events))).toEqual([]);
+  });
+
+  it('keeps the email of the owner out of the logs and of the dead-letter queue when the email fails', async () => {
+    const { server: smtp, url } = await rejectingSmtp();
+    const email = 'canario.t13@exemplo.pt';
+    const config = new ConfigService({ SMTP_URL: url });
+    const mail = new MailService(config);
+    const bus = new InMemoryEventBus();
+    new MatchNotificationsService(
+      bus,
+      prisma,
+      mail,
+      {
+        ofLostReport: () =>
+          Promise.resolve({ userId: `member-${randomUUID()}`, email }),
+      },
+      config,
+    ).onModuleInit();
+    const event = createEvent<SuggestionValidated>({
+      type: 'SuggestionValidated',
+      suggestionId: randomUUID(),
+      lostReportId: randomUUID(),
+      foundItemId: randomUUID(),
+      caseCode: 'K7Q-4MZ',
+      dropOffPoint: { name: 'Portaria H', openingHours: 'dias úteis, 8h–20h' },
+    });
+
+    // O erro do envio é o que vai para o log e para o header x-error da
+    // mensagem na dead-letter queue (RabbitMqEventBus).
+    const error = await mail
+      .send({ to: email, subject: 'x', text: 'x' })
+      .then(() => null, (e: unknown) => e);
+    expect(error).not.toBeNull();
+    expect(String(error)).not.toContain(email);
+
+    const output = captureOutput();
+    try {
+      await bus.publish(event);
+    } finally {
+      output.restore();
+      mail.onModuleDestroy();
+      smtp.close();
+      await prisma.notification.deleteMany({
+        where: { dedupKey: `MATCH_FOUND:${event.suggestionId}` },
+      });
+    }
+    expect(output.text()).toContain('Falhou o handler de SuggestionValidated');
+    expect(output.text()).not.toContain(email);
+  });
+});

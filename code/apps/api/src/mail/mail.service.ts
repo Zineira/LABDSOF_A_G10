@@ -5,10 +5,28 @@ import { createTransport, type Transporter } from 'nodemailer';
 export type Mail = { to: string; subject: string; text: string };
 
 /**
+ * Falha no envio, só com os códigos do nodemailer e do SMTP. A mensagem original
+ * pode trazer o endereço do destinatário ("550 <pessoa@...>: rejected"), e o erro
+ * vai para os logs e para a dead-letter queue (T-13, NFR-02).
+ */
+export class MailError extends Error {
+  override readonly name = 'MailError';
+
+  constructor(
+    readonly code: string | undefined,
+    readonly responseCode: number | undefined,
+  ) {
+    super(
+      `O envio do email falhou (${code ?? 'sem código'}${responseCode ? `, SMTP ${responseCode}` : ''})`,
+    );
+  }
+}
+
+/**
  * Envia emails por SMTP (`SMTP_URL`). Em desenvolvimento e na demo, o SMTP é o
  * Mailpit do docker compose, que guarda os emails sem os entregar (EN-15).
  *
- * Se o SMTP falhar, `send` lança o erro. Os avisos são enviados dentro de um
+ * Se o SMTP falhar, `send` lança um `MailError`. Os avisos são enviados dentro de um
  * consumidor de eventos (EN-04): o erro faz o evento ser repetido e, no fim,
  * ir para a dead-letter queue, por isso nenhum aviso se perde.
  */
@@ -35,7 +53,15 @@ export class MailService implements OnModuleDestroy {
   }
 
   async send(mail: Mail): Promise<void> {
-    await this.transport.sendMail({ from: this.from, ...mail });
+    try {
+      await this.transport.sendMail({ from: this.from, ...mail });
+    } catch (error) {
+      const { code, responseCode } = error as {
+        code?: string;
+        responseCode?: number;
+      };
+      throw new MailError(code, responseCode);
+    }
   }
 
   onModuleDestroy() {
