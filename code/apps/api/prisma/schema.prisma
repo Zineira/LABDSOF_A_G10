@@ -31,3 +31,26 @@ model FoundItemReport {
 
   @@map("found_item_reports")
 }
+
+// Outbox (ADR-005): o evento é gravado na mesma transação que o registo e publicado
+// depois. Se o broker estiver em baixo, fica aqui até voltar e nenhum se perde.
+model OutboxEvent {
+  id          String    @id @db.Uuid // eventId
+  type        String
+  payload     Json
+  createdAt   DateTime  @default(now()) @map("created_at")
+  publishedAt DateTime? @map("published_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}
+
+// Eventos já tratados por cada consumidor da api, para ignorar repetidos (ADR-005).
+model ProcessedEvent {
+  consumer    String
+  eventId     String   @map("event_id") @db.Uuid
+  processedAt DateTime @default(now()) @map("processed_at")
+
+  @@id([consumer, eventId])
+  @@map("processed_events")
+}
