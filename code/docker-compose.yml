@@ -37,6 +37,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
   # Backup diário da base de dados, com rotação (EN-11, NFR-09). Ver docs/sprint-b/backup.md.
   # Por omissão guarda no volume db-backups; BACKUP_DIR muda para uma pasta do servidor.
   db-backup:
