@@ -1,6 +1,6 @@
 # Backup e reposição da base de dados
 
-**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-02
+**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-03
 
 Como se faz o backup do PostgreSQL e como se repõe (EN-11, #70). Cumpre o [NFR-09](../sprint-a/08-nfrs.md): perda máxima de 24 h de dados e reposição em ≤ 1 h.
 
@@ -47,6 +47,21 @@ docker compose start api worker
 ```
 
 Depois da reposição, perdem-se os dados criados desde o backup (no máximo 24 h). Os eventos que estavam no outbox e ainda não tinham sido publicados voltam a ser publicados; os consumidores ignoram os repetidos (EN-04).
+
+### Se entrou uma migração depois do backup
+
+O `restore.sh` só apaga e recria os objetos que estão no backup. Se uma migração tiver entrado depois do backup, as tabelas novas ficam e a `_prisma_migrations` reposta deixa de bater com o schema. Nesse caso, repõe-se numa base de dados vazia e corre-se o `migrate` a seguir, que aplica as migrações que faltam:
+
+```sh
+cd code
+docker compose stop api worker
+# Recriar a base de dados vazia
+docker compose run --rm --entrypoint sh db-backup -c 'dropdb --force "$PGDATABASE" && createdb "$PGDATABASE"'
+docker compose run --rm --entrypoint sh db-backup /scripts/restore.sh /backups/lostfound-<data>.dump
+# Aplicar as migrações posteriores ao backup
+docker compose run --rm migrate
+docker compose start api worker
+```
 
 ## Ensaiar a reposição
 
