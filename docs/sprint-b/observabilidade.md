@@ -45,7 +45,7 @@ Segue um pedido de ponta a ponta:
 1. Chega no cabeçalho `x-correlation-id`. Se faltar, ou não for válido (só letras, algarismos e hífenes, até 64 caracteres), a api cria um UUID.
 2. Volta na resposta, no mesmo cabeçalho. Quem vê um erro pode dar esse ID a quem investiga.
 3. Passa da api para o worker: o `WorkerClient` envia-o no cabeçalho.
-4. Nos eventos, vai no campo `correlationId` do `DomainEvent`, depois do #165.
+4. Nos eventos, vai no campo `correlationId` do `DomainEvent`. O `createEvent` preenche-o com o ID do pedido em curso, e o evento leva-o pelo outbox e pelo broker. Cada consumidor trata o evento com esse ID, também nos retries, e os eventos que publicar levam-no também. Um evento criado fora de um pedido usa o seu `eventId`.
 
 **Para chamar outro serviço por HTTP**, envia o ID:
 
@@ -114,5 +114,4 @@ curl http://localhost:3002/metrics
 ## O que falta
 
 - O tamanho da fila e da dead-letter queue (NFR-06), depois do #165 (EN-04).
-- O correlation ID nos eventos, também depois do #165.
 - O Prometheus e o Grafana a ler estas métricas, com o dashboard dos SLIs (EN-10, Sprint C).
