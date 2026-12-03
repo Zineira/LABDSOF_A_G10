@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { getCorrelationId } from '../logging/correlation.js';
 
 // Envelope comum a todos os eventos (ADR-005). Os campos de cada evento são
 // definidos pela fatia que o publica; aqui fica só o que todos partilham.
@@ -16,12 +17,17 @@ export type DomainEvent<T extends string = string> = {
   correlationId?: string;
 };
 
-/** Cria um evento com `eventId` e `occurredAt` preenchidos. */
+/**
+ * Cria um evento com `eventId` e `occurredAt` preenchidos. O `correlationId`,
+ * se não vier nos campos, é o do pedido ou do evento que se está a tratar.
+ */
 export function createEvent<E extends DomainEvent>(
   fields: Omit<E, 'eventId' | 'occurredAt'>,
 ): E {
+  const correlationId = fields.correlationId ?? getCorrelationId();
   return {
     ...fields,
+    ...(correlationId && { correlationId }),
     eventId: randomUUID(),
     occurredAt: new Date().toISOString(),
   } as E;

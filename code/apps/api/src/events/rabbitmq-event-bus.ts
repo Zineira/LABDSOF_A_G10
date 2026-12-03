@@ -7,8 +7,10 @@ import {
   type Options,
   type RecoveringChannelModel,
 } from 'amqplib';
+import { runWithCorrelationId } from '../logging/correlation.js';
 import type { DomainEvent } from './event.js';
 import {
+  eventCorrelationId,
   type EventHandler,
   EventPublisher,
   EventSubscriber,
@@ -155,7 +157,27 @@ export class RabbitMqEventBus
     });
   }
 
-  private async deliver(
+  /**
+   * Trata a mensagem com o correlation ID do evento, que vem nas propriedades
+   * da mensagem: os logs do handler, os do retry e os eventos que o handler
+   * publicar levam-no (EN-05).
+   */
+  private deliver(
+    channel: ConfirmChannel,
+    queue: string,
+    handler: EventHandler,
+    message: ConsumeMessage,
+  ): Promise<void> {
+    const correlationId = eventCorrelationId({
+      correlationId: message.properties.correlationId,
+      eventId: message.properties.messageId,
+    });
+    return runWithCorrelationId(correlationId, () =>
+      this.handle(channel, queue, handler, message),
+    );
+  }
+
+  private async handle(
     channel: ConfirmChannel,
     queue: string,
     handler: EventHandler,
