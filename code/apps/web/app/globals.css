@@ -660,6 +660,70 @@ select:focus-visible {
   }
 }
 
+/* Balcão (US-20) */
+
+.desk-search {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+}
+
+.desk-search .field {
+  flex: 1;
+}
+
+.desk-note {
+  margin-top: 24px;
+  font-size: 15px;
+}
+
+.case-warning {
+  margin-bottom: 24px;
+}
+
+.case-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.case-columns .record div {
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.case-questions {
+  margin-top: 24px;
+}
+
+.case-questions ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  color: var(--heading);
+}
+
+.case-questions li + li {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .case-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .desk-search {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .case-columns .record div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
 /* No telemóvel, os links da portaria passam para uma linha própria no cabeçalho. */
 @media (max-width: 600px) {
   .site-header-inner {
