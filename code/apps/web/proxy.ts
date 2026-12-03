@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-// Páginas que se abrem sem sessão. A US-32 (locais de entrega) entra aqui.
-const PUBLIC_PATHS = ["/login", "/health"];
+// Páginas que se abrem sem sessão: o login e os locais de entrega (US-32).
+const PUBLIC_PATHS = ["/login", "/health", "/entregar"];
 
 /**
  * Sem o cookie da sessão, manda para o login. É só uma verificação rápida:
