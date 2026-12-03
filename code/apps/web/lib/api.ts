@@ -1,5 +1,21 @@
+import { redirect } from "next/navigation";
+import { type SessionUser, sessionToken } from "./session";
+
 // Só é usado no servidor Next.js: o browser nunca fala diretamente com a API.
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
+
+/**
+ * Pedido à api com o token da sessão. Sem sessão, ou com ela expirada, a api
+ * responde 401 e a pessoa vai para o login (US-01).
+ */
+async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = await sessionToken();
+  const headers = new Headers(init.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  if (res.status === 401) redirect("/login");
+  return res;
+}
 
 export type LostItemReport = {
   id: string;
@@ -31,7 +47,7 @@ export async function sendChatMessage(
   message: string,
   draft: ChatDraft,
 ): Promise<ChatReply> {
-  const res = await fetch(`${API_URL}/chat`, {
+  const res = await apiFetch("/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message, draft }),
@@ -45,7 +61,7 @@ export async function sendChatMessage(
 export async function createLostItem(
   description: string,
 ): Promise<LostItemReport> {
-  const res = await fetch(`${API_URL}/lost-items`, {
+  const res = await apiFetch("/lost-items", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ description }),
@@ -57,7 +73,7 @@ export async function createLostItem(
 }
 
 export async function getLostItem(id: string): Promise<LostItemReport | null> {
-  const res = await fetch(`${API_URL}/lost-items/${encodeURIComponent(id)}`);
+  const res = await apiFetch(`/lost-items/${encodeURIComponent(id)}`);
   if (res.status === 404 || res.status === 400) {
     return null;
   }
@@ -67,13 +83,31 @@ export async function getLostItem(id: string): Promise<LostItemReport | null> {
   return res.json();
 }
 
-/**
- * PROVISÓRIO, até ao login (US-01, ADR-007): todas as pessoas são o mesmo membro de
- * teste, o mesmo a quem a api envia os avisos enquanto as perdas não têm dono.
- * A US-01 troca isto pelo token do cookie de sessão.
- */
-const CURRENT_USER_ID = process.env.DEMO_USER_ID ?? "test-member";
-const asCurrentUser = { "X-User-Id": CURRENT_USER_ID };
+/** Utilizadores de teste do login simulado, ou `null` se o login simulado estiver desligado. */
+export async function getTestUsers(): Promise<SessionUser[] | null> {
+  const res = await fetch(`${API_URL}/auth/test-users`, { cache: "no-store" });
+  if (res.status === 404) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function mockLogin(
+  userId: string,
+): Promise<{ token: string; expiresAt: string; user: SessionUser }> {
+  const res = await fetch(`${API_URL}/auth/mock-login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
 
 export type AppNotification = {
   id: string;
@@ -83,22 +117,24 @@ export type AppNotification = {
   readAt: string | null;
 };
 
+/** As notificações de quem tem a sessão (US-18). */
 export async function listNotifications(): Promise<AppNotification[]> {
-  const res = await fetch(`${API_URL}/me/notifications`, {
-    headers: asCurrentUser,
-    cache: "no-store",
-  });
+  const res = await apiFetch("/me/notifications", { cache: "no-store" });
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
   }
   return res.json();
 }
 
-/** `null` se a API não responder: o cabeçalho mostra-se na mesma, sem o contador. */
+/** `null` sem sessão ou se a API não responder: o cabeçalho mostra-se na mesma, sem o contador. */
 export async function countUnreadNotifications(): Promise<number | null> {
+  const token = await sessionToken();
+  if (!token) {
+    return null;
+  }
   try {
     const res = await fetch(`${API_URL}/me/notifications/unread-count`, {
-      headers: asCurrentUser,
+      headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });
     if (!res.ok) {
@@ -115,9 +151,9 @@ export async function countUnreadNotifications(): Promise<number | null> {
 export async function openNotification(
   id: string,
 ): Promise<AppNotification | null> {
-  const res = await fetch(
-    `${API_URL}/me/notifications/${encodeURIComponent(id)}/read`,
-    { method: "POST", headers: asCurrentUser },
+  const res = await apiFetch(
+    `/me/notifications/${encodeURIComponent(id)}/read`,
+    { method: "POST" },
   );
   if ([400, 403, 404].includes(res.status)) {
     return null;

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+const TEST_MEMBER_ID = '00000000-0000-4000-8000-000000000001';
+
 export type Recipient = { userId: string; email: string };
 
 /** Quem registou uma perda e para onde se envia o aviso. */
@@ -26,6 +28,8 @@ export class TestRecipients implements Recipients {
   }
 
   ofLostReport(): Promise<Recipient | null> {
-    return Promise.resolve({ userId: 'test-member', email: this.email });
+    // O membro de teste do login simulado (Marta, migração dos utilizadores), para os
+    // avisos aparecerem no centro de notificações de quem entra com ele.
+    return Promise.resolve({ userId: TEST_MEMBER_ID, email: this.email });
   }
 }

@@ -4,13 +4,13 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { USER_ID_HEADER } from '../src/auth/current-user.js';
 import { createEvent } from '../src/events/event.js';
 import { InMemoryEventBus } from '../src/events/event-bus.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { MatchNotificationsService } from '../src/notifications/match-notifications.service.js';
 import type { SuggestionValidated } from '../src/notifications/suggestion-validated.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { asUserId } from './support/auth.js';
 
 // Usa o PostgreSQL (DATABASE_URL). O envio do email está em notifications.e2e-spec.ts.
 
@@ -34,7 +34,7 @@ describe('Notification center (e2e)', () => {
       },
     });
 
-  const as = (userId: string) => ({ [USER_ID_HEADER]: userId });
+  const as = (userId: string) => asUserId(app, userId);
 
   beforeAll(async () => {
     const moduleFixture = await Test.createTestingModule({
@@ -90,7 +90,10 @@ describe('Notification center (e2e)', () => {
       .post(`/me/notifications/${first.id}/read`)
       .set(as(user))
       .expect(200);
-    expect(opened.body).toMatchObject({ subject: 'Um', readAt: expect.any(String) });
+    expect(opened.body).toMatchObject({
+      subject: 'Um',
+      readAt: expect.any(String),
+    });
 
     await request(server)
       .get('/me/notifications/unread-count')
