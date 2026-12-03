@@ -163,3 +163,90 @@ export async function openNotification(
   }
   return res.json();
 }
+
+export type Option = { id: string; name: string };
+export type DropOffPoint = Option & { openingHours: string };
+
+/** Só o vigilante os vê (FB-01). */
+export type PrivateDetails = {
+  marks?: string;
+  contents?: string;
+  serialNumber?: string;
+};
+
+/** Segue o esquema `FoundItem` do contrato da api. */
+export type FoundItem = {
+  id: string;
+  custodyCode: string;
+  status: string;
+  /** ID da categoria, por exemplo "chaves". */
+  category: string;
+  description: string;
+  location: string | null;
+  foundAt: string;
+  dropOffPoint: DropOffPoint;
+  privateDetails: PrivateDetails;
+  createdAt: string;
+};
+
+/** Segue o esquema `CreateFoundItem` do contrato da api. */
+export type NewFoundItem = {
+  category: string;
+  description: string;
+  location?: string;
+  foundAt: string;
+  dropOffPointId: string;
+  privateDetails?: PrivateDetails;
+  handedInByEmail?: string;
+};
+
+/** Categorias para o vigilante, ou `null` se a pessoa não tiver permissão (403). */
+export async function getCategories(): Promise<Option[] | null> {
+  const res = await apiFetch("/categories", { cache: "no-store" });
+  if (res.status === 403) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function getDropOffPoints(): Promise<DropOffPoint[]> {
+  const res = await fetch(`${API_URL}/drop-off-points`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Regista um objeto (US-08.1). Num erro de validação, devolve a mensagem da api. */
+export async function registerFoundItem(
+  item: NewFoundItem,
+): Promise<FoundItem | { error: string }> {
+  const res = await apiFetch("/found-items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item),
+  });
+  if (res.status === 400) {
+    const body = await res.json().catch(() => ({}));
+    const message = Array.isArray(body.message) ? body.message[0] : body.message;
+    return { error: message ?? "Verifica os campos do formulário." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function getFoundItem(id: string): Promise<FoundItem | null> {
+  const res = await apiFetch(`/found-items/${encodeURIComponent(id)}`);
+  if (res.status === 404 || res.status === 400 || res.status === 403) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}

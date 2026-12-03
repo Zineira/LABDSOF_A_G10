@@ -1,5 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import type { AuthUser } from '../auth/session-token.js';
+import { createEvent } from '../events/event.js';
+import { OutboxService } from '../events/outbox.service.js';
+import { type FoundItemStatus, Prisma } from '../generated/prisma/client.js';
+import { getCorrelationId } from '../logging/correlation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { generateCustodyCode } from './custody-code.js';
+import { CreateFoundItemDto } from './dto/create-found-item.dto.js';
+import type { FoundItemRegistered } from './found-item-registered.js';
 
 export type CreateFoundItem = {
   description: string;
@@ -8,12 +22,221 @@ export type CreateFoundItem = {
   details?: string;
 };
 
-// Sem endpoint próprio por agora: os detalhes são privados e ainda não há autenticação (FB-01).
+const ROW = {
+  id: true,
+  custodyCode: true,
+  status: true,
+  categoryId: true,
+  description: true,
+  location: true,
+  foundAt: true,
+  privateMarks: true,
+  privateContents: true,
+  privateSerialNumber: true,
+  custodyPoint: { select: { id: true, name: true, openingHours: true } },
+  version: true,
+  createdAt: true,
+} satisfies Prisma.FoundItemSelect;
+
+type Row = Prisma.FoundItemGetPayload<{ select: typeof ROW }>;
+
+/**
+ * O que o vigilante vê de um objeto: tudo, incluindo os detalhes privados (FB-01).
+ * Segue o esquema `FoundItem` do contrato da api.
+ */
+export type FoundItemForGuard = {
+  id: string;
+  custodyCode: string;
+  status: FoundItemStatus;
+  category: string;
+  description: string;
+  location: string | null;
+  foundAt: Date;
+  dropOffPoint: { id: string; name: string; openingHours: string };
+  privateDetails: { marks?: string; contents?: string; serialNumber?: string };
+  version: number;
+  createdAt: Date;
+};
+
+function toView(row: Row): FoundItemForGuard {
+  const privateDetails: FoundItemForGuard['privateDetails'] = {};
+  if (row.privateMarks) privateDetails.marks = row.privateMarks;
+  if (row.privateContents) privateDetails.contents = row.privateContents;
+  if (row.privateSerialNumber)
+    privateDetails.serialNumber = row.privateSerialNumber;
+  return {
+    id: row.id,
+    custodyCode: row.custodyCode,
+    status: row.status,
+    category: row.categoryId,
+    description: row.description,
+    location: row.location,
+    foundAt: row.foundAt,
+    dropOffPoint: row.custodyPoint,
+    privateDetails,
+    version: row.version,
+    createdAt: row.createdAt,
+  };
+}
+
+const CODE_ATTEMPTS = 3;
+
 @Injectable()
 export class FoundItemsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(FoundItemsService.name);
 
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxService,
+  ) {}
+
+  /** Objeto comunicado pelo assistente (walking skeleton). Passa a FoundItem com a US-09. */
   create(data: CreateFoundItem) {
     return this.prisma.foundItemReport.create({ data });
   }
+
+  /**
+   * O vigilante regista um objeto que recebeu (US-08.1): grava-o em custódia, com o
+   * código de custódia, e publica `FoundItemRegistered` na mesma transação (outbox).
+   */
+  async register(
+    dto: CreateFoundItemDto,
+    guard: AuthUser,
+  ): Promise<FoundItemForGuard> {
+    const foundAt = new Date(dto.foundAt);
+    if (foundAt.getTime() > Date.now()) {
+      throw new BadRequestException(
+        'A data em que foi encontrado não pode ser no futuro',
+      );
+    }
+    await this.requireReference(dto.category, dto.dropOffPointId);
+    const handedInById = dto.handedInByEmail
+      ? await this.userIdByEmail(dto.handedInByEmail)
+      : undefined;
+
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const item = await this.prisma.$transaction(async (tx) => {
+          const created = await tx.foundItem.create({
+            data: {
+              custodyCode: generateCustodyCode(),
+              categoryId: dto.category,
+              description: dto.description,
+              location: dto.location,
+              privateMarks: dto.privateDetails?.marks,
+              privateContents: dto.privateDetails?.contents,
+              privateSerialNumber: dto.privateDetails?.serialNumber,
+              foundAt,
+              custodyPointId: dto.dropOffPointId,
+              registeredById: guard.id,
+              handedInById,
+            },
+            select: ROW,
+          });
+          await this.outbox.add(
+            tx,
+            createEvent<FoundItemRegistered>({
+              type: 'FoundItemRegistered',
+              correlationId: getCorrelationId(),
+              foundItemId: created.id,
+              category: created.categoryId,
+              description: created.description,
+              foundLocation: created.location ?? undefined,
+              foundAt: created.foundAt.toISOString(),
+            }),
+          );
+          return toView(created);
+        });
+        // Só IDs no log: a descrição e os detalhes ficam fora (NFR-02).
+        this.logger.log(
+          `Objeto ${item.id} registado em ${item.dropOffPoint.id}`,
+        );
+        return item;
+      } catch (error) {
+        if (isCustodyCodeClash(error) && attempt < CODE_ATTEMPTS) continue;
+        throw error;
+      }
+    }
+  }
+
+  /** Um objeto com os detalhes privados, para o vigilante (US-08.1, US-20). */
+  async findForGuard(
+    id: string,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<FoundItemForGuard> {
+    const row = await tx.foundItem.findUnique({ where: { id }, select: ROW });
+    if (!row) throw new NotFoundException(`Objeto ${id} não encontrado`);
+    return toView(row);
+  }
+
+  /**
+   * Muda o estado de um objeto, com controlo de concorrência otimista (regra 13).
+   * Para a F3 (balcão): recebe a transação de quem chama, como o `outbox.add`.
+   * Se o objeto não estiver num dos estados `from`, ou se a versão mudou entretanto
+   * (outro pedido ao mesmo tempo), lança 409 e nada muda.
+   *
+   *   await foundItems.changeStatus(tx, item.id, {
+   *     from: ['IN_CUSTODY'], to: 'IN_CONFIRMATION', version: item.version,
+   *   });
+   */
+  async changeStatus(
+    tx: Prisma.TransactionClient,
+    id: string,
+    change: { from: FoundItemStatus[]; to: FoundItemStatus; version?: number },
+  ): Promise<{ version: number }> {
+    const { count } = await tx.foundItem.updateMany({
+      where: {
+        id,
+        status: { in: change.from },
+        ...(change.version === undefined ? {} : { version: change.version }),
+      },
+      data: { status: change.to, version: { increment: 1 } },
+    });
+    if (count === 0) {
+      const current = await tx.foundItem.findUnique({
+        where: { id },
+        select: { status: true },
+      });
+      if (!current) throw new NotFoundException(`Objeto ${id} não encontrado`);
+      throw new ConflictException(
+        `O objeto está em ${current.status} ou foi alterado por outro pedido`,
+      );
+    }
+    const { version } = await tx.foundItem.findUniqueOrThrow({
+      where: { id },
+      select: { version: true },
+    });
+    return { version };
+  }
+
+  private async requireReference(categoryId: string, custodyPointId: string) {
+    const [category, point] = await Promise.all([
+      this.prisma.category.findUnique({ where: { id: categoryId } }),
+      this.prisma.dropOffPoint.findUnique({ where: { id: custodyPointId } }),
+    ]);
+    if (!category)
+      throw new BadRequestException(`Categoria ${categoryId} não existe`);
+    if (!point)
+      throw new BadRequestException(
+        `Local de custódia ${custodyPointId} não existe`,
+      );
+  }
+
+  private async userIdByEmail(email: string): Promise<string> {
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+      select: { id: true },
+    });
+    if (!user)
+      throw new BadRequestException('Não há nenhum utilizador com esse email');
+    return user.id;
+  }
+}
+
+function isCustodyCodeClash(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002' &&
+    JSON.stringify(error.meta ?? {}).includes('custody_code')
+  );
 }

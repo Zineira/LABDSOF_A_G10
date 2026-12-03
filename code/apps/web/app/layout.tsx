@@ -35,6 +35,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <BrandMark className="brand-mark" />
               Lost&amp;Found ISEP
             </Link>
+            {(user?.role === "GUARD" || user?.role === "ADMIN") && (
+              <nav className="site-nav" aria-label="Portaria">
+                <Link href="/portaria/objetos/novo">Registar objeto</Link>
+              </nav>
+            )}
             {user && <NotificationsLink />}
             {user && (
               <form action={logout} className="session">

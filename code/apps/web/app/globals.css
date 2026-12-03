@@ -236,7 +236,8 @@ code {
 }
 
 textarea,
-input {
+input,
+select {
   width: 100%;
   padding: 14px 16px;
   border: 1px solid var(--rule);
@@ -247,7 +248,8 @@ input {
 }
 
 textarea:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   border-color: var(--heading);
   outline: 1px solid var(--heading);
   outline-offset: -1px;
@@ -272,7 +274,7 @@ input:focus-visible {
 }
 
 .report-form textarea {
-  min-height: 160px;
+  min-height: 120px;
   resize: vertical;
 }
 
@@ -541,4 +543,18 @@ input:focus-visible {
   gap: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--rule);
+}
+
+/* Portaria (US-08.1) */
+
+.custody-code {
+  margin: 0 0 32px;
+  color: var(--heading);
+  font: 500 32px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+}
+
+.site-nav {
+  margin-left: 32px;
+  font-size: 15px;
 }

@@ -4,6 +4,7 @@ import { APP_PIPE } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { EventsModule } from './events/events.module.js';
+import { FoundItemsModule } from './found-items/found-items.module.js';
 import { HealthController } from './health/health.controller.js';
 import { LostItemsModule } from './lost-items/lost-items.module.js';
 import { MetricsController } from './metrics/metrics.controller.js';
@@ -18,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AuthModule,
     EventsModule,
     LostItemsModule,
+    FoundItemsModule,
     ChatModule,
     NotificationsModule,
   ],
