@@ -1,0 +1,73 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { isCandidate } from './candidates.js';
+import { MatchingEvent } from './events.js';
+import {
+  Candidate,
+  PROJECTION_STORE,
+  ProjectionEntry,
+  type ProjectionStore,
+  toEntry,
+} from './projection.js';
+import { MATCH_SCORER, type MatchScorer, Score } from './scoring.js';
+
+export type ScoredCandidate = Candidate & { score: Score };
+
+/**
+ * Recebe as perdas e os objetos novos, atualiza a projeção, escolhe os pares
+ * (US-12.1) e pontua-os (US-13). É a única porta de entrada do módulo: o
+ * consumidor do broker (EN-04) chama `handle` para cada evento.
+ */
+@Injectable()
+export class MatchingService {
+  private readonly logger = new Logger(MatchingService.name);
+  private readonly windowDays: number;
+
+  constructor(
+    @Inject(PROJECTION_STORE) private readonly store: ProjectionStore,
+    @Inject(MATCH_SCORER) private readonly scorer: MatchScorer,
+    config: ConfigService,
+  ) {
+    this.windowDays = Number(config.get('MATCH_WINDOW_DAYS', 14));
+  }
+
+  /** Devolve os candidatos novos, já pontuados. O mesmo evento duas vezes não cria nada (idempotente). */
+  async handle(event: MatchingEvent): Promise<ScoredCandidate[]> {
+    if (await this.store.hasProcessed(event.eventId)) {
+      this.logger.log(`Evento repetido ignorado: ${event.eventId}`);
+      return [];
+    }
+
+    const entry = toEntry(event);
+    await this.store.upsert(entry);
+
+    const others = await this.store.listSide(
+      entry.side === 'lost' ? 'found' : 'lost',
+    );
+    const pairs = new Map<string, [ProjectionEntry, ProjectionEntry]>();
+    for (const other of others) {
+      const [lost, found] =
+        entry.side === 'lost' ? [entry, other] : [other, entry];
+      if (isCandidate(lost, found, this.windowDays)) {
+        pairs.set(`${lost.id}:${found.id}`, [lost, found]);
+      }
+    }
+
+    const created = await this.store.addCandidates(
+      [...pairs.values()].map(([lost, found]) => ({
+        lostReportId: lost.id,
+        foundItemId: found.id,
+      })),
+    );
+    const scored = await Promise.all(
+      created.map(async (candidate) => {
+        const [lost, found] = pairs.get(
+          `${candidate.lostReportId}:${candidate.foundItemId}`,
+        )!;
+        return { ...candidate, score: await this.scorer.score(lost, found) };
+      }),
+    );
+    await this.store.markProcessed(event.eventId);
+    return scored;
+  }
+}

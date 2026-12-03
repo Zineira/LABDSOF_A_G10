@@ -1,8 +1,10 @@
 # Reestimativa do Sprint B
 
-**Estado:** Em revisão · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-15
+**Estado:** Aceite · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-01
 
 Na review do Sprint A vimos que várias issues tinham muito menos pontos do que o trabalho que deram. Este documento propõe novos valores para o Sprint B, para cada um rever a sua fatia antes do planning.
+
+**Decisão (2026-12-01):** a equipa aceitou a coluna **Proposta**, que passou para o campo **Estimate** do Project, por isso a coluna **Dono** ficou por preencher. Os itens que não estavam nestas tabelas ficaram com RS-01 2, EN-12 1, EN-13 3, EN-14 3, EN-15 2 e EN-16 3, e o Sprint B soma 145 pontos. Depois disto, a EN-05, o EV-10 e a EN-08 passaram para o F3, para equilibrar as fatias ([team.md](../governance/team.md)): cada pessoa fica entre 27 e 32 pontos.
 
 ## Como fazer
 
