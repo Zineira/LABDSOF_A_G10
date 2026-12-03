@@ -57,7 +57,8 @@ model ProcessedEvent {
 
 // Aviso a um membro (US-17). Um por sugestão validada: a chave dedup_key impede que o
 // mesmo aviso saia duas vezes, mesmo que o evento chegue repetido. O assunto e o texto
-// ficam guardados para o centro de notificações (US-18) mostrar o mesmo que o email.
+// ficam guardados para o centro de notificações (US-18) mostrar o mesmo que o email,
+// mesmo que o email falhe.
 model Notification {
   id          String    @id @default(uuid()) @db.Uuid
   recipientId String    @map("recipient_id")
@@ -69,6 +70,7 @@ model Notification {
   attempts    Int       @default(0)
   createdAt   DateTime  @default(now()) @map("created_at")
   sentAt      DateTime? @map("sent_at")
+  readAt      DateTime? @map("read_at") // aberto no centro de notificações (US-18)
 
   @@index([recipientId, createdAt])
   @@map("notifications")
