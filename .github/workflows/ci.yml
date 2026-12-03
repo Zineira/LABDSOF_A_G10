@@ -73,6 +73,9 @@ jobs:
           curl --fail --silent -X POST http://localhost:3001/chat \
             -H 'Content-Type: application/json' \
             -d '{"message":"Perdi a minha mochila"}' | jq -e '.reply | length > 0'
+      # Backup, reposição numa base de dados à parte e comparação das linhas (EN-11, NFR-09).
+      - name: Ensaio da reposição do backup
+        run: docker compose run --rm --entrypoint sh db-backup /scripts/test-restore.sh
       - if: failure()
         run: docker compose logs
       - if: always()
