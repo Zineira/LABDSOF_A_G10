@@ -39,6 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <nav className="site-nav" aria-label="Portaria">
                 <Link href="/portaria/objetos">Inventário</Link>
                 <Link href="/portaria/objetos/novo">Registar objeto</Link>
+                <Link href="/portaria/sugestoes">Sugestões</Link>
               </nav>
             )}
             {user?.role === "MEMBER" && (
