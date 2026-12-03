@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { setupHttp } from '../src/setup-http.js';
+import { asUser } from './support/auth.js';
 
 // As métricas da api completa: contam os pedidos pela rota, nunca pelo ID que
 // vinha no URL (EN-06, T-13).
@@ -28,7 +29,10 @@ describe('Metrics (e2e)', () => {
 
   it('GET /metrics counts requests by route and never shows the id', async () => {
     const id = '00000000-0000-4000-8000-000000000000';
-    await request(app.getHttpServer()).get(`/lost-items/${id}`).expect(404);
+    await request(app.getHttpServer())
+      .get(`/lost-items/${id}`)
+      .set(asUser(app, 'member'))
+      .expect(404);
     await request(app.getHttpServer()).get('/health').expect(200);
 
     const res = await request(app.getHttpServer()).get('/metrics').expect(200);

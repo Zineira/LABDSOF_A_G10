@@ -4,6 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { AppLogger } from '../src/logging/app-logger.js';
 import { setupHttp } from '../src/setup-http.js';
+import { asUser } from './support/auth.js';
 
 // Segue um pedido pelos logs: o correlation ID volta na resposta e a linha do
 // pedido tem a rota, nunca o ID que vinha no URL (EN-05, NFR-02).
@@ -48,6 +49,7 @@ describe('Logging (e2e)', () => {
 
     const res = await request(app.getHttpServer())
       .get(`/lost-items/${id}`)
+      .set(asUser(app, 'member'))
       .set('x-correlation-id', 'e2e-trace-1')
       .expect(404);
 
@@ -78,6 +80,7 @@ describe('Logging (e2e)', () => {
   it('also follows a request whose JSON cannot be read', async () => {
     const res = await request(app.getHttpServer())
       .post('/lost-items')
+      .set(asUser(app, 'member'))
       .set('Content-Type', 'application/json')
       .set('x-correlation-id', 'e2e-bad-json')
       .send('{isto nao e json')

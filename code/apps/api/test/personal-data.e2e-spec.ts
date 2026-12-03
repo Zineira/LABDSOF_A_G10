@@ -11,6 +11,7 @@ import { MailService } from '../src/mail/mail.service.js';
 import { MatchNotificationsService } from '../src/notifications/match-notifications.service.js';
 import type { SuggestionValidated } from '../src/notifications/suggestion-validated.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { asUser } from './support/auth.js';
 
 // Dados pessoais fora dos logs, dos eventos e da dead-letter queue (T-13, NFR-02).
 //
@@ -105,20 +106,26 @@ describe('Personal data in logs and events (e2e, T-13)', () => {
     try {
       const created = await request(server)
         .post('/lost-items')
+        .set(asUser(app, 'member'))
         .send({ description, location: 'Bar do B', details })
         .expect(201);
       createdIds.push(created.body.id);
-      await request(server).get(`/lost-items/${created.body.id}`).expect(200);
+      await request(server)
+        .get(`/lost-items/${created.body.id}`)
+        .set(asUser(app, 'member'))
+        .expect(200);
 
       // Pedido inválido: o erro de validação não pode ir para o log com o corpo.
       await request(server)
         .post('/lost-items')
+        .set(asUser(app, 'member'))
         .send({ description, email: 'canario.t13@exemplo.pt' })
         .expect(400);
 
       // O assistente: com ou sem worker, a mensagem não vai para o log.
       await request(server)
         .post('/chat')
+        .set(asUser(app, 'member'))
         .send({ message: description, draft: { details } });
     } finally {
       output.restore();

@@ -1,29 +1,14 @@
-import {
-  createParamDecorator,
-  ExecutionContext,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-
-export const USER_ID_HEADER = 'x-user-id';
+import type { AuthUser } from './session-token.js';
 
 /**
- * O identificador de quem faz o pedido.
- *
- * PROVISÓRIO, até ao login (US-01, ADR-007): vem do header `X-User-Id`, que só o
- * servidor Next.js envia, porque o browser nunca fala diretamente com a api e a porta
- * da api não está exposta. A US-01 troca isto pelo utilizador do token assinado, sem
- * mudar os controladores que usam `@CurrentUserId()`.
- *
- * Sem identificador, responde 401: negado por omissão.
+ * O identificador de quem faz o pedido, tirado do token da sessão (US-01, ADR-007).
+ * O AuthGuard global já respondeu 401 a um pedido sem sessão, por isso aqui há sempre
+ * um utilizador, exceto num endpoint `@Public()`. Para o papel e o nome, usar
+ * `@CurrentUser()` (decorators.ts).
  */
 export const CurrentUserId = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): string => {
-    const request = context.switchToHttp().getRequest<Request>();
-    const userId = request.header(USER_ID_HEADER)?.trim();
-    if (!userId) {
-      throw new UnauthorizedException();
-    }
-    return userId;
-  },
+  (_data: unknown, context: ExecutionContext): string | undefined =>
+    context.switchToHttp().getRequest<Request & { user?: AuthUser }>().user?.id,
 );
