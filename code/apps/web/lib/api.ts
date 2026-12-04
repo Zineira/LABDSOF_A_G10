@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { LostForm } from "@/app/lost-form";
 import { type SessionUser, sessionToken } from "./session";
 
 // Só é usado no servidor Next.js: o browser nunca fala diretamente com a API.
@@ -17,13 +18,27 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
   return res;
 }
 
+export type LostReportStatus =
+  | "OPEN"
+  | "POSSIBLE_MATCH"
+  | "RESOLVED"
+  | "CANCELLED"
+  | "EXPIRED";
+
 export type LostItemReport = {
   id: string;
+  status: LostReportStatus;
   description: string;
+  /** Códigos de espaço (B201), só o edifício (B) ou texto livre. */
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: string; to: string } | null;
+  /** Local e hora em texto, só nos registos do assistente (até à US-05). */
   location: string | null;
   timeDescription: string | null;
   details: string | null;
   createdAt: string;
+  updatedAt: string;
 };
 
 /** O que o assistente já sabe do objeto. A web guarda-o e devolve-o a cada mensagem. */
@@ -58,14 +73,11 @@ export async function sendChatMessage(
   return res.json();
 }
 
-export async function createLostItem(
-  description: string,
-  location?: string,
-): Promise<LostItemReport> {
+export async function createLostItem(form: LostForm): Promise<LostItemReport> {
   const res = await apiFetch("/lost-items", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ description, location }),
+    body: JSON.stringify(form),
   });
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);

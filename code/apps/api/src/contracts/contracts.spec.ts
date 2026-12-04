@@ -4,7 +4,11 @@ import { Validator } from '@seriousme/openapi-schema-validator';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parse } from 'yaml';
-import { createEvent } from '../events/event.js';
+import type { AuthUser } from '../auth/session-token.js';
+import { createEvent, type DomainEvent } from '../events/event.js';
+import type { OutboxService } from '../events/outbox.service.js';
+import { LostItemsService } from '../lost-items/lost-items.service.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
 import type { SuggestionValidated } from '../notifications/suggestion-validated.js';
 
 // Testes de contrato (EN-07): os contratos em code/contracts são válidos e os eventos
@@ -84,6 +88,53 @@ describe('event contracts', () => {
     });
     const validate = validatorFor('SuggestionValidated');
     expect(validate(event), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it('the LostItemReported event built by the api meets the contract', async () => {
+    const events: DomainEvent[] = [];
+    const tx = {
+      lostItemReport: {
+        create: ({ data }: { data: Record<string, unknown> }) =>
+          Promise.resolve({
+            ...data,
+            id: '6f1f1c62-2d5e-4c8e-9f4a-3f0b6d7a8e01',
+            status: 'OPEN',
+            location: null,
+            timeDescription: null,
+            details: data.details ?? null,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          }),
+      },
+    };
+    const service = new LostItemsService(
+      {
+        $transaction: (work: (t: typeof tx) => Promise<unknown>) => work(tx),
+      } as unknown as PrismaService,
+      {
+        add: (_tx: unknown, event: DomainEvent) => {
+          events.push(event);
+          return Promise.resolve();
+        },
+      } as unknown as OutboxService,
+    );
+    const member = { id: 'user-1', role: 'MEMBER', name: 'Marta' } as AuthUser;
+
+    await service.create(
+      {
+        description: 'carregador branco',
+        details: 'tem um autocolante azul',
+        locations: ['B201', 'B202'],
+        approximateLocation: true,
+        lostFrom: '2026-12-03T13:00:00.000Z',
+        lostTo: '2026-12-03T17:00:00.000Z',
+      },
+      member,
+    );
+
+    const validate = validatorFor('LostItemReported');
+    expect(events).toHaveLength(1);
+    expect(validate(events[0]), JSON.stringify(validate.errors)).toBe(true);
   });
 });
 

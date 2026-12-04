@@ -7,7 +7,7 @@
     "dist"
   ],
   "scripts": {
-    "prebuild": "prisma generate",
+    "prebuild": "prisma generate --no-hints",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

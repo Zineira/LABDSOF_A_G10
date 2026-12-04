@@ -326,6 +326,45 @@ select:focus-visible {
   font-size: 14px;
 }
 
+/* Formulário da perda: horas e resumo antes de gravar (US-31) */
+
+.report-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.report-fields[hidden] {
+  display: none;
+}
+
+.report-form .time-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+}
+
+.report-form .time-range legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.report-form .time-range input {
+  width: auto;
+}
+
+.report-summary .record {
+  margin-top: 12px;
+}
+
+.report-summary .actions {
+  margin-top: 20px;
+}
+
 /* Registo */
 
 .record {

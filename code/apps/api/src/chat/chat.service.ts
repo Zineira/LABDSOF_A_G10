@@ -4,6 +4,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import type { AuthUser } from '../auth/session-token.js';
 import { FoundItemsService } from '../found-items/found-items.service.js';
 import { LostItemsService } from '../lost-items/lost-items.service.js';
 import { ChatMessageDto } from './dto/chat-message.dto.js';
@@ -20,7 +21,7 @@ export class ChatService {
     private readonly foundItems: FoundItemsService,
   ) {}
 
-  async send(dto: ChatMessageDto) {
+  async send(dto: ChatMessageDto, user: AuthUser) {
     let turn: WorkerTurn;
     try {
       turn = await this.worker.chat(dto.draft ?? {}, dto.message);
@@ -42,7 +43,7 @@ export class ChatService {
     const saved =
       kind === 'found'
         ? await this.foundItems.create(data)
-        : await this.lostItems.create(data);
+        : await this.lostItems.createFromChat(data, user);
 
     // O rascunho volta vazio: a mensagem seguinte começa um registo novo.
     return {

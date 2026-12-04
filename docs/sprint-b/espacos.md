@@ -19,7 +19,7 @@ flowchart LR
 - O header `X-Spaces-Source` da resposta diz se a lista veio do simulador (`live`) ou da cache (`cache`).
 - O `GET /spaces` é público (`@Public()`): a lista de salas não é informação sensível, e o formulário pede-a antes de haver sessão.
 
-**Local aproximado:** uma sala dá um local exato; só o edifício, ou mais do que uma sala, dá um local aproximado. Por agora, fica marcado no texto do local (por exemplo, "Bloco B (aproximado)"). O campo próprio entra com a US-31.
+**Local aproximado:** uma sala dá um local exato; só o edifício, mais do que uma sala, ou um local escrito em "Outro local" dão um local aproximado. A perda guarda os códigos em `locations` (`["B201", "B202"]`, ou `["B"]` só com o edifício) e a marca em `approximateLocation` (US-31), e é isso que vai no evento `LostItemReported` para a correspondência.
 
 | Variável | Onde | Para quê |
 |---|---|---|

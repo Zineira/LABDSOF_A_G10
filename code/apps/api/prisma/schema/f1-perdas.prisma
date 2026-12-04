@@ -1,14 +1,40 @@
 // F1 Perdas e acompanhamento (Lourenço).
 
-// Local, hora e detalhes são opcionais: o formulário só pede a descrição, o assistente pede tudo.
-model LostItemReport {
-  id              String   @id @default(uuid()) @db.Uuid
-  description     String
-  location        String?
-  timeDescription String?  @map("time_description")
-  details         String?
-  createdAt       DateTime @default(now()) @map("created_at")
+// Estados do doc 04. «Possível correspondência» só depois de o vigilante validar (US-14).
+enum LostReportStatus {
+  OPEN // à procura de correspondências
+  POSSIBLE_MATCH // sugestão validada: o dono vai ao balcão
+  RESOLVED // entregue ao dono
+  CANCELLED // o dono cancelou
+  EXPIRED // passou o prazo sem correspondência
 
+  @@schema("cases")
+}
+
+// Perda registada por um membro, pelo formulário (US-31) ou pelo assistente (US-05).
+model LostItemReport {
+  id                  String           @id @default(uuid()) @db.Uuid
+  // Quem perdeu. Vazio só nos registos do walking skeleton, de antes do login.
+  ownerId             String?          @map("owner_id") @db.Uuid
+  status              LostReportStatus @default(OPEN)
+  description         String
+  // Códigos de espaço do catálogo (B201), só o edifício (B) ou texto livre (US-30).
+  locations           String[]         @default([])
+  // Só o edifício, vários espaços ou texto livre: a correspondência dá-lhe menos peso.
+  approximateLocation Boolean          @default(false) @map("approximate_location")
+  // Intervalo em que a pessoa diz ter perdido o objeto.
+  lostFrom            DateTime?        @map("lost_from")
+  lostTo              DateTime?        @map("lost_to")
+  // Local e hora em texto, como o assistente os recolhe. Saem com a US-05, quando o
+  // assistente passar a dar os mesmos campos do formulário.
+  location            String?
+  timeDescription     String?          @map("time_description")
+  // O que a pessoa acrescenta para descrever o objeto (cor, marca, autocolantes).
+  details             String?
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @default(now()) @updatedAt @map("updated_at")
+
+  @@index([ownerId, createdAt])
   @@map("lost_item_reports")
   @@schema("cases")
 }
