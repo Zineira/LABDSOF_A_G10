@@ -1,4 +1,6 @@
 import { Draft, Field, Kind } from './draft.js';
+import { formatInterval, type Interval } from './when.js';
+import { formatPlace, type Place } from './where.js';
 
 // Perguntas fixas: usadas sempre nos campos simples e, sem modelo, também nos detalhes.
 export function question(field: Field, draft: Draft): string {
@@ -31,15 +33,35 @@ export function privacyNote(kind: Kind | undefined): string {
     : 'Estes detalhes servem para confirmar, mais tarde, que o objeto é teu.';
 }
 
-export function summary(draft: Draft): string {
+/** Quando a hora da perda não se percebe: volta a perguntar, com exemplos. */
+export const TIME_AGAIN =
+  'Não consegui perceber quando foi. Diz o dia e, se souberes, a hora, por exemplo «hoje», «ontem à tarde» ou «30/11 às 14h». Se não souberes, diz «não sei».';
+
+/** O resumo que a pessoa confirma antes de gravar (US-05). */
+export function confirmation(
+  draft: Draft,
+  lost?: { place: Place; when: Interval },
+): string {
   const lines = [
     `Objeto: ${draft.description}`,
-    `Local: ${draft.location}`,
-    `Quando: ${draft.timeDescription}`,
+    `Local: ${lost ? formatPlace(lost.place) : draft.location}`,
+    `Quando: ${lost ? formatInterval(lost.when) : draft.timeDescription}`,
     `Detalhes (privados): ${draft.details}`,
   ].join('\n');
+  const intro =
+    draft.kind === 'found'
+      ? 'Confirma o objeto encontrado:'
+      : 'Confirma a tua perda:';
+  return `${intro}\n${lines}\nEstá certo? Responde «sim» para registar, ou diz o que queres mudar.`;
+}
+
+export const CORRECTION_HELP =
+  'Diz o que queres mudar, por exemplo «foi na B202» ou «foi ontem à tarde». Se estiver tudo certo, responde «sim».';
+
+/** Depois de a pessoa confirmar. */
+export function done(draft: Draft): string {
   const another = 'Se quiseres registar outro objeto, é só dizer.';
   return draft.kind === 'found'
-    ? `Obrigado! Registei o objeto encontrado:\n${lines}\nSe ainda o tiveres contigo, entrega-o na portaria. ${another}`
-    : `Obrigado! Registei a tua perda:\n${lines}\n${another}`;
+    ? `Obrigado! Registei o objeto encontrado. Se ainda o tiveres contigo, entrega-o na portaria. ${another}`
+    : `Obrigado! Registei a tua perda. Vês o estado dela em «As minhas perdas». ${another}`;
 }

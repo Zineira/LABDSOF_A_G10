@@ -14,14 +14,6 @@ import { CreateLostItemDto } from './dto/create-lost-item.dto.js';
 import type { SuggestionValidated } from '../notifications/suggestion-validated.js';
 import type { LostItemReported } from './lost-item-reported.js';
 
-/** O que o assistente recolhe, em texto (walking skeleton). Muda com a US-05. */
-export type ChatLostItem = {
-  description: string;
-  location?: string;
-  timeDescription?: string;
-  details?: string;
-};
-
 const ROW = {
   id: true,
   status: true,
@@ -158,12 +150,16 @@ export class LostItemsService {
   ) {}
 
   /**
-   * Perda registada pelo formulário (US-31): grava-a, em nome de quem tem a sessão, e
+   * Perda registada pelo formulário (US-31) ou pelo assistente (US-05): grava-a, em nome de quem tem a sessão, e
    * publica `LostItemReported` na mesma transação (outbox), para a correspondência.
    * O evento não leva o dono, e o texto vai sem os dados pessoais que se reconhecem
    * (emails, telefones, IBAN), como no worker (T-13, NFR-02).
    */
-  async create(dto: CreateLostItemDto, owner: AuthUser): Promise<LostItemView> {
+  async create(
+    dto: CreateLostItemDto,
+    owner: AuthUser,
+    said: { location?: string; timeDescription?: string } = {},
+  ): Promise<LostItemView> {
     const lostFrom = new Date(dto.lostFrom);
     const lostTo = new Date(dto.lostTo);
     if (lostFrom.getTime() > lostTo.getTime()) {
@@ -190,6 +186,9 @@ export class LostItemsService {
           lostFrom,
           lostTo,
           details: dto.details,
+          // Pelo assistente, também o local e a hora como a pessoa os disse (US-05).
+          location: said.location,
+          timeDescription: said.timeDescription,
         },
         select: ROW,
       });
@@ -215,21 +214,6 @@ export class LostItemsService {
     // Só o ID no log: a descrição fica fora (NFR-02).
     this.logger.log(`Perda ${report.id} registada`);
     return report;
-  }
-
-  /**
-   * Perda registada pelo assistente (walking skeleton): local e hora em texto, por isso
-   * ainda não vai para a correspondência. A US-05 passa-a a usar o `create`.
-   */
-  async createFromChat(
-    data: ChatLostItem,
-    owner: AuthUser,
-  ): Promise<LostItemView> {
-    const created = await this.prisma.lostItemReport.create({
-      data: { ...data, ownerId: owner.id },
-      select: ROW,
-    });
-    return toView(created);
   }
 
   /** Um registo, para quem o pode ver: o dono, o vigilante e o administrador. */
