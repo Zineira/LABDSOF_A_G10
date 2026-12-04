@@ -159,11 +159,17 @@ describe('api contract (e2e)', () => {
       },
       complete: true,
       usedAi: false,
+      report: {
+        locations: ['biblioteca'],
+        approximateLocation: true,
+        lostFrom: '2026-12-03T00:00:00.000Z',
+        lostTo: '2026-12-03T23:59:00.000Z',
+      },
     });
     const last = await request(app.getHttpServer())
       .post('/chat')
       .set(asUser(app, 'member'))
-      .send({ message: 'preto' })
+      .send({ message: 'sim' })
       .expect(200);
     createdIds.push(last.body.saved.id);
     expectSchema(last.body, 'ChatReply');

@@ -193,25 +193,25 @@ describe('LostItemsService', () => {
     });
   });
 
-  describe('createFromChat', () => {
-    it('stores the report for the member without publishing an event', async () => {
-      const { service, prisma, outbox } = setup();
+  describe('create from the assistant (US-05)', () => {
+    it('also keeps the place and the time as the person said them, and publishes the event', async () => {
+      const { service, tx, outbox } = setup();
 
-      await service.createFromChat(
-        {
-          description: 'casaco',
-          location: 'biblioteca',
-          timeDescription: 'ontem',
-        },
-        member,
-      );
+      await service.create(form(), member, {
+        location: 'na sala B201',
+        timeDescription: 'ontem à tarde',
+      });
 
-      expect(prisma.lostItemReport.create).toHaveBeenCalledWith(
+      expect(tx.lostItemReport.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ ownerId: member.id }),
+          data: expect.objectContaining({
+            ownerId: member.id,
+            location: 'na sala B201',
+            timeDescription: 'ontem à tarde',
+          }),
         }),
       );
-      expect(outbox.add).not.toHaveBeenCalled();
+      expect(outbox.add).toHaveBeenCalledTimes(1);
     });
   });
 

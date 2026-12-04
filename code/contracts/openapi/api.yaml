@@ -132,12 +132,12 @@ components:
         status: { $ref: '#/components/schemas/LostReportStatus' }
         description: { type: string }
         locations:
-          description: Vazio nos registos do assistente, até à US-05.
+          description: Vazio só nos registos antigos do assistente, de antes da US-05.
           type: array
           items: { type: string }
         approximateLocation: { type: boolean }
         lostBetween:
-          description: Vazio nos registos do assistente, até à US-05.
+          description: Vazio só nos registos antigos do assistente, de antes da US-05.
           oneOf:
             - type: 'null'
             - type: object
@@ -147,10 +147,10 @@ components:
                 to: { type: string, format: date-time }
               additionalProperties: false
         location:
-          description: Local em texto, só nos registos do assistente, até à US-05.
+          description: O local como a pessoa o disse ao assistente. Vazio no formulário.
           type: [string, 'null']
         timeDescription:
-          description: Hora em texto, só nos registos do assistente, até à US-05.
+          description: A hora como a pessoa a disse ao assistente. Vazio no formulário.
           type: [string, 'null']
         details: { type: [string, 'null'] }
         createdAt: { type: string, format: date-time }
@@ -185,7 +185,9 @@ components:
         location: { type: string, minLength: 1 }
         timeDescription: { type: string, minLength: 1 }
         details: { type: string, minLength: 1 }
-        asking: { enum: [kind, description, location, timeDescription, details] }
+        asking:
+          description: A última pergunta do assistente; `confirm` é o resumo antes de gravar (US-05).
+          enum: [kind, description, location, timeDescription, details, confirm]
       additionalProperties: false
     ChatMessage:
       type: object

@@ -22,7 +22,9 @@ components:
         location: { type: string, minLength: 1, maxLength: 500 }
         timeDescription: { type: string, minLength: 1, maxLength: 500 }
         details: { type: string, minLength: 1, maxLength: 500 }
-        asking: { enum: [kind, description, location, timeDescription, details] }
+        asking:
+          description: A última pergunta; `confirm` é o resumo antes de gravar (US-05).
+          enum: [kind, description, location, timeDescription, details, confirm]
       additionalProperties: false
     ChatTurnRequest:
       type: object
@@ -38,8 +40,23 @@ components:
         reply: { type: string }
         draft: { $ref: '#/components/schemas/Draft' }
         complete:
-          description: Todos os campos preenchidos; a api pode gravar o registo.
+          description: A pessoa confirmou o resumo; a api pode gravar o registo.
           type: boolean
+        report:
+          description: |
+            Só numa perda confirmada: o local e a hora como o formulário os dá (US-05, US-31).
+            A api grava a perda com estes campos e publica `LostItemReported`.
+          type: object
+          required: [locations, approximateLocation, lostFrom, lostTo]
+          properties:
+            locations:
+              type: array
+              minItems: 1
+              items: { type: string, minLength: 1, maxLength: 200 }
+            approximateLocation: { type: boolean }
+            lostFrom: { type: string, format: date-time }
+            lostTo: { type: string, format: date-time }
+          additionalProperties: false
         usedAi:
           description: O modelo foi usado nesta mensagem. Falso no modo degradado (perguntas fixas).
           type: boolean
