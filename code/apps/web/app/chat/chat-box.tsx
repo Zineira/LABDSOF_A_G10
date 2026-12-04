@@ -47,11 +47,12 @@ export function ChatBox() {
         setError(result.error);
         return;
       }
-      setDraft(result.draft);
-      // A última mensagem (os detalhes) nunca passa pelo modelo, por isso não diz nada sobre ele.
-      if (!result.saved) {
+      // Os detalhes e o «sim» do resumo nunca passam pelo modelo, por isso não dizem
+      // nada sobre ele.
+      if (draft.asking !== "details" && draft.asking !== "confirm") {
         setAiDown(!result.usedAi);
       }
+      setDraft(result.draft);
       setMessages((current) => [
         ...current,
         {

@@ -365,6 +365,57 @@ select:focus-visible {
   margin-top: 20px;
 }
 
+/* As minhas perdas (US-06) */
+
+.lost-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.lost-list li {
+  display: grid;
+  gap: 4px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lost-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.lost-description {
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.lost-status {
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status-POSSIBLE_MATCH .lost-status {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+.lost-meta {
+  color: var(--faint);
+  font: 12px/1.5 var(--mono);
+}
+
+.lost-next {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--outline);
+}
+
 /* Registo */
 
 .record {
