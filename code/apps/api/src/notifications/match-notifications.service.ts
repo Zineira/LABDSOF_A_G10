@@ -119,6 +119,9 @@ export class MatchNotificationsService implements OnModuleInit {
     userId: string,
   ): Promise<boolean> {
     // Compara como texto: até a perda ter dono (US-01), o id pode não ser um UUID.
+    // Assim o Postgres não usa a chave primária e percorre a tabela toda.
+    // TODO(#31): com a US-01, o userId passa a ser sempre UUID; trocar por
+    // `id = ${userId}::uuid`.
     const [user] = await tx.$queryRaw<{ email_notifications: boolean }[]>`
       SELECT email_notifications FROM cases.users WHERE id::text = ${userId}`;
     return user?.email_notifications ?? true;
