@@ -436,5 +436,6 @@ export async function decideMatchSuggestion(
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
   }
-  return res.json();
+  // A rejeição responde 204, sem corpo.
+  return decision === "reject" ? { id, status: "REJECTED" } : res.json();
 }

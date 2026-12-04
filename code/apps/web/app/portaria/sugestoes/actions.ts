@@ -15,8 +15,14 @@ export async function decide(
   formData: FormData,
 ): Promise<DecisionState> {
   const id = String(formData.get("id") ?? "");
-  const decision = formData.get("decision") === "reject" ? "reject" : "validate";
+  const decision =
+    formData.get("decision") === "reject" ? "reject" : "validate";
   const reason = String(formData.get("reason") ?? "").trim() || undefined;
+  if (decision === "reject" && !reason) {
+    return {
+      error: "Diz porque não corresponde: ajuda a melhorar as sugestões.",
+    };
+  }
   try {
     const result = await decideMatchSuggestion(id, decision, reason);
     if ("error" in result) {

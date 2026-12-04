@@ -33,12 +33,12 @@ export class SuggestionsController {
   }
 
   @Post(':id/reject')
-  @HttpCode(200)
-  reject(
+  @HttpCode(204)
+  async reject(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RejectSuggestionDto,
     @CurrentUser() user: AuthUser,
-  ) {
-    return this.suggestions.reject(id, user, dto.reason);
+  ): Promise<void> {
+    await this.suggestions.reject(id, user, dto.reason);
   }
 }

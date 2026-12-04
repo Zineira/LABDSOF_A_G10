@@ -227,13 +227,13 @@ export class SuggestionsService implements OnModuleInit {
   async reject(
     id: string,
     guard: AuthUser,
-    reason?: string,
+    reason: string,
   ): Promise<SuggestionDecision> {
     return this.prisma.$transaction(async (tx) => {
       await this.proposed(tx, id);
       await this.decide(tx, id, {
         status: 'REJECTED',
-        rejectionReason: reason?.trim() || null,
+        rejectionReason: reason.trim(),
         decidedById: guard.id,
         decidedAt: new Date(),
       });
@@ -244,9 +244,12 @@ export class SuggestionsService implements OnModuleInit {
 
   private async proposed(tx: Prisma.TransactionClient, id: string) {
     const suggestion = await tx.matchSuggestion.findUnique({ where: { id } });
-    if (!suggestion) throw new NotFoundException(`Sugestão ${id} não encontrada`);
+    if (!suggestion)
+      throw new NotFoundException(`Sugestão ${id} não encontrada`);
     if (suggestion.status !== 'PROPOSED')
-      throw new ConflictException(`A sugestão já foi decidida (${suggestion.status})`);
+      throw new ConflictException(
+        `A sugestão já foi decidida (${suggestion.status})`,
+      );
     return suggestion;
   }
 

@@ -1,9 +1,16 @@
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class RejectSuggestionDto {
-  /** Porque não corresponde; fica para a avaliação da IA (EV-02). Sem dados pessoais. */
-  @IsOptional()
+  /**
+   * Porque não corresponde. É obrigatório (contrato do EN-07), porque é o que diz à
+   * avaliação da IA onde ela errou (EV-02). Sem dados pessoais.
+   */
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString()
-  @MaxLength(300)
-  reason?: string;
+  @IsNotEmpty()
+  @MaxLength(500)
+  reason!: string;
 }

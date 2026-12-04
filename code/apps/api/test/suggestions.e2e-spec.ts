@@ -53,7 +53,8 @@ describe('Match suggestions (e2e)', () => {
         value,
         origin: 'RULES',
         version: 'rules-v1',
-        explanation: 'mesma categoria; mesma sala; palavras em comum: carregador, branco',
+        explanation:
+          'mesma categoria; mesma sala; palavras em comum: carregador, branco',
       },
     });
   }
@@ -102,8 +103,15 @@ describe('Match suggestions (e2e)', () => {
     expect(view).toMatchObject({
       score: { value: 0.8, origin: 'RULES', version: 'rules-v1' },
       withoutAi: true,
-      lostReport: { description: 'Carregador branco de portátil', location: 'B201' },
-      foundItem: { id: found, dropOffPoint: 'Bloco B', category: 'carregadores' },
+      lostReport: {
+        description: 'Carregador branco de portátil',
+        location: 'B201',
+      },
+      foundItem: {
+        id: found,
+        dropOffPoint: 'Bloco B',
+        category: 'carregadores',
+      },
     });
     const text = JSON.stringify(view);
     expect(text).not.toContain('Autocolante azul');
@@ -111,7 +119,10 @@ describe('Match suggestions (e2e)', () => {
   });
 
   it('does not show the queue to members (403)', async () => {
-    await api().get('/match-suggestions').set(asUser(app, 'member')).expect(403);
+    await api()
+      .get('/match-suggestions')
+      .set(asUser(app, 'member'))
+      .expect(403);
   });
 
   it('records the same pair only once', async () => {
@@ -156,7 +167,9 @@ describe('Match suggestions (e2e)', () => {
       caseCode: res.body.caseCode,
       dropOffPoint: { name: 'Bloco B', openingHours: expect.any(String) },
     });
-    const stored = await prisma.matchSuggestion.findUniqueOrThrow({ where: { id } });
+    const stored = await prisma.matchSuggestion.findUniqueOrThrow({
+      where: { id },
+    });
     expect(stored.decidedById).toBe(TEST_USERS.guard.id);
   });
 
@@ -166,9 +179,19 @@ describe('Match suggestions (e2e)', () => {
     await suggestions.record(suggested(lost, found));
     const id = await idOf(lost, found);
 
-    await api().post(`/match-suggestions/${id}/validate`).set(asUser(app, 'guard')).expect(200);
-    await api().post(`/match-suggestions/${id}/validate`).set(asUser(app, 'guard')).expect(409);
-    await api().post(`/match-suggestions/${id}/reject`).set(asUser(app, 'guard')).expect(409);
+    await api()
+      .post(`/match-suggestions/${id}/validate`)
+      .set(asUser(app, 'guard'))
+      .expect(200);
+    await api()
+      .post(`/match-suggestions/${id}/validate`)
+      .set(asUser(app, 'guard'))
+      .expect(409);
+    await api()
+      .post(`/match-suggestions/${id}/reject`)
+      .set(asUser(app, 'guard'))
+      .send({ reason: 'Cor diferente' })
+      .expect(409);
   });
 
   it('only one owner is told per found item', async () => {
@@ -188,23 +211,52 @@ describe('Match suggestions (e2e)', () => {
       .expect(409);
   });
 
+  it('rejecting needs a reason', async () => {
+    const lost = await lostReport();
+    const found = await foundItem();
+    await suggestions.record(suggested(lost, found));
+    const id = await idOf(lost, found);
+
+    for (const body of [{}, { reason: '   ' }, { reason: 'x'.repeat(501) }]) {
+      await api()
+        .post(`/match-suggestions/${id}/reject`)
+        .set(asUser(app, 'guard'))
+        .send(body)
+        .expect(400);
+    }
+    const stored = await prisma.matchSuggestion.findUniqueOrThrow({
+      where: { id },
+    });
+    expect(stored.status).toBe('PROPOSED');
+  });
+
   it('rejecting keeps the reason for the AI evaluation and tells no one', async () => {
     const lost = await lostReport();
     const found = await foundItem();
     await suggestions.record(suggested(lost, found));
     const id = await idOf(lost, found);
-    const before = await prisma.outboxEvent.count({ where: { type: 'SuggestionValidated' } });
+    const before = await prisma.outboxEvent.count({
+      where: { type: 'SuggestionValidated' },
+    });
 
     await api()
       .post(`/match-suggestions/${id}/reject`)
       .set(asUser(app, 'guard'))
       .send({ reason: 'Cor diferente' })
-      .expect(200)
-      .expect({ id, status: 'REJECTED' });
+      .expect(204);
 
-    const stored = await prisma.matchSuggestion.findUniqueOrThrow({ where: { id } });
-    expect(stored).toMatchObject({ status: 'REJECTED', rejectionReason: 'Cor diferente' });
-    expect(await prisma.outboxEvent.count({ where: { type: 'SuggestionValidated' } })).toBe(before);
+    const stored = await prisma.matchSuggestion.findUniqueOrThrow({
+      where: { id },
+    });
+    expect(stored).toMatchObject({
+      status: 'REJECTED',
+      rejectionReason: 'Cor diferente',
+    });
+    expect(
+      await prisma.outboxEvent.count({
+        where: { type: 'SuggestionValidated' },
+      }),
+    ).toBe(before);
   });
 
   it('answers 404 for an unknown suggestion', async () => {

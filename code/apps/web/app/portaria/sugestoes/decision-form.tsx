@@ -19,19 +19,22 @@ export function DecisionForm({ id }: { id: string }) {
     );
   }
   if (state.rejected) {
-    return <p role="status">Marcada como «não corresponde». Ninguém é avisado.</p>;
+    return (
+      <p role="status">Marcada como «não corresponde». Ninguém é avisado.</p>
+    );
   }
 
   return (
     <form action={action} className="decision">
       <input type="hidden" name="id" value={id} />
       <label htmlFor={`reason-${id}`}>
-        Porque não corresponde? <span className="muted">(opcional)</span>
+        Porque não corresponde?{" "}
+        <span className="muted">(só para rejeitar)</span>
       </label>
       <input
         id={`reason-${id}`}
         name="reason"
-        maxLength={300}
+        maxLength={500}
         placeholder="Por exemplo: cor diferente"
       />
       {state.error && (
