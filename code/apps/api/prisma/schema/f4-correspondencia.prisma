@@ -1,0 +1,36 @@
+// F4 Correspondência e IA (Henrique).
+
+// Estado de uma sugestão (doc 04). Só o vigilante a vê e decide (US-12, US-14).
+enum SuggestionStatus {
+  PROPOSED // à espera do vigilante
+  VALIDATED // validada: o dono é avisado (US-17) e o caso tem código
+  REJECTED // "não corresponde"; fica como dado para a avaliação (EV-02)
+  OBSOLETE // a perda foi cancelada ou o objeto já não está em custódia (Sprint C)
+
+  @@schema("cases")
+}
+
+// Sugestão de correspondência vinda do worker (`MatchSuggested`). Sem chaves estrangeiras
+// para as tabelas do F1 e do F2: lê-se pelos serviços deles (regra 4 das fatias).
+model MatchSuggestion {
+  id              String           @id @default(uuid()) @db.Uuid
+  lostReportId    String           @map("lost_report_id") @db.Uuid
+  foundItemId     String           @map("found_item_id") @db.Uuid
+  // Pontuação entre 0 e 1, com a origem (AI ou RULES) e a versão (doc 11, proveniência).
+  scoreValue      Float            @map("score_value")
+  scoreOrigin     String           @map("score_origin")
+  scoreVersion    String           @map("score_version")
+  explanation     String
+  status          SuggestionStatus @default(PROPOSED)
+  // Gerado na validação; a pessoa mostra-o no balcão (US-20).
+  caseCode        String?          @unique @map("case_code")
+  rejectionReason String?          @map("rejection_reason")
+  decidedById     String?          @map("decided_by_id") @db.Uuid
+  decidedAt       DateTime?        @map("decided_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  @@unique([lostReportId, foundItemId])
+  @@index([status, createdAt])
+  @@map("match_suggestions")
+  @@schema("cases")
+}

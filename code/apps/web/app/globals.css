@@ -844,3 +844,29 @@ select:focus-visible {
 .preferences-form .button {
   justify-self: start;
 }
+
+/* Fila de sugestões do vigilante (US-12.2, US-14). */
+.suggestions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.suggestion {
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+
+.suggestion-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.decision {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
