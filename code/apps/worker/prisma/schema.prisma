@@ -1,0 +1,52 @@
+// Base de dados do worker (EN-14, ADR-004): só o schema `matching`. O worker nunca lê
+// nem escreve no schema `cases`, que é da api. Convenções em docs/sprint-b/base-de-dados.md.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["matching"]
+}
+
+// Cópia de uma perda ou de um objeto encontrado, só com os campos públicos dos eventos
+// (US-12.1). Nunca a identidade do dono nem os detalhes privados (US-15, NFR-02).
+model ProjectionEntry {
+  side                String // lost ou found
+  id                  String   @db.Uuid
+  category            String?
+  description         String
+  locations           String[] @default([])
+  approximateLocation Boolean  @default(false) @map("approximate_location")
+  dateFrom            DateTime @map("date_from")
+  dateTo              DateTime @map("date_to")
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@id([side, id])
+  @@map("projection_entries")
+  @@schema("matching")
+}
+
+// Par (perda, objeto) já pontuado e publicado: não volta a ser sugerido (US-12.1).
+model Candidate {
+  lostReportId String   @map("lost_report_id") @db.Uuid
+  foundItemId  String   @map("found_item_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@id([lostReportId, foundItemId])
+  @@map("candidates")
+  @@schema("matching")
+}
+
+// Eventos já tratados pela correspondência, para ignorar repetidos (ADR-005).
+model ProcessedEvent {
+  eventId     String   @id @map("event_id") @db.Uuid
+  processedAt DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+  @@schema("matching")
+}
