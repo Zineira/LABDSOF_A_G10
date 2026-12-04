@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lostfound.local/contracts/events/LostItemReported.v1.schema.json",
+  "title": "LostItemReported (v1)",
+  "description": "Um membro registou uma perda (US-05, US-31). Publicado pela api (F1), pelo outbox, na mesma transação do registo. Consumido pelo worker para a correspondência (F4). Não leva o dono: o worker nunca sabe quem perdeu.",
+  "x-producer": "api · F1",
+  "x-consumers": ["worker.matching · F4"],
+  "allOf": [{ "$ref": "envelope.v1.schema.json" }],
+  "type": "object",
+  "required": ["type", "lostReportId", "description", "locations", "approximateLocation", "lostBetween"],
+  "properties": {
+    "type": { "const": "LostItemReported" },
+    "lostReportId": { "type": "string", "format": "uuid" },
+    "category": {
+      "description": "Categoria, se a pessoa a indicou ou o assistente a deduziu.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "O que a pessoa disse que perdeu.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "additionalDescription": {
+      "description": "O que a pessoa acrescentou na pergunta dos detalhes (cor, marca, autocolantes). Entra na correspondência, mas não é um detalhe privado do objeto encontrado (doc 04).",
+      "type": "string",
+      "maxLength": 500
+    },
+    "locations": {
+      "description": "Códigos de espaço do catálogo (por exemplo \"B201\") ou texto livre, se o catálogo falhar (US-30).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "approximateLocation": {
+      "description": "A pessoa indicou só o edifício ou vários espaços (US-30). A correspondência dá-lhe menos peso (US-13).",
+      "type": "boolean"
+    },
+    "lostBetween": {
+      "description": "Intervalo em que a pessoa diz ter perdido o objeto.",
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false,
+  "examples": [
+    {
+      "type": "LostItemReported",
+      "eventId": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+      "occurredAt": "2026-12-03T14:05:00.000Z",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+      "lostReportId": "6f1f1c62-2d5e-4c8e-9f4a-3f0b6d7a8e01",
+      "category": "carregadores",
+      "description": "carregador branco de portátil",
+      "additionalDescription": "tem um autocolante azul",
+      "locations": ["B201"],
+      "approximateLocation": false,
+      "lostBetween": { "from": "2026-12-03T13:00:00.000Z", "to": "2026-12-03T17:00:00.000Z" }
+    }
+  ]
+}

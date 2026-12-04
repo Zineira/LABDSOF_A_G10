@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lostfound.local/contracts/events/SuggestionValidated.v1.schema.json",
+  "title": "SuggestionValidated (v1)",
+  "description": "O vigilante validou uma sugestão e foi gerado o código do caso (US-14). Publicado pela api (F4), pelo outbox. Consumido pelas notificações (F5), que avisam o dono (US-17). Os campos seguem a proposta da F5 no #168. O email do dono procura-se pelo lostReportId: não viaja no evento (T-13).",
+  "x-producer": "api · F4",
+  "x-consumers": ["api.notifications · F5"],
+  "allOf": [{ "$ref": "envelope.v1.schema.json" }],
+  "type": "object",
+  "required": ["type", "suggestionId", "lostReportId", "foundItemId", "caseCode", "dropOffPoint"],
+  "properties": {
+    "type": { "const": "SuggestionValidated" },
+    "suggestionId": { "type": "string", "minLength": 1 },
+    "lostReportId": { "type": "string", "minLength": 1 },
+    "foundItemId": { "type": "string", "minLength": 1 },
+    "caseCode": {
+      "description": "Gerado na validação, no formato CASO- seguido de 6 caracteres. A pessoa mostra-o no balcão (US-20).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "dropOffPoint": {
+      "description": "Onde o objeto está em custódia e quando se pode lá ir. É informação pública (US-32).",
+      "type": "object",
+      "required": ["name", "openingHours"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "openingHours": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false,
+  "examples": [
+    {
+      "type": "SuggestionValidated",
+      "eventId": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+      "occurredAt": "2026-12-04T09:15:00.000Z",
+      "correlationId": "c0ffee00-0000-4000-8000-000000000002",
+      "suggestionId": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+      "lostReportId": "6f1f1c62-2d5e-4c8e-9f4a-3f0b6d7a8e01",
+      "foundItemId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "caseCode": "CASO-K7Q4MZ",
+      "dropOffPoint": { "name": "Portaria H", "openingHours": "dias úteis, 8h–20h" }
+    }
+  ]
+}
