@@ -341,6 +341,65 @@ export async function listFoundItems(
   return res.json();
 }
 
+/** A perda como o vigilante a vê no balcão. `owner` fica `null` até a perda ter dono. */
+export type DeskLostReport = {
+  id: string;
+  description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: string; to: string } | null;
+  location: string | null;
+  timeDescription: string | null;
+  details: string | null;
+  createdAt: string;
+  owner: { name: string } | null;
+};
+
+/** O caso aberto no balcão (US-20). Sem aviso, não tem código, sugestão nem perda. */
+export type DeskCase = {
+  caseCode: string | null;
+  suggestionId: string | null;
+  withoutNotice: boolean;
+  lostReport: DeskLostReport | null;
+  foundItem: FoundItem & { version: number };
+  questions: string[];
+};
+
+/** O caso, `"not-found"` se não existir, ou `"forbidden"` se quem pede não for vigilante. */
+export type DeskCaseResult = DeskCase | "not-found" | "forbidden";
+
+async function readCase(res: Response): Promise<DeskCaseResult> {
+  if (res.status === 403) {
+    return "forbidden";
+  }
+  if (res.status === 404 || res.status === 400) {
+    return "not-found";
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Abre o caso pelo código que vem no aviso (US-20). */
+export async function getCase(caseCode: string): Promise<DeskCaseResult> {
+  const res = await apiFetch(`/cases/${encodeURIComponent(caseCode)}`, {
+    cache: "no-store",
+  });
+  return readCase(res);
+}
+
+/** Abre o caso sem aviso, a partir de um objeto do inventário (US-20). */
+export async function getCaseWithoutNotice(
+  foundItemId: string,
+): Promise<DeskCaseResult> {
+  const res = await apiFetch(
+    `/cases/without-notice/${encodeURIComponent(foundItemId)}`,
+    { cache: "no-store" },
+  );
+  return readCase(res);
+}
+
 export async function getFoundItem(id: string): Promise<FoundItem | null> {
   const res = await apiFetch(`/found-items/${encodeURIComponent(id)}`);
   if (res.status === 404 || res.status === 400 || res.status === 403) {

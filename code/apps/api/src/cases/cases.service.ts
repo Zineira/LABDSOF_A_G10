@@ -1,0 +1,121 @@
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type { AuthUser } from '../auth/session-token.js';
+import {
+  type FoundItemForGuard,
+  FoundItemsService,
+} from '../found-items/found-items.service.js';
+import { LostItemsService } from '../lost-items/lost-items.service.js';
+import {
+  type LostReportOwner,
+  LostReportOwners,
+} from './lost-report-owners.js';
+import { suggestedQuestions } from './questions.js';
+import { ValidatedSuggestions } from './validated-suggestions.js';
+
+/** A perda como o vigilante a vê no balcão: com a identidade do dono (regra 6). */
+export type DeskLostReport = {
+  id: string;
+  description: string;
+  /** Do formulário (US-31): códigos de espaço, só o edifício ou texto livre. */
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: Date; to: Date } | null;
+  /** Do assistente, que ainda guarda o local e a hora em texto. */
+  location: string | null;
+  timeDescription: string | null;
+  details: string | null;
+  createdAt: Date;
+  owner: LostReportOwner | null;
+};
+
+/**
+ * O caso aberto no balcão (US-20). Com aviso, vem do código do caso; sem aviso, de um
+ * objeto do inventário, e não tem código, sugestão nem perda.
+ */
+export type DeskCase = {
+  caseCode: string | null;
+  suggestionId: string | null;
+  withoutNotice: boolean;
+  lostReport: DeskLostReport | null;
+  foundItem: FoundItemForGuard;
+  questions: string[];
+};
+
+/**
+ * Abre o caso no balcão (US-20, balcao.md). Só lê: o objeto só passa a «Em confirmação»
+ * quando o vigilante aprova a posse (US-21), por isso abrir ou recarregar o caso não
+ * muda nada.
+ */
+@Injectable()
+export class CasesService {
+  private readonly logger = new Logger(CasesService.name);
+
+  constructor(
+    private readonly suggestions: ValidatedSuggestions,
+    private readonly owners: LostReportOwners,
+    private readonly lostItems: LostItemsService,
+    private readonly foundItems: FoundItemsService,
+  ) {}
+
+  /** Com aviso: a pessoa mostra o código do caso que recebeu (US-17). */
+  async open(caseCode: string, guard: AuthUser): Promise<DeskCase> {
+    const suggestion = await this.suggestions.findByCaseCode(caseCode);
+    if (!suggestion) {
+      throw new NotFoundException('Não há nenhum caso com esse código');
+    }
+    const [lostReport, foundItem] = await Promise.all([
+      this.lostReport(suggestion.lostReportId),
+      this.foundItems.findForGuard(suggestion.foundItemId),
+    ]);
+    // Só IDs no log: é o registo provisório até à auditoria (US-03, Sprint C).
+    this.logger.log(
+      `Caso aberto no balcão pelo vigilante ${guard.id}: objeto ${foundItem.id}, sugestão ${suggestion.suggestionId}`,
+    );
+    return {
+      caseCode: suggestion.caseCode,
+      suggestionId: suggestion.suggestionId,
+      withoutNotice: false,
+      lostReport,
+      foundItem,
+      questions: suggestedQuestions(foundItem.privateDetails),
+    };
+  }
+
+  /** Sem aviso: o vigilante procura o objeto no inventário a partir do que a pessoa descreve. */
+  async openWithoutNotice(
+    foundItemId: string,
+    guard: AuthUser,
+  ): Promise<DeskCase> {
+    const foundItem = await this.foundItems.findForGuard(foundItemId);
+    this.logger.log(
+      `Caso sem aviso aberto no balcão pelo vigilante ${guard.id}: objeto ${foundItem.id}`,
+    );
+    return {
+      caseCode: null,
+      suggestionId: null,
+      withoutNotice: true,
+      lostReport: null,
+      foundItem,
+      questions: suggestedQuestions(foundItem.privateDetails),
+    };
+  }
+
+  private async lostReport(id: string): Promise<DeskLostReport> {
+    const [report, owner] = await Promise.all([
+      this.lostItems.findOne(id),
+      this.owners.ofLostReport(id),
+    ]);
+    return {
+      id: report.id,
+      description: report.description,
+      locations: report.locations,
+      approximateLocation: report.approximateLocation,
+      lostBetween: report.lostBetween,
+      location: report.location,
+      timeDescription: report.timeDescription,
+      details: report.details,
+      createdAt: report.createdAt,
+      owner,
+    };
+  }
+}

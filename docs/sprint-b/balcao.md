@@ -1,6 +1,6 @@
 # Balcão: abrir o caso, confirmar a posse e entregar
 
-**Estado:** Rascunho · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-02
+**Estado:** Rascunho · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-03
 
 Como funciona o balcão no Sprint B: US-20 (#50), US-21 (#51) e US-24 (#54). Junta o que já está definido no [modelo de domínio](../sprint-a/04-domain-model.md), na [arquitetura](../sprint-a/05-architecture-and-technology.md) e no [backlog](../sprint-a/09-product-backlog.md), e diz o que a F3 precisa das outras fatias. O que os documentos não definem, ou definem de formas diferentes, está em [Pontos em aberto](#pontos-em-aberto).
 
@@ -9,8 +9,8 @@ Como funciona o balcão no Sprint B: US-20 (#50), US-21 (#51) e US-24 (#54). Jun
 **Com aviso**
 
 1. A pessoa mostra o código do caso que recebeu no aviso (US-17).
-2. O vigilante abre o caso: vê a perda ao lado do objeto e dos seus detalhes privados, e as perguntas sugeridas. O objeto passa a «Em confirmação».
-3. Faz as perguntas de viva voz e confirma a identidade. Aprova, ou rejeita com um motivo.
+2. O vigilante abre o caso: vê a perda ao lado do objeto e dos seus detalhes privados, e as perguntas sugeridas. Abrir o caso só lê: o objeto não muda de estado.
+3. Faz as perguntas de viva voz e confirma a identidade. Aprova, e o objeto passa a «Em confirmação», ou rejeita com um motivo.
 4. Se aprovou, regista a entrega na mesma ida ao balcão.
 
 **Sem aviso**
@@ -25,7 +25,7 @@ flowchart LR
     B[Objeto do inventário] --> C
     C --> D{Posse e identidade}
     D -- aprovada --> E[Entrega]
-    D -- rejeitada, com motivo --> F[Objeto volta a «Em custódia»]
+    D -- rejeitada, com motivo --> F[Objeto fica «Em custódia»]
 ```
 
 ## Endpoints
@@ -35,6 +35,7 @@ Todos na api e só para o vigilante ([doc 05](../sprint-a/05-architecture-and-te
 | Método | Caminho | O que faz | História |
 |---|---|---|---|
 | `GET` | `/cases/:caseCode` | Abre o caso pelo código do aviso: perda, objeto, detalhes privados e perguntas sugeridas | US-20 |
+| `GET` | `/cases/without-notice/:foundItemId` | Abre o caso sem aviso, a partir de um objeto do inventário: objeto, detalhes privados e perguntas sugeridas | US-20 |
 | `POST` | `/desk-confirmations` | Regista a decisão: aprovada ou rejeitada, e como foi confirmada a identidade. Sem aviso, recebe o objeto em vez do código | US-21 |
 | `POST` | `/desk-confirmations/:id/handover` | Regista a entrega e fecha o caso | US-24 |
 
@@ -88,12 +89,12 @@ Um índice único parcial em `found_item_id`, só para `APPROVED` e `HANDED_OVER
 
 | Passo | Objeto (F2) | Perda (F1) | Sugestão (F4) | Confirmação (F3) |
 |---|---|---|---|---|
-| Abrir o caso | `IN_CUSTODY → IN_CONFIRMATION` | — | — | — |
-| Aprovar | Fica `IN_CONFIRMATION` | — | — | `APPROVED` |
-| Rejeitar | `IN_CONFIRMATION → IN_CUSTODY` | `POSSIBLE_MATCH → OPEN` | — | `REJECTED` |
+| Abrir o caso | — (só lê) | — | — | — |
+| Aprovar | `IN_CUSTODY → IN_CONFIRMATION` | — | — | `APPROVED` |
+| Rejeitar | Fica `IN_CUSTODY` | `POSSIBLE_MATCH → OPEN` | — | `REJECTED` |
 | Entregar | `IN_CONFIRMATION → HANDED_OVER` | `POSSIBLE_MATCH → RESOLVED`, ou `OPEN → RESOLVED` sem aviso | Esta passa a `CONFIRMED`; as outras do mesmo objeto a `OBSOLETE` | `APPROVED → HANDED_OVER` |
 
-Sem aviso não há o passo «Abrir o caso» na api: aprovar passa o objeto de `IN_CUSTODY` a `IN_CONFIRMATION`, e rejeitar não muda nem o objeto nem a perda.
+Com ou sem aviso, abrir o caso só lê (ponto em aberto 2). Sem aviso, rejeitar não muda nem o objeto nem a perda.
 
 A entrega muda tudo numa transação, chamando os serviços das fatias donas, sem escrever nas tabelas delas (#54). O objeto usa controlo de concorrência otimista (doc 04): se dois pedidos o mudarem ao mesmo tempo, um recebe `409`.
 
@@ -137,14 +138,14 @@ A regra 14 pede um `AuditEntry` em cada consulta, decisão e entrega, mas a audi
 ## Testes
 
 - Unitários: as regras (motivo obrigatório, identidade obrigatória, uma só confirmação aprovada, estados permitidos).
-- Integração: os três endpoints contra a base de dados, com os stubs das outras fatias.
+- Integração: os endpoints contra a base de dados, com os stubs das outras fatias.
 - Contrato: o formato do `ClaimDecided`.
 - Para a demo, usa-se o seed da jornada (EN-16, #140), que já traz uma sugestão validada com código do caso.
 
 ## Pontos em aberto
 
 1. **Quando a sugestão passa a `CONFIRMED`.** O doc 04 diz que é com a posse aprovada; o backlog e a #54 dizem que é na entrega. Este documento segue a #54. Falta corrigir o doc 04.
-2. **Abrir o caso muda o estado do objeto, mas é um `GET`.** O doc 04 diz que o objeto passa a «Em confirmação» ao abrir o caso, e o doc 05 diz que abrir o caso é o `GET /cases/:caseCode`. Um `GET` não devia mudar dados: repete-se se o vigilante recarregar a página. E nada diz o que acontece se a pessoa sair do balcão antes da decisão: o objeto fica «Em confirmação».
+2. **Abrir o caso muda o estado do objeto, mas é um `GET`.** O doc 04 diz que o objeto passa a «Em confirmação» ao abrir o caso, e o doc 05 diz que abrir o caso é o `GET /cases/:caseCode`. Um `GET` não devia mudar dados: repete-se se o vigilante recarregar a página. E nada diz o que acontece se a pessoa sair do balcão antes da decisão: o objeto fica «Em confirmação». **Decidido a 2026-12-03 (#50):** abrir o caso só lê, e o objeto passa a «Em confirmação» quando o vigilante aprova a posse, com ou sem aviso. Falta corrigir o doc 04.
 3. **Quem marca as sugestões como `OBSOLETE`.** O doc 05 diz que é o worker, ao receber o `ClaimDecided`. Mas as sugestões publicadas estão na api, e o worker só escreve no seu schema ([ADR-004](../adr/ADR-004-base-de-dados.md), doc 12). E a #54 diz que é a entrega que as fecha, pelo serviço da F4. Este documento segue a #54.
 4. **Uma transação com serviços de quatro fatias.** Para a entrega ser atómica, os serviços da F1, da F2 e da F4 têm de receber a transação (`Prisma.TransactionClient`), como a outbox. É preciso combinar isto com o Nuno, o Lourenço e o Henrique.
-5. **Sem aviso, faltam dois endpoints.** O vigilante precisa de ver o objeto com os detalhes privados e as perguntas antes de decidir, e de encontrar o registo de perda da pessoa (o backlog fala em pesquisar «pelo utilizador autenticado», US-20). Nenhum endpoint do doc 05 faz isto: o inventário (`GET /found-items`, F2) pode trazer os detalhes privados, e a pesquisa de perdas por pessoa seria da F1.
+5. **Sem aviso, falta encontrar a perda da pessoa.** Ver o objeto com os detalhes privados e as perguntas já existe (`GET /cases/without-notice/:foundItemId`, #50). Falta encontrar o registo de perda da pessoa (o backlog fala em pesquisar «pelo utilizador autenticado», US-20): só é possível quando a perda tiver dono, e a pesquisa seria da F1.
