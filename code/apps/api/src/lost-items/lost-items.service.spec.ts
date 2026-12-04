@@ -173,6 +173,35 @@ describe('LostItemsService', () => {
       expect(events[0]).not.toHaveProperty('additionalDescription');
     });
 
+    it.each([
+      ['free text', ['bar do parque']],
+      ['only the building', ['B']],
+      ['two rooms', ['B201', 'B202']],
+    ])(
+      'marks %s as approximate even when the client says it is exact',
+      async (_case, locations) => {
+        const { service, events } = setup();
+
+        await service.create(
+          form({ locations, approximateLocation: false }),
+          member,
+        );
+
+        expect(events[0]).toMatchObject({ approximateLocation: true });
+      },
+    );
+
+    it('keeps the text in the event within 500 characters after removing personal data', async () => {
+      const { service, events } = setup();
+      const description = `${'a'.repeat(490)} x@y.pt`;
+
+      await service.create(form({ description }), member);
+
+      expect(
+        (events[0] as unknown as { description: string }).description,
+      ).toHaveLength(500);
+    });
+
     it('rejects an interval that ends before it starts', async () => {
       const { service, outbox } = setup();
 
