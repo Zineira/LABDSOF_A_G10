@@ -9,6 +9,7 @@ import {
 } from '../src/cases/validated-suggestions.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { asUser } from './support/auth.js';
+import { newCaseCode } from './support/case-code.js';
 
 // As sugestões validadas são da F4 (US-14), que ainda não existe: um stub aponta um
 // código do caso para uma perda e um objeto reais. O resto corre contra a base de dados.
@@ -16,7 +17,7 @@ describe('Cases at the desk (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const suggestions = new Map<string, ValidatedSuggestion>();
-  const caseCode = `TST-${randomUUID().slice(0, 6).toUpperCase()}`;
+  const caseCode = newCaseCode();
   let foundItemId: string;
   let lostReportId: string;
 
@@ -123,7 +124,7 @@ describe('Cases at the desk (e2e)', () => {
   });
 
   it('answers 404 for a case code or an item that does not exist', async () => {
-    await get('/cases/NOPE-000').expect(404);
+    await get(`/cases/${newCaseCode()}`).expect(404);
     await get(`/cases/without-notice/${randomUUID()}`).expect(404);
   });
 
