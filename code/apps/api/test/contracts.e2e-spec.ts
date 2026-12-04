@@ -43,7 +43,7 @@ function op(method: string, path: string) {
   covered.add(`${method} ${path}`);
 }
 
-describe('Contrato da api (e2e)', () => {
+describe('api contract (e2e)', () => {
   let app: NestExpressApplication;
   const worker = { chat: vi.fn() };
   const createdIds: string[] = [];
@@ -71,7 +71,7 @@ describe('Contrato da api (e2e)', () => {
     await app.close();
   });
 
-  it('POST /lost-items e GET /lost-items/{id} devolvem um LostItemReport', async () => {
+  it('POST /lost-items and GET /lost-items/{id} return a LostItemReport', async () => {
     op('POST', '/lost-items');
     op('GET', '/lost-items/{id}');
 
@@ -88,7 +88,7 @@ describe('Contrato da api (e2e)', () => {
     expectSchema(read.body, 'LostItemReport');
   });
 
-  it('os erros de /lost-items têm o formato Error', async () => {
+  it('errors from /lost-items have the Error shape', async () => {
     const invalid = await request(app.getHttpServer())
       .post('/lost-items')
       .send({ description: '' })
@@ -101,7 +101,7 @@ describe('Contrato da api (e2e)', () => {
     expectSchema(missing.body, 'Error');
   });
 
-  it('POST /chat devolve um ChatReply durante a conversa e no fim', async () => {
+  it('POST /chat returns a ChatReply during and at the end of the conversation', async () => {
     op('POST', '/chat');
 
     worker.chat.mockResolvedValueOnce({
@@ -136,13 +136,13 @@ describe('Contrato da api (e2e)', () => {
     expectSchema(last.body, 'ChatReply');
   });
 
-  it('GET /health devolve um Health', async () => {
+  it('GET /health returns a Health', async () => {
     op('GET', '/health');
     const res = await request(app.getHttpServer()).get('/health').expect(200);
     expectSchema(res.body, 'Health');
   });
 
-  it('GET /metrics devolve texto', async () => {
+  it('GET /metrics returns text', async () => {
     op('GET', '/metrics');
     await request(app.getHttpServer())
       .get('/metrics')
@@ -150,7 +150,7 @@ describe('Contrato da api (e2e)', () => {
       .expect('Content-Type', /^text\/plain/);
   });
 
-  it('todas as operações implemented do contrato estão cobertas por este teste', () => {
+  it('every implemented operation in the contract is covered by this test', () => {
     const implemented = Object.entries(doc.paths).flatMap(([path, item]) =>
       Object.entries(item)
         .filter(([, operation]) => operation['x-status'] === 'implemented')

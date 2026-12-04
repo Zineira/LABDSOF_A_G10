@@ -24,7 +24,7 @@ function validatorFor(type: string) {
   const validate = ajv.getSchema(
     `https://lostfound.local/contracts/events/${type}.v1.schema.json`,
   );
-  if (!validate) throw new Error(`Sem esquema para ${type}`);
+  if (!validate) throw new Error(`No schema for ${type}`);
   return validate;
 }
 
@@ -45,8 +45,8 @@ type MatchSuggested = DomainEvent<'MatchSuggested'> & {
   score: Score;
 };
 
-describe('Contratos dos eventos no worker', () => {
-  it('os exemplos do LostItemReported têm os campos que a correspondência usa', () => {
+describe('event contracts in the worker', () => {
+  it('the LostItemReported examples have the fields matching uses', () => {
     for (const event of examplesOf<LostItemReported>('LostItemReported')) {
       expect(event.lostReportId).toEqual(expect.any(String));
       expect(event.locations.length).toBeGreaterThan(0);
@@ -56,7 +56,7 @@ describe('Contratos dos eventos no worker', () => {
     }
   });
 
-  it('os exemplos do FoundItemRegistered têm os campos que a correspondência usa', () => {
+  it('the FoundItemRegistered examples have the fields matching uses', () => {
     for (const event of examplesOf<FoundItemRegistered>(
       'FoundItemRegistered',
     )) {
@@ -66,7 +66,7 @@ describe('Contratos dos eventos no worker', () => {
     }
   });
 
-  it('o MatchSuggested que o worker constrói cumpre o contrato', () => {
+  it('the MatchSuggested event built by the worker meets the contract', () => {
     const score: Score = {
       value: 0.82,
       origin: 'RULES',
@@ -84,7 +84,7 @@ describe('Contratos dos eventos no worker', () => {
     expect(validate(event), JSON.stringify(validate.errors)).toBe(true);
   });
 
-  it('um MatchSuggested com a identidade do dono não cumpre o contrato', () => {
+  it('a MatchSuggested event with the owner identity breaks the contract', () => {
     const [example] = examplesOf<Record<string, unknown>>('MatchSuggested');
     expect(
       validatorFor('MatchSuggested')({

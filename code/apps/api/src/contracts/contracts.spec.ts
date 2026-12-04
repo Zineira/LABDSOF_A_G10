@@ -32,7 +32,7 @@ function eventValidator() {
     const validate = ajv.getSchema(
       `https://lostfound.local/contracts/events/${type}.v1.schema.json`,
     );
-    if (!validate) throw new Error(`Sem esquema para ${type}`);
+    if (!validate) throw new Error(`No schema for ${type}`);
     return validate;
   };
 }
@@ -43,11 +43,11 @@ function schemaOf(type: string) {
   ) as { examples: Record<string, unknown>[] };
 }
 
-describe('Contratos dos eventos', () => {
+describe('event contracts', () => {
   const validatorFor = eventValidator();
 
   it.each(EVENT_TYPES)(
-    '%s: o esquema compila e os exemplos são válidos',
+    '%s: the schema compiles and its examples are valid',
     (type) => {
       const validate = validatorFor(type);
       for (const example of schemaOf(type).examples) {
@@ -57,7 +57,7 @@ describe('Contratos dos eventos', () => {
   );
 
   it.each(EVENT_TYPES)(
-    '%s: recusa campos que não estão no contrato, como dados pessoais',
+    '%s: rejects fields outside the contract, such as personal data',
     (type) => {
       const validate = validatorFor(type);
       const [example] = schemaOf(type).examples;
@@ -65,21 +65,21 @@ describe('Contratos dos eventos', () => {
     },
   );
 
-  it.each(EVENT_TYPES)('%s: exige o envelope comum', (type) => {
+  it.each(EVENT_TYPES)('%s: requires the common envelope', (type) => {
     const validate = validatorFor(type);
     const [example] = schemaOf(type).examples;
     const { eventId: _eventId, ...withoutId } = example;
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('o SuggestionValidated que a api constrói cumpre o contrato', () => {
+  it('the SuggestionValidated event built by the api meets the contract', () => {
     const event = createEvent<SuggestionValidated>({
       type: 'SuggestionValidated',
       correlationId: 'abc-123',
       suggestionId: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
       lostReportId: '6f1f1c62-2d5e-4c8e-9f4a-3f0b6d7a8e01',
       foundItemId: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
-      caseCode: 'K7Q-4MZ',
+      caseCode: 'CASO-K7Q4MZ',
       dropOffPoint: { name: 'Portaria H', openingHours: 'dias úteis, 8h–20h' },
     });
     const validate = validatorFor('SuggestionValidated');
@@ -87,7 +87,7 @@ describe('Contratos dos eventos', () => {
   });
 });
 
-describe('Contratos HTTP (OpenAPI)', () => {
+describe('HTTP contracts (OpenAPI)', () => {
   const documents = ['api.yaml', 'worker.yaml'].map((file) => ({
     file,
     doc: parse(readFileSync(join(CONTRACTS, 'openapi', file), 'utf8')) as {
@@ -96,7 +96,7 @@ describe('Contratos HTTP (OpenAPI)', () => {
   }));
 
   it.each(documents)(
-    '$file é um documento OpenAPI 3.1 válido',
+    '$file is a valid OpenAPI 3.1 document',
     async ({ doc }) => {
       const result = await new Validator().validate(doc);
       expect(result.valid, JSON.stringify(result.errors)).toBe(true);
@@ -104,7 +104,7 @@ describe('Contratos HTTP (OpenAPI)', () => {
   );
 
   it.each(documents)(
-    '$file: cada operação diz a fatia dona e o estado',
+    '$file: every operation states its owner slice and status',
     ({ doc }) => {
       for (const [path, item] of Object.entries(doc.paths)) {
         for (const [method, operation] of Object.entries(item)) {

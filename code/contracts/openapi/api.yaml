@@ -177,7 +177,8 @@ components:
         name: { type: string }
         openingHours: { type: string }
     FoundItemStatus:
-      enum: [IN_CUSTODY, IN_CONFIRMATION, HANDED_OVER, DISPOSED]
+      description: Estados do doc 04. PENDING_CONFIRMATION é para objetos comunicados por um membro (Sprint C).
+      enum: [PENDING_CONFIRMATION, IN_CUSTODY, IN_CONFIRMATION, HANDED_OVER, DONATED, DISCARDED]
     PrivateDetails:
       description: Marcas, conteúdo, número de série. Só o vigilante os vê; nunca vão para o modelo nem para eventos (US-15).
       type: object
@@ -219,7 +220,7 @@ components:
       required: [id, status, score, lostReport, foundItem, createdAt]
       properties:
         id: { type: string, format: uuid }
-        status: { enum: [PROPOSED, VALIDATED, REJECTED, CONFIRMED, OBSOLETE] }
+        status: { enum: [PROPOSED, VALIDATED, REJECTED, OBSOLETE] }
         score:
           type: object
           required: [value, origin, version, explanation]
