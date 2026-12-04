@@ -29,3 +29,8 @@ CREATE INDEX "match_suggestions_status_created_at_idx" ON "cases"."match_suggest
 
 -- CreateIndex
 CREATE UNIQUE INDEX "match_suggestions_lost_report_id_found_item_id_key" ON "cases"."match_suggestions"("lost_report_id", "found_item_id");
+
+-- Só uma sugestão validada por objeto: só se avisa uma pessoa (US-14). O findFirst do
+-- serviço não chega quando dois vigilantes validam ao mesmo tempo; este índice fecha isso.
+-- O Prisma não descreve índices parciais no schema, por isso só existe aqui.
+CREATE UNIQUE INDEX "match_suggestions_one_validated_per_item" ON "cases"."match_suggestions"("found_item_id") WHERE "status" = 'VALIDATED';

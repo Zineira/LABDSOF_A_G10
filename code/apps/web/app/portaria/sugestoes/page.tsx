@@ -42,25 +42,30 @@ export default async function SuggestionsPage() {
                       <dt>Perda</dt>
                       <dd>{s.lostReport.description}</dd>
                     </div>
-                    {s.lostReport.details && (
+                    {s.lostReport.additionalDescription && (
                       <div>
                         <dt>Detalhes dados pelo dono</dt>
-                        <dd>{s.lostReport.details}</dd>
+                        <dd>{s.lostReport.additionalDescription}</dd>
                       </div>
                     )}
-                    {s.lostReport.location && (
+                    {s.lostReport.locations.length > 0 && (
                       <div>
                         <dt>Onde</dt>
-                        <dd>{s.lostReport.location}</dd>
+                        <dd>
+                          {s.lostReport.locations.join(", ")}
+                          {s.lostReport.approximateLocation && " (aproximado)"}
+                        </dd>
                       </div>
                     )}
-                    <div>
-                      <dt>Quando</dt>
-                      <dd>
-                        {s.lostReport.timeDescription ??
-                          `registada a ${dateTime(s.lostReport.reportedAt)}`}
-                      </dd>
-                    </div>
+                    {s.lostReport.lostBetween && (
+                      <div>
+                        <dt>Quando</dt>
+                        <dd>
+                          entre {dateTime(s.lostReport.lostBetween.from)} e{" "}
+                          {dateTime(s.lostReport.lostBetween.to)}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                   <dl className="record">
                     <div>
@@ -79,7 +84,7 @@ export default async function SuggestionsPage() {
                     </div>
                     <div>
                       <dt>Guardado em</dt>
-                      <dd>{s.foundItem.dropOffPoint}</dd>
+                      <dd>{s.foundItem.dropOffPoint.name}</dd>
                     </div>
                   </dl>
                 </div>

@@ -9,7 +9,10 @@ import type { AuthUser } from '../auth/session-token.js';
 import { createEvent } from '../events/event.js';
 import { EventSubscriber } from '../events/event-bus.js';
 import { OutboxService } from '../events/outbox.service.js';
-import { FoundItemsService } from '../found-items/found-items.service.js';
+import {
+  type FoundItemForGuard,
+  FoundItemsService,
+} from '../found-items/found-items.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { getCorrelationId } from '../logging/correlation.js';
 import { LostItemsService } from '../lost-items/lost-items.service.js';
@@ -26,8 +29,13 @@ export const SUGGESTIONS_CONSUMER = 'suggestions';
  * o local e a hora, nunca o nome nem o email do dono (T-20). Do objeto, só os campos
  * públicos: os detalhes privados ficam para o balcão (US-20).
  */
+/**
+ * Uma sugestão na fila do vigilante (US-12.2). Segue o esquema `MatchSuggestion` do
+ * contrato (EN-07): a perda sem a identidade do dono; o objeto como o vigilante o vê.
+ */
 export type SuggestionForGuard = {
   id: string;
+  status: 'PROPOSED';
   score: {
     value: number;
     origin: string;
@@ -40,24 +48,19 @@ export type SuggestionForGuard = {
   lostReport: {
     id: string;
     description: string;
-    details: string | null;
-    location: string | null;
-    timeDescription: string | null;
-    reportedAt: Date;
+    additionalDescription?: string;
+    locations: string[];
+    approximateLocation: boolean;
+    lostBetween?: { from: Date; to: Date };
   };
-  foundItem: {
-    id: string;
-    custodyCode: string;
-    category: string;
-    description: string;
-    location: string | null;
-    foundAt: Date;
-    dropOffPoint: string;
-  };
+  /** Sem os detalhes privados: servem para confirmar a posse no balcão, não aqui. */
+  foundItem: Omit<FoundItemForGuard, 'privateDetails' | 'version'>;
 };
 
+/** A resposta da validação: o esquema `Validation` do contrato, mais o id e o estado. */
 export type SuggestionDecision = {
   id: string;
+  suggestionId: string;
   status: 'VALIDATED' | 'REJECTED';
   caseCode?: string;
 };
@@ -139,6 +142,7 @@ export class SuggestionsService implements OnModuleInit {
         if (!lost || !found || found.status !== 'IN_CUSTODY') return null;
         return {
           id: row.id,
+          status: 'PROPOSED',
           score: {
             value: row.scoreValue,
             origin: row.scoreOrigin,
@@ -150,19 +154,21 @@ export class SuggestionsService implements OnModuleInit {
           lostReport: {
             id: lost.id,
             description: lost.description,
-            details: lost.details,
-            location: lost.location,
-            timeDescription: lost.timeDescription,
-            reportedAt: lost.createdAt,
+            ...(lost.details && { additionalDescription: lost.details }),
+            locations: lost.locations,
+            approximateLocation: lost.approximateLocation,
+            ...(lost.lostBetween && { lostBetween: lost.lostBetween }),
           },
           foundItem: {
             id: found.id,
             custodyCode: found.custodyCode,
+            status: found.status,
             category: found.category,
             description: found.description,
             location: found.location,
             foundAt: found.foundAt,
-            dropOffPoint: found.dropOffPoint.name,
+            dropOffPoint: found.dropOffPoint,
+            createdAt: found.createdAt,
           },
         } satisfies SuggestionForGuard;
       }),
@@ -183,10 +189,7 @@ export class SuggestionsService implements OnModuleInit {
             where: { foundItemId: suggestion.foundItemId, status: 'VALIDATED' },
             select: { id: true },
           });
-          if (already)
-            throw new ConflictException(
-              'Este objeto já tem uma sugestão validada: só se avisa uma pessoa por objeto',
-            );
+          if (already) throw new ConflictException(ALREADY_VALIDATED);
           const item = await this.foundItems.findForGuard(
             suggestion.foundItemId,
             tx,
@@ -214,10 +217,18 @@ export class SuggestionsService implements OnModuleInit {
             }),
           );
           this.logger.log(`Sugestão ${id} validada: caso ${caseCode}`);
-          return { id, status: 'VALIDATED', caseCode } as const;
+          return {
+            id,
+            suggestionId: id,
+            status: 'VALIDATED',
+            caseCode,
+          } as const;
         });
       } catch (error) {
         if (isCaseCodeClash(error) && attempt < CODE_ATTEMPTS) continue;
+        // Outro vigilante validou outra sugestão do mesmo objeto ao mesmo tempo.
+        if (isUniqueClash(error, 'one_validated_per_item'))
+          throw new ConflictException(ALREADY_VALIDATED);
         throw error;
       }
     }
@@ -238,7 +249,7 @@ export class SuggestionsService implements OnModuleInit {
         decidedAt: new Date(),
       });
       this.logger.log(`Sugestão ${id} rejeitada`);
-      return { id, status: 'REJECTED' } as const;
+      return { id, suggestionId: id, status: 'REJECTED' } as const;
     });
   }
 
@@ -268,10 +279,18 @@ export class SuggestionsService implements OnModuleInit {
   }
 }
 
+const ALREADY_VALIDATED =
+  'Este objeto já tem uma sugestão validada: só se avisa uma pessoa por objeto';
+
 function isCaseCodeClash(error: unknown): boolean {
+  return isUniqueClash(error, 'case_code');
+}
+
+/** Violação de um índice único; `hint` é parte do nome do índice ou da coluna. */
+function isUniqueClash(error: unknown, hint: string): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === 'P2002' &&
-    JSON.stringify(error.meta ?? {}).includes('case_code')
+    JSON.stringify(error.meta ?? {}).includes(hint)
   );
 }

@@ -20,7 +20,13 @@ describe('Match suggestions (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/lost-items')
       .set(asUser(app, 'member'))
-      .send({ description, location: 'B201' })
+      .send({
+        description,
+        locations: ['B201'],
+        lostFrom: '2026-12-01T08:00:00.000Z',
+        lostTo: '2026-12-01T12:00:00.000Z',
+        details: 'Tem o nome escrito a marcador',
+      })
       .expect(201);
     lostIds.push(res.body.id);
     return res.body.id as string;
@@ -103,13 +109,20 @@ describe('Match suggestions (e2e)', () => {
     expect(view).toMatchObject({
       score: { value: 0.8, origin: 'RULES', version: 'rules-v1' },
       withoutAi: true,
+      status: 'PROPOSED',
       lostReport: {
         description: 'Carregador branco de portátil',
-        location: 'B201',
+        additionalDescription: 'Tem o nome escrito a marcador',
+        locations: ['B201'],
+        approximateLocation: false,
+        lostBetween: {
+          from: '2026-12-01T08:00:00.000Z',
+          to: '2026-12-01T12:00:00.000Z',
+        },
       },
       foundItem: {
         id: found,
-        dropOffPoint: 'Bloco B',
+        dropOffPoint: { id: 'bloco-b' },
         category: 'carregadores',
       },
     });
@@ -209,6 +222,33 @@ describe('Match suggestions (e2e)', () => {
       .post(`/match-suggestions/${await idOf(second, found)}/validate`)
       .set(asUser(app, 'guard'))
       .expect(409);
+  });
+
+  it('only one owner is told when two guards validate at the same time', async () => {
+    const found = await foundItem();
+    const first = await lostReport('Carregador branco');
+    const second = await lostReport('Carregador de portátil branco');
+    await suggestions.record(suggested(first, found));
+    await suggestions.record(suggested(second, found));
+    const ids = [await idOf(first, found), await idOf(second, found)];
+
+    const statuses = await Promise.all(
+      ids.map(
+        async (id) =>
+          (
+            await api()
+              .post(`/match-suggestions/${id}/validate`)
+              .set(asUser(app, 'guard'))
+          ).status,
+      ),
+    );
+
+    expect(statuses.sort()).toEqual([200, 409]);
+    expect(
+      await prisma.matchSuggestion.count({
+        where: { foundItemId: found, status: 'VALIDATED' },
+      }),
+    ).toBe(1);
   });
 
   it('rejecting needs a reason', async () => {

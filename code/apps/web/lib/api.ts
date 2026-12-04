@@ -383,10 +383,10 @@ export type MatchSuggestion = {
   lostReport: {
     id: string;
     description: string;
-    details: string | null;
-    location: string | null;
-    timeDescription: string | null;
-    reportedAt: string;
+    additionalDescription?: string;
+    locations: string[];
+    approximateLocation: boolean;
+    lostBetween?: { from: string; to: string };
   };
   foundItem: {
     id: string;
@@ -395,7 +395,7 @@ export type MatchSuggestion = {
     description: string;
     location: string | null;
     foundAt: string;
-    dropOffPoint: string;
+    dropOffPoint: { id: string; name: string; openingHours: string };
   };
 };
 
