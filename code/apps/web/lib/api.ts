@@ -164,6 +164,33 @@ export async function openNotification(
   return res.json();
 }
 
+/** Como o membro quer ser avisado (US-19): `email` falso é só na aplicação. */
+export type NotificationPreferences = { email: boolean };
+
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  const res = await apiFetch("/me/notification-preferences", {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function setNotificationPreferences(
+  preferences: NotificationPreferences,
+): Promise<NotificationPreferences> {
+  const res = await apiFetch("/me/notification-preferences", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(preferences),
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
 export type Option = { id: string; name: string };
 export type DropOffPoint = Option & { openingHours: string };
 
