@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { LostForm } from "@/app/lost-form";
 import { type SessionUser, sessionToken } from "./session";
 
 // Só é usado no servidor Next.js: o browser nunca fala diretamente com a API.
@@ -17,13 +18,27 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
   return res;
 }
 
+export type LostReportStatus =
+  | "OPEN"
+  | "POSSIBLE_MATCH"
+  | "RESOLVED"
+  | "CANCELLED"
+  | "EXPIRED";
+
 export type LostItemReport = {
   id: string;
+  status: LostReportStatus;
   description: string;
+  /** Códigos de espaço (B201), só o edifício (B) ou texto livre. */
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: string; to: string } | null;
+  /** Local e hora em texto, só nos registos do assistente (até à US-05). */
   location: string | null;
   timeDescription: string | null;
   details: string | null;
   createdAt: string;
+  updatedAt: string;
 };
 
 /** O que o assistente já sabe do objeto. A web guarda-o e devolve-o a cada mensagem. */
@@ -58,13 +73,11 @@ export async function sendChatMessage(
   return res.json();
 }
 
-export async function createLostItem(
-  description: string,
-): Promise<LostItemReport> {
+export async function createLostItem(form: LostForm): Promise<LostItemReport> {
   const res = await apiFetch("/lost-items", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ description }),
+    body: JSON.stringify(form),
   });
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
@@ -158,6 +171,33 @@ export async function openNotification(
   if ([400, 403, 404].includes(res.status)) {
     return null;
   }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Como o membro quer ser avisado (US-19): `email` falso é só na aplicação. */
+export type NotificationPreferences = { email: boolean };
+
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  const res = await apiFetch("/me/notification-preferences", {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function setNotificationPreferences(
+  preferences: NotificationPreferences,
+): Promise<NotificationPreferences> {
+  const res = await apiFetch("/me/notification-preferences", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(preferences),
+  });
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
   }
@@ -445,4 +485,25 @@ export async function getFoundItem(id: string): Promise<FoundItem | null> {
     throw new Error(`API respondeu ${res.status}`);
   }
   return res.json();
+}
+
+/** Um espaço do catálogo do ISEP (US-30). */
+export type Space = { code: string; building: string; name: string };
+
+/**
+ * Os espaços do catálogo, através da api, que guarda uma cache. Devolve null se o
+ * catálogo não estiver disponível: o formulário passa a aceitar texto livre.
+ * O endpoint é público, por isso não precisa de sessão.
+ */
+export async function getSpaces(): Promise<Space[] | null> {
+  try {
+    const res = await fetch(`${API_URL}/spaces`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as Space[];
+  } catch {
+    return null;
+  }
 }

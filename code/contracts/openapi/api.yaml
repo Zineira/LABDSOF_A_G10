@@ -1,0 +1,790 @@
+openapi: 3.1.0
+info:
+  title: Lost&Found — api
+  version: 0.2.0
+  description: |
+    Contrato HTTP da api (EN-07). Só o servidor Next.js chama a api: o browser nunca
+    fala com ela diretamente, e a porta da api não está exposta (doc 05, ADR-007).
+
+    Cada operação tem:
+    - `x-slice`: a fatia dona, que é quem a implementa e quem muda o contrato;
+    - `x-status`: `implemented` (já existe no `main` e é verificada pelo teste de
+      contrato) ou `planned` (Sprint B, para as outras fatias construírem contra ela).
+
+    Os erros seguem o formato do NestJS (`Error`). Regras de mudança em
+    `code/contracts/README.md`.
+servers:
+  - url: http://localhost:3001
+    description: Desenvolvimento (docker compose)
+security:
+  - session: []
+tags:
+  - name: Perdas
+  - name: Assistente
+  - name: Objetos encontrados
+  - name: Correspondência
+  - name: Balcão
+  - name: Notificações
+  - name: Identidade
+  - name: Operação
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+      description: |
+        Token de sessão assinado com o utilizador e o papel (US-01, ADR-007), no header
+        `Authorization: Bearer <token>`. Todos os endpoints o exigem, exceto os que têm
+        `security: []` (`@Public()` no código). Sem token válido, a api responde 401.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CaseCode:
+      name: caseCode
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 32 }
+  responses:
+    BadRequest:
+      description: Pedido inválido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Sem sessão
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: O papel não permite, ou o recurso é de outra pessoa
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Não existe
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: O recurso não está no estado certo, ou foi alterado por outro pedido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, message]
+      properties:
+        statusCode: { type: integer }
+        message:
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: string }
+        error: { type: string }
+    Space:
+      description: Código de espaço do catálogo (por exemplo "B201") ou texto livre, se o catálogo falhar (US-30).
+      type: string
+      minLength: 1
+      maxLength: 500
+    # --- Perdas (F1) ---
+    CreateLostItem:
+      description: |
+        O formulário da perda (US-31). Pede o mesmo que o assistente: o objeto, o local e a hora.
+        O local e a hora podem ser aproximados.
+      type: object
+      required: [description, locations, lostFrom, lostTo]
+      properties:
+        description: { type: string, minLength: 1, maxLength: 500 }
+        locations:
+          description: Códigos de espaço do catálogo (`B201`), só o edifício (`B`) ou texto livre, se o catálogo falhar (US-30).
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { type: string, minLength: 1, maxLength: 200 }
+        approximateLocation:
+          description: |
+            Só o edifício, vários espaços ou texto livre. A correspondência dá-lhe menos peso (US-13).
+            A api marca-o sempre que o local não for uma única sala do catálogo (`B201`): o cliente
+            só o pode tornar mais aproximado.
+          type: boolean
+          default: false
+        lostFrom:
+          description: Início do intervalo em que a pessoa diz ter perdido o objeto.
+          type: string
+          format: date-time
+        lostTo:
+          description: Fim do intervalo. Não pode ser antes do início nem no futuro.
+          type: string
+          format: date-time
+        details:
+          description: O que a pessoa acrescenta para descrever o objeto (`additionalDescription` no doc 04).
+          type: string
+          minLength: 1
+          maxLength: 500
+      additionalProperties: false
+    LostItemReport:
+      description: Um registo de perda, como o dono o vê. Só o dono, o vigilante e o administrador o leem.
+      type: object
+      required: [id, status, description, locations, approximateLocation, lostBetween, location, timeDescription, details, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/LostReportStatus' }
+        description: { type: string }
+        locations:
+          description: Vazio nos registos do assistente, até à US-05.
+          type: array
+          items: { type: string }
+        approximateLocation: { type: boolean }
+        lostBetween:
+          description: Vazio nos registos do assistente, até à US-05.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [from, to]
+              properties:
+                from: { type: string, format: date-time }
+                to: { type: string, format: date-time }
+              additionalProperties: false
+        location:
+          description: Local em texto, só nos registos do assistente, até à US-05.
+          type: [string, 'null']
+        timeDescription:
+          description: Hora em texto, só nos registos do assistente, até à US-05.
+          type: [string, 'null']
+        details: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      additionalProperties: false
+    LostReportStatus:
+      description: Estados do doc 04. «Possível correspondência» só depois de o vigilante validar (US-14).
+      enum: [OPEN, POSSIBLE_MATCH, RESOLVED, CANCELLED, EXPIRED]
+    MyLostReport:
+      description: O que o dono vê da sua perda (US-06). Nunca mostra o objeto encontrado.
+      type: object
+      required: [id, description, locations, approximateLocation, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        description: { type: string }
+        locations:
+          type: array
+          items: { $ref: '#/components/schemas/Space' }
+        approximateLocation: { type: boolean }
+        status: { $ref: '#/components/schemas/LostReportStatus' }
+        caseCode:
+          description: Só depois de a sugestão ser validada.
+          type: [string, 'null']
+        createdAt: { type: string, format: date-time }
+    # --- Assistente (F1, conversa no worker) ---
+    ChatDraft:
+      description: O que já se sabe do objeto. Viaja entre a web, a api e o worker a cada mensagem.
+      type: object
+      properties:
+        kind: { enum: [lost, found] }
+        description: { type: string, minLength: 1 }
+        location: { type: string, minLength: 1 }
+        timeDescription: { type: string, minLength: 1 }
+        details: { type: string, minLength: 1 }
+        asking: { enum: [kind, description, location, timeDescription, details] }
+      additionalProperties: false
+    ChatMessage:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 1000 }
+        draft: { $ref: '#/components/schemas/ChatDraft' }
+      additionalProperties: false
+    ChatReply:
+      type: object
+      required: [reply, draft, usedAi]
+      properties:
+        reply: { type: string }
+        draft: { $ref: '#/components/schemas/ChatDraft' }
+        usedAi: { type: boolean }
+        saved:
+          description: Só na última mensagem, quando o registo foi gravado.
+          type: object
+          required: [kind, id]
+          properties:
+            kind: { enum: [lost, found] }
+            id: { type: string, format: uuid }
+          additionalProperties: false
+      additionalProperties: false
+    # --- Objetos encontrados e portaria (F2) ---
+    DropOffPoint:
+      type: object
+      required: [id, name, openingHours]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        openingHours: { type: string }
+    FoundItemStatus:
+      description: Estados do doc 04. PENDING_CONFIRMATION é para objetos comunicados por um membro (Sprint C).
+      enum: [PENDING_CONFIRMATION, IN_CUSTODY, IN_CONFIRMATION, HANDED_OVER, DONATED, DISCARDED]
+    PrivateDetails:
+      description: Marcas, conteúdo, número de série. Só o vigilante os vê; nunca vão para o modelo nem para eventos (US-15).
+      type: object
+      properties:
+        marks: { type: string }
+        contents: { type: string }
+        serialNumber: { type: string }
+      additionalProperties: false
+    CreateFoundItem:
+      type: object
+      required: [category, description, location, foundAt, dropOffPointId]
+      properties:
+        category: { type: string, minLength: 1 }
+        description: { type: string, minLength: 1, maxLength: 500 }
+        location: { $ref: '#/components/schemas/Space' }
+        foundAt: { type: string, format: date-time }
+        dropOffPointId: { type: string }
+        privateDetails: { $ref: '#/components/schemas/PrivateDetails' }
+      additionalProperties: false
+    FoundItem:
+      description: Vista do vigilante. Os membros nunca veem objetos encontrados (FB-01).
+      type: object
+      required: [id, category, description, location, foundAt, dropOffPoint, custodyCode, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        category: { type: string }
+        description: { type: string }
+        location: { $ref: '#/components/schemas/Space' }
+        foundAt: { type: string, format: date-time }
+        dropOffPoint: { $ref: '#/components/schemas/DropOffPoint' }
+        custodyCode: { type: string }
+        status: { $ref: '#/components/schemas/FoundItemStatus' }
+        privateDetails: { $ref: '#/components/schemas/PrivateDetails' }
+        createdAt: { type: string, format: date-time }
+    # --- Correspondência (F4) ---
+    MatchSuggestion:
+      description: Vista do vigilante (US-12.2). Mostra a perda sem o nome nem o email do dono.
+      type: object
+      required: [id, status, score, lostReport, foundItem, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { enum: [PROPOSED, VALIDATED, REJECTED, OBSOLETE] }
+        score:
+          type: object
+          required: [value, origin, version, explanation]
+          properties:
+            value: { type: number, minimum: 0, maximum: 1 }
+            origin: { enum: [AI, RULES] }
+            version: { type: string }
+            explanation: { type: string }
+        lostReport:
+          type: object
+          required: [id, description, locations, approximateLocation]
+          properties:
+            id: { type: string, format: uuid }
+            category: { type: string }
+            description: { type: string }
+            additionalDescription: { type: string }
+            locations:
+              type: array
+              items: { $ref: '#/components/schemas/Space' }
+            approximateLocation: { type: boolean }
+          additionalProperties: false
+        foundItem: { $ref: '#/components/schemas/FoundItem' }
+        createdAt: { type: string, format: date-time }
+    Validation:
+      type: object
+      required: [suggestionId, caseCode]
+      properties:
+        suggestionId: { type: string, format: uuid }
+        caseCode: { type: string }
+    Rejection:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
+      additionalProperties: false
+    # --- Balcão (F3), segundo docs/sprint-b/balcao.md ---
+    Case:
+      description: O caso aberto no balcão (US-20). Inclui os detalhes privados, que só o vigilante vê.
+      type: object
+      required: [caseCode, suggestionId, lostReport, foundItem, questions]
+      properties:
+        caseCode: { type: string }
+        suggestionId: { type: string, format: uuid }
+        lostReport: { $ref: '#/components/schemas/MyLostReport' }
+        foundItem: { $ref: '#/components/schemas/FoundItem' }
+        questions:
+          description: Uma pergunta fixa por campo dos detalhes privados. Não usam o modelo.
+          type: array
+          items: { type: string }
+    CreateDeskConfirmation:
+      description: Com aviso, vem o `caseCode`. Sem aviso, vem o `foundItemId` e, se existir, o `lostReportId`.
+      type: object
+      required: [result]
+      properties:
+        caseCode: { type: [string, 'null'] }
+        foundItemId: { type: [string, 'null'], format: uuid }
+        lostReportId: { type: [string, 'null'], format: uuid }
+        result: { enum: [APPROVED, REJECTED] }
+        rejectionReason:
+          description: Obrigatório quando `result` é `REJECTED` (regra 12).
+          type: [string, 'null']
+        identityCheck:
+          description: Obrigatório quando `result` é `APPROVED`. Sem texto livre, para não se copiar o número do documento (US-21).
+          enum: [ISEP_CARD, ID_DOCUMENT, OTHER, null]
+      additionalProperties: false
+    DeskConfirmation:
+      type: object
+      required: [id, foundItemId, withoutNotice, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        foundItemId: { type: string, format: uuid }
+        lostReportId: { type: [string, 'null'], format: uuid }
+        suggestionId: { type: [string, 'null'], format: uuid }
+        caseCode: { type: [string, 'null'] }
+        withoutNotice: { type: boolean }
+        status: { enum: [APPROVED, REJECTED, HANDED_OVER] }
+        rejectionReason: { type: [string, 'null'] }
+        identityCheck: { enum: [ISEP_CARD, ID_DOCUMENT, OTHER, null] }
+        handedOverAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+    # --- Notificações (F5) ---
+    Notification:
+      description: O mesmo assunto e texto do email, sem o estado do envio (US-18).
+      type: object
+      required: [id, subject, body, createdAt, readAt]
+      properties:
+        id: { type: string, format: uuid }
+        subject: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        readAt: { type: [string, 'null'], format: date-time }
+    # --- Identidade (F2) ---
+    MockLogin:
+      type: object
+      required: [userId]
+      properties:
+        userId:
+          description: Um dos utilizadores de teste do seed (um por papel).
+          type: string
+      additionalProperties: false
+    Session:
+      type: object
+      required: [userId, role]
+      properties:
+        userId: { type: string }
+        role: { enum: [MEMBER, GUARD, ADMIN] }
+    # --- Operação ---
+    Health:
+      type: object
+      required: [status, database]
+      properties:
+        status: { enum: [ok] }
+        database: { enum: [up] }
+
+paths:
+  /lost-items:
+    post:
+      tags: [Perdas]
+      operationId: createLostItem
+      summary: Regista uma perda pelo formulário (US-31)
+      description: Grava a perda em nome de quem tem a sessão e publica `LostItemReported`.
+      x-slice: F1
+      x-status: implemented
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateLostItem' }
+      responses:
+        '201':
+          description: Registo gravado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LostItemReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /lost-items/{id}:
+    get:
+      tags: [Perdas]
+      operationId: getLostItem
+      summary: Um registo de perda
+      description: |
+        Só o dono, o vigilante e o administrador o leem. A perda de outro membro dá 404, como
+        se não existisse.
+      x-slice: F1
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: O registo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LostItemReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /me/lost-items:
+    get:
+      tags: [Perdas]
+      operationId: listMyLostItems
+      summary: As perdas do próprio, com o estado (US-06)
+      x-slice: F1
+      x-status: planned
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: As perdas, as mais recentes primeiro
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MyLostReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /spaces:
+    get:
+      tags: [Perdas]
+      operationId: listSpaces
+      summary: Edifícios e salas do catálogo de espaços (US-30)
+      description: |
+        Vem do simulador do sistema do ISEP, com cache (`SPACES_CACHE_TTL_MS`). Se o simulador
+        falhar, devolve a última lista boa; sem nenhuma, responde 503 e a web aceita texto livre.
+        Público: a lista não é sensível e o formulário pede-a antes de haver sessão.
+      x-slice: F1
+      x-status: implemented
+      security: []
+      responses:
+        '200':
+          description: Os espaços
+          headers:
+            X-Spaces-Source:
+              description: '`live` se a lista veio agora do catálogo, `cache` se veio da cache.'
+              schema: { enum: [live, cache] }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [code, building, name]
+                  properties:
+                    code: { type: string }
+                    building: { type: string }
+                    name: { type: string }
+        '503':
+          description: Catálogo indisponível e sem cache
+  /chat:
+    post:
+      tags: [Assistente]
+      operationId: sendChatMessage
+      summary: Uma mensagem do assistente; no fim grava o registo (US-05)
+      x-slice: F1
+      x-status: implemented
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChatMessage' }
+      responses:
+        '200':
+          description: A resposta do assistente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatReply' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503':
+          description: O worker está indisponível
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /drop-off-points:
+    get:
+      tags: [Objetos encontrados]
+      operationId: listDropOffPoints
+      summary: Onde entregar um objeto encontrado, sem login (US-32)
+      x-slice: F2
+      x-status: planned
+      security: []
+      responses:
+        '200':
+          description: Os pontos de entrega
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DropOffPoint' }
+  /found-items:
+    post:
+      tags: [Objetos encontrados]
+      operationId: createFoundItem
+      summary: Regista um objeto em custódia (US-08.1)
+      description: Publica `FoundItemRegistered`, sem os detalhes privados.
+      x-slice: F2
+      x-status: planned
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateFoundItem' }
+      responses:
+        '201':
+          description: O objeto, com o código de custódia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FoundItem' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    get:
+      tags: [Objetos encontrados]
+      operationId: listFoundItems
+      summary: Inventário (US-26)
+      x-slice: F2
+      x-status: planned
+      security: [{ session: [] }]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/FoundItemStatus' }
+        - name: category
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Os objetos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FoundItem' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /match-suggestions:
+    get:
+      tags: [Correspondência]
+      operationId: listMatchSuggestions
+      summary: Sugestões por rever, com a explicação (US-12.2)
+      x-slice: F4
+      x-status: planned
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: As sugestões propostas, da maior pontuação para a menor
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MatchSuggestion' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /match-suggestions/{id}/validate:
+    post:
+      tags: [Correspondência]
+      operationId: validateMatchSuggestion
+      summary: Valida a sugestão e gera o código do caso (US-14)
+      description: A perda passa a «Possível correspondência» e é publicado `SuggestionValidated`, que dispara o aviso (US-17).
+      x-slice: F4
+      x-status: planned
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Sugestão validada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Validation' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /match-suggestions/{id}/reject:
+    post:
+      tags: [Correspondência]
+      operationId: rejectMatchSuggestion
+      summary: Rejeita a sugestão, com motivo (US-14)
+      x-slice: F4
+      x-status: planned
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Rejection' }
+      responses:
+        '204': { description: Sugestão rejeitada }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /cases/{caseCode}:
+    get:
+      tags: [Balcão]
+      operationId: openCase
+      summary: Abre o caso pelo código do aviso (US-20)
+      x-slice: F3
+      x-status: planned
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CaseCode'
+      responses:
+        '200':
+          description: O caso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Case' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /desk-confirmations:
+    post:
+      tags: [Balcão]
+      operationId: createDeskConfirmation
+      summary: Regista a decisão sobre a posse (US-21)
+      description: Publica `ClaimDecided`.
+      x-slice: F3
+      x-status: planned
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateDeskConfirmation' }
+      responses:
+        '201':
+          description: Confirmação registada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeskConfirmation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /desk-confirmations/{id}/handover:
+    post:
+      tags: [Balcão]
+      operationId: handOver
+      summary: Regista a entrega e fecha o caso (US-24)
+      description: Sem corpo. Muda o objeto, a perda, a sugestão e a confirmação numa só transação, e publica `ClaimDecided`.
+      x-slice: F3
+      x-status: planned
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Entrega registada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeskConfirmation' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /me/notifications:
+    get:
+      tags: [Notificações]
+      operationId: listMyNotifications
+      summary: As notificações do próprio, as mais recentes primeiro (US-18)
+      x-slice: F5
+      x-status: planned
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Até 50 notificações
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Notification' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/notifications/unread-count:
+    get:
+      tags: [Notificações]
+      operationId: countMyUnreadNotifications
+      summary: Quantas notificações estão por ler (US-18)
+      x-slice: F5
+      x-status: planned
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: O número
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [unread]
+                properties:
+                  unread: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/notifications/{id}/read:
+    post:
+      tags: [Notificações]
+      operationId: openNotification
+      summary: Abre uma notificação e marca-a como lida (US-18)
+      x-slice: F5
+      x-status: planned
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: A notificação
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Notification' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /auth/mock-login:
+    post:
+      tags: [Identidade]
+      operationId: mockLogin
+      summary: Login simulado, só com `MOCK_LOGIN_ENABLED` (US-01, ADR-007)
+      x-slice: F2
+      x-status: planned
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MockLogin' }
+      responses:
+        '200':
+          description: Sessão criada; o token vai no cookie `session`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404':
+          description: O login simulado está desligado
+  /health:
+    get:
+      tags: [Operação]
+      operationId: getHealth
+      summary: Health check, com a base de dados
+      x-slice: F3
+      x-status: implemented
+      security: []
+      responses:
+        '200':
+          description: A api e a base de dados respondem
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          description: A base de dados não responde
+  /metrics:
+    get:
+      tags: [Operação]
+      operationId: getMetrics
+      summary: Métricas em formato Prometheus (EN-06)
+      x-slice: F3
+      x-status: implemented
+      security: []
+      responses:
+        '200':
+          description: As métricas
+          content:
+            text/plain:
+              schema: { type: string }

@@ -22,3 +22,9 @@ coverage/
 # Sistema e editores
 .DS_Store
 *.log
+
+# Skills de agentes de IA, que o `prisma generate` se oferece para instalar
+.agents/
+.claude/
+.windsurf/
+skills-lock.json

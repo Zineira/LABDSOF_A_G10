@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lostfound.local/contracts/events/FoundItemRegistered.v1.schema.json",
+  "title": "FoundItemRegistered (v1)",
+  "description": "O vigilante registou um objeto entregue no balcão (US-08). Publicado pela api (F2), pelo outbox. Consumido pelo worker para a correspondência (F4). Nunca leva os detalhes privados, as fotos nem quem entregou (US-15, T-13).",
+  "x-producer": "api · F2",
+  "x-consumers": ["worker.matching · F4"],
+  "allOf": [{ "$ref": "envelope.v1.schema.json" }],
+  "type": "object",
+  "required": ["type", "foundItemId", "description", "foundAt"],
+  "properties": {
+    "type": { "const": "FoundItemRegistered" },
+    "foundItemId": { "type": "string", "format": "uuid" },
+    "category": { "type": "string", "minLength": 1 },
+    "description": {
+      "description": "Descrição pública do objeto: o que se vê, sem marcas nem conteúdo.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "foundLocation": {
+      "description": "Código de espaço do catálogo ou texto livre.",
+      "type": "string",
+      "minLength": 1
+    },
+    "foundAt": { "type": "string", "format": "date-time" }
+  },
+  "unevaluatedProperties": false,
+  "examples": [
+    {
+      "type": "FoundItemRegistered",
+      "eventId": "3f2a1e0b-7c4d-4e5f-8a9b-0c1d2e3f4a5b",
+      "occurredAt": "2026-12-03T16:40:00.000Z",
+      "foundItemId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "category": "carregadores",
+      "description": "carregador branco com autocolante azul",
+      "foundLocation": "B201",
+      "foundAt": "2026-12-03T16:30:00.000Z"
+    }
+  ]
+}
