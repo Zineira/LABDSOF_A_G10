@@ -6,6 +6,10 @@ import {
 } from '../found-items/found-items.service.js';
 import { LostItemsService } from '../lost-items/lost-items.service.js';
 import {
+  type DeskApproval,
+  DeskConfirmationsService,
+} from './desk-confirmations.service.js';
+import {
   type LostReportOwner,
   LostReportOwners,
 } from './lost-report-owners.js';
@@ -25,7 +29,8 @@ export type DeskLostReport = {
 
 /**
  * O caso aberto no balcão (US-20). Com aviso, vem do código do caso; sem aviso, de um
- * objeto do inventário, e não tem código, sugestão nem perda.
+ * objeto do inventário, e não tem código, sugestão nem perda. Se a posse do objeto já
+ * foi aprovada, traz a aprovação, para se registar a entrega (US-24).
  */
 export type DeskCase = {
   caseCode: string | null;
@@ -34,6 +39,8 @@ export type DeskCase = {
   lostReport: DeskLostReport | null;
   foundItem: FoundItemForGuard;
   questions: string[];
+  /** A posse aprovada do objeto, à espera da entrega, ou `null`. */
+  approval: DeskApproval | null;
 };
 
 /**
@@ -50,6 +57,7 @@ export class CasesService {
     private readonly owners: LostReportOwners,
     private readonly lostItems: LostItemsService,
     private readonly foundItems: FoundItemsService,
+    private readonly confirmations: DeskConfirmationsService,
   ) {}
 
   /** Com aviso: a pessoa mostra o código do caso que recebeu (US-17). */
@@ -58,9 +66,10 @@ export class CasesService {
     if (!suggestion) {
       throw new NotFoundException('Não há nenhum caso com esse código');
     }
-    const [lostReport, foundItem] = await Promise.all([
+    const [lostReport, foundItem, approval] = await Promise.all([
       this.lostReport(suggestion.lostReportId),
       this.foundItems.findForGuard(suggestion.foundItemId),
+      this.confirmations.approvalOf(suggestion.foundItemId),
     ]);
     // Só IDs no log: é o registo provisório até à auditoria (US-03, Sprint C).
     this.logger.log(
@@ -73,6 +82,7 @@ export class CasesService {
       lostReport,
       foundItem,
       questions: suggestedQuestions(foundItem.privateDetails),
+      approval,
     };
   }
 
@@ -81,7 +91,10 @@ export class CasesService {
     foundItemId: string,
     guard: AuthUser,
   ): Promise<DeskCase> {
-    const foundItem = await this.foundItems.findForGuard(foundItemId);
+    const [foundItem, approval] = await Promise.all([
+      this.foundItems.findForGuard(foundItemId),
+      this.confirmations.approvalOf(foundItemId),
+    ]);
     this.logger.log(
       `Caso sem aviso aberto no balcão pelo vigilante ${guard.id}: objeto ${foundItem.id}`,
     );
@@ -92,6 +105,7 @@ export class CasesService {
       lostReport: null,
       foundItem,
       questions: suggestedQuestions(foundItem.privateDetails),
+      approval,
     };
   }
 

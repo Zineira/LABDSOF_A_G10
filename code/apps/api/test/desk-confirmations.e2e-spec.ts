@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { LostReportResolver } from '../src/cases/lost-report-resolver.js';
 import {
   type ValidatedSuggestion,
   ValidatedSuggestions,
@@ -13,13 +14,17 @@ import { asUser, TEST_USERS } from './support/auth.js';
 type Who = 'guard' | 'member' | 'admin';
 
 // As sugestões validadas são da F4 (US-14), que ainda não existe: um stub aponta cada
-// código do caso para uma perda e um objeto reais. O resto corre contra a base de dados.
+// código do caso para uma perda e um objeto reais. Na entrega (US-24), as sugestões (F4)
+// e o estado da perda (F1) também são stubs, que registam as chamadas. O resto corre
+// contra a base de dados.
 describe('Desk confirmations (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const suggestions = new Map<string, ValidatedSuggestion>();
   const items: string[] = [];
   const reports: string[] = [];
+  const closeSuggestions = vi.fn().mockResolvedValue(undefined);
+  const resolveReport = vi.fn().mockResolvedValue(undefined);
 
   const reason = 'Não soube dizer o que tinha dentro';
 
@@ -77,6 +82,18 @@ describe('Desk confirmations (e2e)', () => {
     identityCheck: 'ISEP_CARD',
   });
 
+  const handOver = (id: string, who: Who = 'guard') =>
+    request(app.getHttpServer())
+      .post(`/desk-confirmations/${id}/handover`)
+      .set(asUser(app, who));
+
+  /** Um objeto com a posse aprovada, sem aviso, à espera da entrega. */
+  const approvedItem = async () => {
+    const item = await newItem();
+    const res = await decide(approval(item.id)).expect(201);
+    return { item, confirmationId: res.body.id as string };
+  };
+
   const rejection = (foundItemId: string) => ({
     foundItemId,
     result: 'REJECTED',
@@ -97,7 +114,10 @@ describe('Desk confirmations (e2e)', () => {
       .useValue({
         findByCaseCode: (code: string) =>
           Promise.resolve(suggestions.get(code) ?? null),
+        closeOnHandover: closeSuggestions,
       })
+      .overrideProvider(LostReportResolver)
+      .useValue({ resolve: resolveReport })
       .compile();
     app = moduleFixture.createNestApplication();
     await app.init();
@@ -351,6 +371,177 @@ describe('Desk confirmations (e2e)', () => {
       expect(
         await prisma.deskConfirmation.count({ where: { foundItemId: itemId } }),
       ).toBe(0);
+    });
+  });
+
+  describe('handover (US-24)', () => {
+    const confirmationOf = (id: string) =>
+      prisma.deskConfirmation.findUniqueOrThrow({ where: { id } });
+
+    it('hands over an approved item: the item and the confirmation become «Entregue», with who and when', async () => {
+      const { item, confirmationId } = await approvedItem();
+      const approved = await stateOf(item.id);
+
+      const res = await handOver(confirmationId).expect(201);
+
+      expect(res.body).toMatchObject({
+        id: confirmationId,
+        foundItemId: item.id,
+        withoutNotice: true,
+        status: 'HANDED_OVER',
+        identityCheck: 'ISEP_CARD',
+        handedOverAt: expect.any(String),
+      });
+      expect(await stateOf(item.id)).toEqual({
+        status: 'HANDED_OVER',
+        version: approved.version + 1,
+      });
+      const stored = await confirmationOf(confirmationId);
+      expect(stored.handedOverById).toBe(TEST_USERS.guard.id);
+      expect(stored.handedOverAt).toBeInstanceOf(Date);
+    });
+
+    it('with notice: closes the suggestions of the case (F4) and resolves the lost report (F1)', async () => {
+      const { caseCode, suggestionId, lostReportId, item } = await newCase();
+      const res = await decide({
+        caseCode,
+        result: 'APPROVED',
+        identityCheck: 'ID_DOCUMENT',
+      }).expect(201);
+
+      await handOver(res.body.id).expect(201);
+
+      expect(closeSuggestions).toHaveBeenCalledWith(expect.anything(), {
+        foundItemId: item.id,
+        suggestionId,
+      });
+      expect(resolveReport).toHaveBeenCalledWith(
+        expect.anything(),
+        lostReportId,
+      );
+    });
+
+    it('publishes ClaimDecided with the handover, with ids only', async () => {
+      const { item, confirmationId } = await approvedItem();
+
+      await handOver(confirmationId).expect(201);
+
+      const rows = await prisma.outboxEvent.findMany({
+        where: {
+          type: 'ClaimDecided',
+          payload: { path: ['deskConfirmationId'], equals: confirmationId },
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(rows.map((row) => row.payload)).toEqual([
+        expect.objectContaining({ status: 'APPROVED' }),
+        {
+          type: 'ClaimDecided',
+          eventId: rows[1].id,
+          occurredAt: expect.any(String),
+          deskConfirmationId: confirmationId,
+          foundItemId: item.id,
+          lostReportId: null,
+          suggestionId: null,
+          caseCode: null,
+          withoutNotice: true,
+          status: 'HANDED_OVER',
+        },
+      ]);
+      expect(JSON.stringify(rows[1].payload)).not.toContain(
+        TEST_USERS.guard.id,
+      );
+    });
+
+    it('changes nothing if another slice fails, and the handover can be tried again', async () => {
+      const { item, confirmationId } = await approvedItem();
+      closeSuggestions.mockRejectedValueOnce(new Error('F4 em baixo'));
+
+      await handOver(confirmationId).expect(500);
+
+      expect((await confirmationOf(confirmationId)).status).toBe('APPROVED');
+      expect((await stateOf(item.id)).status).toBe('IN_CONFIRMATION');
+      expect(
+        await prisma.outboxEvent.count({
+          where: {
+            type: 'ClaimDecided',
+            AND: [
+              {
+                payload: {
+                  path: ['deskConfirmationId'],
+                  equals: confirmationId,
+                },
+              },
+              { payload: { path: ['status'], equals: 'HANDED_OVER' } },
+            ],
+          },
+        }),
+      ).toBe(0);
+
+      await handOver(confirmationId).expect(201);
+      expect((await stateOf(item.id)).status).toBe('HANDED_OVER');
+    });
+
+    it('answers 409 to a second handover and to a rejected confirmation', async () => {
+      const { confirmationId } = await approvedItem();
+      await handOver(confirmationId).expect(201);
+      await handOver(confirmationId).expect(409);
+
+      const rejected = await newItem();
+      const res = await decide(rejection(rejected.id)).expect(201);
+      await handOver(res.body.id).expect(409);
+      expect((await stateOf(rejected.id)).status).toBe('IN_CUSTODY');
+    });
+
+    it('lets only one of two handovers at the same time through', async () => {
+      const { item, confirmationId } = await approvedItem();
+
+      const results = await Promise.all([
+        handOver(confirmationId),
+        handOver(confirmationId),
+      ]);
+
+      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect((await stateOf(item.id)).status).toBe('HANDED_OVER');
+    });
+
+    it('answers 404 for a confirmation that does not exist and 400 for an id that is not a UUID', async () => {
+      await handOver(randomUUID()).expect(404);
+      await handOver('not-a-uuid').expect(400);
+    });
+
+    it('is only for guards: 401 without a session, 403 for members and admins', async () => {
+      const { item, confirmationId } = await approvedItem();
+
+      await request(app.getHttpServer())
+        .post(`/desk-confirmations/${confirmationId}/handover`)
+        .expect(401);
+      await handOver(confirmationId, 'member').expect(403);
+      await handOver(confirmationId, 'admin').expect(403);
+      expect((await stateOf(item.id)).status).toBe('IN_CONFIRMATION');
+    });
+
+    it('shows the approval in the case while the handover is missing', async () => {
+      const item = await newItem();
+      const openCase = () =>
+        request(app.getHttpServer())
+          .get(`/cases/without-notice/${item.id}`)
+          .set(asUser(app, 'guard'))
+          .expect(200);
+
+      expect((await openCase()).body.approval).toBeNull();
+
+      const res = await decide(approval(item.id)).expect(201);
+      expect((await openCase()).body.approval).toEqual({
+        id: res.body.id,
+        caseCode: null,
+        withoutNotice: true,
+        identityCheck: 'ISEP_CARD',
+        createdAt: res.body.createdAt,
+      });
+
+      await handOver(res.body.id).expect(201);
+      expect((await openCase()).body.approval).toBeNull();
     });
   });
 });

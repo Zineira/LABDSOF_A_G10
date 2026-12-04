@@ -67,4 +67,4 @@ export class NotificationsConsumer implements OnModuleInit {
 ## O que ainda não está feito
 
 - O tamanho das filas e da dead-letter queue já está no `/metrics` ([observabilidade.md](observabilidade.md#métricas)), mas o dashboard é a EN-10 (#69).
-- Já se publicam pelo outbox o `FoundItemRegistered` (F2, US-08.1) e o `ClaimDecided` (F3, US-21, campos em [balcao.md](balcao.md#evento-claimdecided)). O `LostItemReported` (F1), o `MatchSuggested` e o `SuggestionValidated` (F4) entram com as respetivas histórias.
+- Já se publicam pelo outbox o `FoundItemRegistered` (F2, US-08.1) e o `ClaimDecided` (F3, US-21 e US-24, campos em [balcao.md](balcao.md#evento-claimdecided)). O `LostItemReported` (F1), o `MatchSuggested` e o `SuggestionValidated` (F4) entram com as respetivas histórias.

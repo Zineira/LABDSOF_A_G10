@@ -6,6 +6,7 @@ import type {
 } from '../found-items/found-items.service.js';
 import type { LostItemsService } from '../lost-items/lost-items.service.js';
 import { CasesService } from './cases.service.js';
+import type { DeskConfirmationsService } from './desk-confirmations.service.js';
 import type { LostReportOwners } from './lost-report-owners.js';
 import type { ValidatedSuggestions } from './validated-suggestions.js';
 
@@ -39,13 +40,15 @@ function setup() {
   const owners = { ofLostReport: vi.fn().mockResolvedValue(null) };
   const lostItems = { findOne: vi.fn().mockResolvedValue(lostReport) };
   const foundItems = { findForGuard: vi.fn().mockResolvedValue(foundItem) };
+  const confirmations = { approvalOf: vi.fn().mockResolvedValue(null) };
   const service = new CasesService(
     suggestions as unknown as ValidatedSuggestions,
     owners as unknown as LostReportOwners,
     lostItems as unknown as LostItemsService,
     foundItems as unknown as FoundItemsService,
+    confirmations as unknown as DeskConfirmationsService,
   );
-  return { service, suggestions, owners, lostItems, foundItems };
+  return { service, suggestions, owners, lostItems, foundItems, confirmations };
 }
 
 describe('CasesService', () => {
@@ -69,6 +72,7 @@ describe('CasesService', () => {
       lostReport: { ...lostReport, owner: { name: 'Marta Silva' } },
       foundItem,
       questions: ['Tem alguma marca, autocolante ou risco? Descreva-o.'],
+      approval: null,
     });
   });
 
@@ -96,6 +100,23 @@ describe('CasesService', () => {
     });
     expect(opened.questions).toHaveLength(1);
     expect(lostItems.findOne).not.toHaveBeenCalled();
+  });
+
+  it('brings the approval of the item that is waiting for the handover (US-24)', async () => {
+    const { service, confirmations } = setup();
+    const approval = {
+      id: 'confirmation-1',
+      caseCode: null,
+      withoutNotice: true,
+      identityCheck: 'ISEP_CARD',
+      createdAt: new Date('2026-12-04T10:00:00.000Z'),
+    };
+    confirmations.approvalOf.mockResolvedValue(approval);
+
+    const opened = await service.openWithoutNotice('item-1', guard);
+
+    expect(confirmations.approvalOf).toHaveBeenCalledWith('item-1');
+    expect(opened.approval).toEqual(approval);
   });
 
   it('lets the 404 of an item that does not exist through', async () => {

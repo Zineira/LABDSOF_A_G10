@@ -1,6 +1,6 @@
 # Arquitetura e tecnologia
 
-**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-03
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-04
 
 > Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. O que ainda não existe no código está marcado como **Sprint B**.
 
@@ -103,7 +103,7 @@ Porque assim:
 | `LostItemReported` | api | worker | Assíncrono, RabbitMQ (Sprint B) |
 | `FoundItemRegistered` | api | worker | Assíncrono, RabbitMQ (Sprint B) |
 | `MatchSuggested` | worker | api (fila do vigilante) | Assíncrono, RabbitMQ (Sprint B) |
-| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria), worker (marca sugestões como obsoletas) | Assíncrono, RabbitMQ (Sprint B) |
+| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria). As sugestões fecham-se na própria entrega, na mesma transação ([balcão](../sprint-b/balcao.md)) | Assíncrono, RabbitMQ (Sprint B) |
 | Edifícios e salas | catálogo de espaços | api | Síncrono, HTTP, com cache |
 
 Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes privados.
@@ -129,7 +129,7 @@ O que já existe no skeleton está marcado com ✓. O resto segue as stories do 
 | `GET` | `/cases/without-notice/:foundItemId` ✓ | api | Abre o caso sem aviso, a partir de um objeto do inventário (US-20) | Vigilante |
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33) | Vigilante |
 | `POST` | `/desk-confirmations` ✓ | api | Regista a decisão sobre a posse: aprovada, com a forma como se confirmou a identidade, ou rejeitada, com motivo. As respostas às perguntas não se guardam. Com aviso, pelo código do caso; sem aviso, pelo objeto do inventário (US-21, [balcão](../sprint-b/balcao.md)) | Vigilante |
-| `POST` | `/desk-confirmations/:id/handover` | api | Regista a entrega | Vigilante |
+| `POST` | `/desk-confirmations/:id/handover` ✓ | api | Regista a entrega da posse aprovada: quem entregou e quando. Na mesma transação, o objeto passa a «Entregue» e fecham-se as sugestões e a perda, pelos serviços das fatias donas (US-24, [balcão](../sprint-b/balcao.md)) | Vigilante |
 | `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email e sem detalhes do objeto (US-18) | Membro |
 | `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |
 | `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 403 se for de outra pessoa (US-18) | Dono do aviso |
