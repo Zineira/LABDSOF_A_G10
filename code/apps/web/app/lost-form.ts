@@ -1,0 +1,126 @@
+// O que o formulário da perda envia à api (US-31). Usado no browser, para o resumo
+// antes de gravar, e no servidor, antes de chamar a api.
+
+export type LostForm = {
+  description: string;
+  details?: string;
+  /** Códigos de espaço (B201), só o edifício (B) ou texto livre. */
+  locations: string[];
+  approximateLocation: boolean;
+  lostFrom: string;
+  lostTo: string;
+};
+
+export type LostFormResult =
+  { ok: true; value: LostForm } | { ok: false; error: string };
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const TIME = /^\d{2}:\d{2}$/;
+
+/** Diferença entre Lisboa e UTC, em minutos, num instante (0 no inverno, 60 no verão). */
+function lisbonOffsetMinutes(at: Date): number {
+  const name = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Lisbon",
+    timeZoneName: "shortOffset",
+  })
+    .formatToParts(at)
+    .find((part) => part.type === "timeZoneName")?.value;
+  const match = /GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(name ?? "");
+  if (!match) return 0;
+  const minutes = Number(match[2]) * 60 + Number(match[3] ?? 0);
+  return match[1] === "-" ? -minutes : minutes;
+}
+
+/** O instante de uma data e hora de Lisboa ("2026-12-03", "14:30"). */
+export function lisbonInstant(day: string, time: string): Date {
+  const [year, month, date] = day.split("-").map(Number);
+  const [hours, minutes] = time.split(":").map(Number);
+  const asUtc = Date.UTC(year, month - 1, date, hours, minutes);
+  return new Date(asUtc - lisbonOffsetMinutes(new Date(asUtc)) * 60_000);
+}
+
+/** O dia de hoje em Lisboa ("2026-12-04"). */
+export function lisbonToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(
+    now,
+  );
+}
+
+function text(formData: FormData, name: string): string {
+  return String(formData.get(name) ?? "").trim();
+}
+
+/**
+ * O local escolhido (US-30). Uma sala dá um local exato; só o edifício, várias salas
+ * ou um local escrito à mão dão um local aproximado.
+ */
+function locationFrom(formData: FormData) {
+  const rooms = formData
+    .getAll("rooms")
+    .map((room) => String(room).trim())
+    .filter(Boolean);
+  const building = text(formData, "building");
+  const other = text(formData, "otherLocation");
+
+  const locations = rooms.length > 0 ? rooms : building ? [building] : [];
+  if (other) locations.push(other);
+  const exact = rooms.length === 1 && !other;
+  return { locations, approximateLocation: locations.length > 0 && !exact };
+}
+
+/**
+ * A hora (aproximada) da perda: um dia e, se a pessoa souber, entre que horas.
+ * Sem horas, é o dia todo. Nunca acaba depois de agora.
+ */
+function intervalFrom(
+  formData: FormData,
+  now: Date,
+): { error: string } | { lostFrom: string; lostTo: string } {
+  const day = text(formData, "lostDate");
+  const fromTime = text(formData, "fromTime");
+  const toTime = text(formData, "toTime");
+  if (!DAY.test(day)) return { error: "Diz em que dia o perdeste." };
+  if ((fromTime && !TIME.test(fromTime)) || (toTime && !TIME.test(toTime)))
+    return { error: "As horas têm de ser no formato 14:30." };
+
+  const from = lisbonInstant(day, fromTime || "00:00");
+  let to = lisbonInstant(day, toTime || "23:59");
+  if (from.getTime() > now.getTime())
+    return { error: "A hora em que o perdeste não pode ser no futuro." };
+  if (from.getTime() > to.getTime())
+    return { error: "A primeira hora tem de ser antes da segunda." };
+  if (to.getTime() > now.getTime()) to = now;
+  return { lostFrom: from.toISOString(), lostTo: to.toISOString() };
+}
+
+export function readLostForm(
+  formData: FormData,
+  now = new Date(),
+): LostFormResult {
+  const description = text(formData, "description");
+  if (!description)
+    return { ok: false, error: "Descreve o objeto que perdeste." };
+
+  const { locations, approximateLocation } = locationFrom(formData);
+  if (locations.length === 0)
+    return {
+      ok: false,
+      error: "Diz onde o perdeste: pelo menos o edifício, ou escreve o local.",
+    };
+
+  const interval = intervalFrom(formData, now);
+  if ("error" in interval) return { ok: false, error: interval.error };
+
+  const details = text(formData, "details");
+  return {
+    ok: true,
+    value: {
+      description,
+      ...(details && { details }),
+      locations,
+      approximateLocation,
+      lostFrom: interval.lostFrom,
+      lostTo: interval.lostTo,
+    },
+  };
+}

@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
+import { CurrentUser } from '../auth/decorators.js';
+import type { AuthUser } from '../auth/session-token.js';
 import { CreateLostItemDto } from './dto/create-lost-item.dto.js';
 import { LostItemsService } from './lost-items.service.js';
 
@@ -7,12 +16,15 @@ export class LostItemsController {
   constructor(private readonly lostItems: LostItemsService) {}
 
   @Post()
-  create(@Body() dto: CreateLostItemDto) {
-    return this.lostItems.create(dto);
+  create(@Body() dto: CreateLostItemDto, @CurrentUser() user: AuthUser) {
+    return this.lostItems.create(dto, user);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.lostItems.findOne(id);
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.lostItems.findFor(id, user);
   }
 }

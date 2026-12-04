@@ -94,7 +94,7 @@ jobs:
           auth="Authorization: Bearer $token"
           id=$(curl --fail --silent -X POST http://localhost:3001/lost-items \
             -H "$auth" -H 'Content-Type: application/json' \
-            -d '{"description":"Smoke test do CI"}' | jq -r .id)
+            -d '{"description":"Smoke test do CI","locations":["B201"],"lostFrom":"2026-12-03T13:00:00.000Z","lostTo":"2026-12-03T17:00:00.000Z"}' | jq -r .id)
           curl --fail --silent -H "$auth" "http://localhost:3001/lost-items/$id"
           curl --fail --silent --output /dev/null http://localhost:3000/login
           curl --fail --silent http://localhost:3002/health

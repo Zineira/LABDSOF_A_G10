@@ -11,6 +11,13 @@ export type WorkerTurn = {
   draft: ChatDraftDto;
   complete: boolean;
   usedAi: boolean;
+  /** Numa perda confirmada: o local e a hora como o formulário os dá (US-05). */
+  report?: {
+    locations: string[];
+    approximateLocation: boolean;
+    lostFrom: string;
+    lostTo: string;
+  };
 };
 
 /** Cliente HTTP do worker, o serviço que conduz a conversa com o modelo de linguagem. */

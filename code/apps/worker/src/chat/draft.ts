@@ -11,6 +11,10 @@ export const FIELDS = [
 ] as const;
 export type Field = (typeof FIELDS)[number];
 
+/** O que o assistente pode estar a perguntar: um campo ou a confirmação do resumo (US-05). */
+export const ASKING = [...FIELDS, 'confirm'] as const;
+export type Asking = (typeof ASKING)[number];
+
 /** O que já se sabe do objeto. Viaja entre a web e o worker a cada mensagem. */
 export type Draft = {
   kind?: Kind;
@@ -18,15 +22,25 @@ export type Draft = {
   location?: string;
   timeDescription?: string;
   details?: string;
-  /** Campo da última pergunta feita. */
-  asking?: Field;
+  /** A última pergunta feita: um campo ou a confirmação do resumo. */
+  asking?: Asking;
+};
+
+/** Os campos que a api grava numa perda, os mesmos do formulário (US-31). */
+export type LostReportFields = {
+  locations: string[];
+  approximateLocation: boolean;
+  lostFrom: string;
+  lostTo: string;
 };
 
 export type Turn = {
   reply: string;
   draft: Draft;
-  /** Todos os campos preenchidos: a API pode gravar o registo. */
+  /** A pessoa confirmou o resumo: a API pode gravar o registo. */
   complete: boolean;
+  /** Numa perda confirmada: o local e a hora como o formulário os dá. */
+  report?: LostReportFields;
   /** O modelo de linguagem foi usado nesta mensagem. */
   usedAi: boolean;
 };
