@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module.js';
 import { WorkerClient } from '../src/chat/worker.client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { setupHttp } from '../src/setup-http.js';
+import { asUser } from './support/auth.js';
 
 // Teste de contrato (EN-07): as respostas reais da api, contra a base de dados,
 // cumprem o contrato em code/contracts/openapi/api.yaml. Cada operação marcada
@@ -77,6 +78,7 @@ describe('api contract (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/lost-items')
+      .set(asUser(app, 'member'))
       .send({ description: 'carregador branco', location: 'B201' })
       .expect(201);
     createdIds.push(created.body.id);
@@ -84,6 +86,7 @@ describe('api contract (e2e)', () => {
 
     const read = await request(app.getHttpServer())
       .get(`/lost-items/${created.body.id}`)
+      .set(asUser(app, 'member'))
       .expect(200);
     expectSchema(read.body, 'LostItemReport');
   });
@@ -91,14 +94,22 @@ describe('api contract (e2e)', () => {
   it('errors from /lost-items have the Error shape', async () => {
     const invalid = await request(app.getHttpServer())
       .post('/lost-items')
+      .set(asUser(app, 'member'))
       .send({ description: '' })
       .expect(400);
     expectSchema(invalid.body, 'Error');
 
     const missing = await request(app.getHttpServer())
       .get('/lost-items/00000000-0000-4000-8000-000000000000')
+      .set(asUser(app, 'member'))
       .expect(404);
     expectSchema(missing.body, 'Error');
+
+    const anonymous = await request(app.getHttpServer())
+      .post('/lost-items')
+      .send({ description: 'carregador branco' })
+      .expect(401);
+    expectSchema(anonymous.body, 'Error');
   });
 
   it('POST /chat returns a ChatReply during and at the end of the conversation', async () => {
@@ -112,6 +123,7 @@ describe('api contract (e2e)', () => {
     });
     const turn = await request(app.getHttpServer())
       .post('/chat')
+      .set(asUser(app, 'member'))
       .send({ message: 'perdi um casaco' })
       .expect(200);
     expectSchema(turn.body, 'ChatReply');
@@ -130,6 +142,7 @@ describe('api contract (e2e)', () => {
     });
     const last = await request(app.getHttpServer())
       .post('/chat')
+      .set(asUser(app, 'member'))
       .send({ message: 'preto' })
       .expect(200);
     createdIds.push(last.body.saved.id);

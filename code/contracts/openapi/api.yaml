@@ -16,6 +16,8 @@ info:
 servers:
   - url: http://localhost:3001
     description: Desenvolvimento (docker compose)
+security:
+  - session: []
 tags:
   - name: Perdas
   - name: Assistente
@@ -28,12 +30,12 @@ tags:
 components:
   securitySchemes:
     session:
-      type: apiKey
-      in: cookie
-      name: session
+      type: http
+      scheme: bearer
       description: |
-        Token assinado com o utilizador e o papel (US-01, ADR-007). Até o login existir,
-        a api lê o utilizador do header `X-User-Id`, que só o servidor Next.js envia.
+        Token de sessão assinado com o utilizador e o papel (US-01, ADR-007), no header
+        `Authorization: Bearer <token>`. Todos os endpoints o exigem, exceto os que têm
+        `security: []` (`@Public()` no código). Sem token válido, a api responde 401.
   parameters:
     Id:
       name: id
@@ -343,6 +345,7 @@ paths:
       summary: Regista uma perda pelo formulário (US-31)
       x-slice: F1
       x-status: implemented
+      security: [{ session: [] }]
       requestBody:
         required: true
         content:
@@ -355,6 +358,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/LostItemReport' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /lost-items/{id}:
     get:
       tags: [Perdas]
@@ -362,6 +366,7 @@ paths:
       summary: Um registo de perda
       x-slice: F1
       x-status: implemented
+      security: [{ session: [] }]
       parameters:
         - $ref: '#/components/parameters/Id'
       responses:
@@ -371,6 +376,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/LostItemReport' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
   /me/lost-items:
     get:
@@ -420,6 +426,7 @@ paths:
       summary: Uma mensagem do assistente; no fim grava o registo (US-05)
       x-slice: F1
       x-status: implemented
+      security: [{ session: [] }]
       requestBody:
         required: true
         content:
@@ -432,6 +439,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ChatReply' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '503':
           description: O worker está indisponível
           content:
