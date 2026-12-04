@@ -898,6 +898,16 @@ select:focus-visible {
   justify-self: start;
 }
 
+/* Entrega (US-24) */
+
+.handover-approval {
+  margin-bottom: 20px;
+}
+
+.handover-approval div {
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+
 @media (max-width: 760px) {
   .case-columns {
     grid-template-columns: minmax(0, 1fr);

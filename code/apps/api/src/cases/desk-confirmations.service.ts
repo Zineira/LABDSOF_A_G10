@@ -14,6 +14,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { ClaimDecided } from './claim-decided.js';
 import { type CaseRef, readDecision } from './desk-decision.js';
 import type { CreateDeskConfirmationDto } from './dto/create-desk-confirmation.dto.js';
+import { LostReportResolver } from './lost-report-resolver.js';
 import { ValidatedSuggestions } from './validated-suggestions.js';
 
 /** A decisão registada, como a api a devolve ao vigilante. */
@@ -26,6 +27,20 @@ export type DeskConfirmationView = {
   withoutNotice: boolean;
   status: DeskConfirmation['status'];
   rejectionReason: string | null;
+  identityCheck: DeskConfirmation['identityCheck'];
+  createdAt: Date;
+  /** Quando o objeto foi entregue (US-24). */
+  handedOverAt: Date | null;
+};
+
+/**
+ * A posse aprovada de um objeto, à espera da entrega, como a página do caso a mostra
+ * (US-24): de que caso é e como se confirmou a identidade.
+ */
+export type DeskApproval = {
+  id: string;
+  caseCode: string | null;
+  withoutNotice: boolean;
   identityCheck: DeskConfirmation['identityCheck'];
   createdAt: Date;
 };
@@ -48,6 +63,7 @@ type Target = {
  *   o controlo de concorrência do objeto deixa passar um, e o índice único parcial da
  *   tabela apanha o que escapar. O outro recebe 409.
  * - A decisão, a mudança do objeto e o `ClaimDecided` gravam-se na mesma transação.
+ * - A entrega (US-24) só se regista depois de a posse ser aprovada.
  */
 @Injectable()
 export class DeskConfirmationsService {
@@ -59,6 +75,7 @@ export class DeskConfirmationsService {
     private readonly suggestions: ValidatedSuggestions,
     private readonly lostItems: LostItemsService,
     private readonly foundItems: FoundItemsService,
+    private readonly lostReports: LostReportResolver,
   ) {}
 
   async decide(
@@ -124,6 +141,96 @@ export class DeskConfirmationsService {
     return toView(confirmation);
   }
 
+  /**
+   * Regista a entrega (US-24, balcao.md). Numa só transação, chamando os serviços das
+   * fatias donas, sem escrever nas tabelas delas:
+   *
+   * - a confirmação passa de «Aprovada» a «Entregue», com quem entregou e quando;
+   * - o objeto (F2) passa de «Em confirmação» a «Entregue»;
+   * - as sugestões do objeto (F4) fecham: a do caso fica confirmada e as outras obsoletas;
+   * - a perda, se houver (F1), fica resolvida;
+   * - o `ClaimDecided` vai para o outbox.
+   *
+   * Se algum passo falhar, nada muda. A pessoa a quem se entrega é a da posse aprovada:
+   * o dono da perda ligada ou, sem perda, a identidade confirmada (doc 04).
+   */
+  async handOver(id: string, guard: AuthUser): Promise<DeskConfirmationView> {
+    const confirmation = await this.prisma.$transaction(async (tx) => {
+      const approved = await tx.deskConfirmation.findUnique({ where: { id } });
+      if (!approved) {
+        throw new NotFoundException(`Confirmação ${id} não encontrada`);
+      }
+      // Só muda se ainda estiver aprovada: de duas entregas ao mesmo tempo, a segunda
+      // espera pela primeira e já não encontra a linha aprovada.
+      const { count } = await tx.deskConfirmation.updateMany({
+        where: { id, status: 'APPROVED' },
+        data: {
+          status: 'HANDED_OVER',
+          handedOverById: guard.id,
+          handedOverAt: new Date(),
+        },
+      });
+      if (count === 0) {
+        throw new ConflictException(
+          'Só se regista a entrega de uma posse aprovada e ainda por entregar',
+        );
+      }
+
+      const item = await this.foundItems.findForGuard(approved.foundItemId, tx);
+      await this.foundItems.changeStatus(tx, item.id, {
+        from: ['IN_CONFIRMATION'],
+        to: 'HANDED_OVER',
+        version: item.version,
+      });
+      await this.suggestions.closeOnHandover(tx, {
+        foundItemId: approved.foundItemId,
+        suggestionId: approved.suggestionId,
+      });
+      if (approved.lostReportId) {
+        await this.lostReports.resolve(tx, approved.lostReportId);
+      }
+
+      const handedOver = await tx.deskConfirmation.findUniqueOrThrow({
+        where: { id },
+      });
+      await this.outbox.add(
+        tx,
+        createEvent<ClaimDecided>({
+          type: 'ClaimDecided',
+          deskConfirmationId: handedOver.id,
+          foundItemId: handedOver.foundItemId,
+          lostReportId: handedOver.lostReportId,
+          suggestionId: handedOver.suggestionId,
+          caseCode: handedOver.caseCode,
+          withoutNotice: handedOver.withoutNotice,
+          status: handedOver.status,
+        }),
+      );
+      return handedOver;
+    });
+
+    this.logger.log(
+      `Entrega registada no balcão pelo vigilante ${guard.id}: confirmação ${confirmation.id}, objeto ${confirmation.foundItemId}`,
+    );
+    return toView(confirmation);
+  }
+
+  /** A posse aprovada do objeto, à espera da entrega, ou `null` se não houver (US-24). */
+  async approvalOf(foundItemId: string): Promise<DeskApproval | null> {
+    const row = await this.prisma.deskConfirmation.findFirst({
+      where: { foundItemId, status: 'APPROVED' },
+    });
+    return row
+      ? {
+          id: row.id,
+          caseCode: row.caseCode,
+          withoutNotice: row.withoutNotice,
+          identityCheck: row.identityCheck,
+          createdAt: row.createdAt,
+        }
+      : null;
+  }
+
   private async target(caseRef: CaseRef): Promise<Target> {
     if (!caseRef.withoutNotice) {
       const suggestion = await this.suggestions.findByCaseCode(
@@ -165,6 +272,7 @@ function toView(row: DeskConfirmation): DeskConfirmationView {
     rejectionReason: row.rejectionReason,
     identityCheck: row.identityCheck,
     createdAt: row.createdAt,
+    handedOverAt: row.handedOverAt,
   };
 }
 

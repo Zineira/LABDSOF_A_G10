@@ -7,12 +7,17 @@ import { DeskConfirmationsController } from './desk-confirmations.controller.js'
 import { DeskConfirmationsService } from './desk-confirmations.service.js';
 import { LostReportOwners, NoLostReportOwners } from './lost-report-owners.js';
 import {
+  LostReportResolver,
+  NoLostReportResolver,
+} from './lost-report-resolver.js';
+import {
   NoValidatedSuggestions,
   ValidatedSuggestions,
 } from './validated-suggestions.js';
 
-// F3: o balcão (US-20, US-21). As sugestões validadas (F4) e o dono da perda (F1) ainda
-// não existem: entram as implementações provisórias, com a mesma interface.
+// F3: o balcão (US-20, US-21, US-24). As sugestões validadas (F4), o dono da perda e o
+// seu estado (F1) ainda não existem: entram as implementações provisórias, com a mesma
+// interface (regra 3 das fatias).
 @Module({
   imports: [LostItemsModule, FoundItemsModule],
   controllers: [CasesController, DeskConfirmationsController],
@@ -21,6 +26,7 @@ import {
     DeskConfirmationsService,
     { provide: ValidatedSuggestions, useClass: NoValidatedSuggestions },
     { provide: LostReportOwners, useClass: NoLostReportOwners },
+    { provide: LostReportResolver, useClass: NoLostReportResolver },
   ],
 })
 export class CasesModule {}

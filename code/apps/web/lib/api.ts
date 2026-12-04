@@ -355,7 +355,19 @@ export type DeskLostReport = {
   owner: { name: string } | null;
 };
 
-/** O caso aberto no balcão (US-20). Sem aviso, não tem código, sugestão nem perda. */
+/** A posse aprovada de um objeto, à espera da entrega (US-24). */
+export type DeskApproval = {
+  id: string;
+  caseCode: string | null;
+  withoutNotice: boolean;
+  identityCheck: IdentityCheck | null;
+  createdAt: string;
+};
+
+/**
+ * O caso aberto no balcão (US-20). Sem aviso, não tem código, sugestão nem perda.
+ * `approval` é a posse aprovada do objeto, se houver, para registar a entrega.
+ */
 export type DeskCase = {
   caseCode: string | null;
   suggestionId: string | null;
@@ -363,6 +375,7 @@ export type DeskCase = {
   lostReport: DeskLostReport | null;
   foundItem: FoundItem & { version: number };
   questions: string[];
+  approval: DeskApproval | null;
 };
 
 /** O caso, `"not-found"` se não existir, ou `"forbidden"` se quem pede não for vigilante. */
@@ -423,6 +436,7 @@ export type DeskConfirmation = {
   rejectionReason: string | null;
   identityCheck: IdentityCheck | null;
   createdAt: string;
+  handedOverAt: string | null;
 };
 
 /**
@@ -453,6 +467,35 @@ export async function decideOwnership(
     const body = await res.json().catch(() => ({}));
     const message = Array.isArray(body.message) ? body.message[0] : body.message;
     return { error: message ?? "Verifica a decisão." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/**
+ * Regista a entrega de uma posse aprovada (US-24). Se a api a recusar, devolve a
+ * mensagem para o vigilante.
+ */
+export async function registerHandover(
+  confirmationId: string,
+): Promise<DeskConfirmation | { error: string }> {
+  const res = await apiFetch(
+    `/desk-confirmations/${encodeURIComponent(confirmationId)}/handover`,
+    { method: "POST" },
+  );
+  if (res.status === 409) {
+    return {
+      error:
+        "A entrega já foi registada, ou a posse já não está aprovada. Recarrega o caso.",
+    };
+  }
+  if (res.status === 404 || res.status === 400) {
+    return { error: "Esta posse aprovada já não existe. Recarrega o caso." };
+  }
+  if (res.status === 403) {
+    return { error: "Só os vigilantes da portaria podem registar entregas." };
   }
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);

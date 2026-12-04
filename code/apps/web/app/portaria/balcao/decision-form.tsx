@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import type { IdentityCheck } from "@/lib/api";
 import { type DecisionFormState, decide } from "./actions";
+import { IDENTITY_LABELS } from "./identity-checks";
 
 type Props = {
   /** Com aviso, o código do caso; sem aviso, `null`, e decide-se pelo objeto. */
@@ -10,11 +11,10 @@ type Props = {
   foundItemId: string;
 };
 
-const IDENTITY_OPTIONS: [IdentityCheck, string][] = [
-  ["ISEP_CARD", "Cartão do ISEP"],
-  ["ID_DOCUMENT", "Documento de identificação"],
-  ["OTHER", "Outra forma"],
-];
+const IDENTITY_OPTIONS = Object.entries(IDENTITY_LABELS) as [
+  IdentityCheck,
+  string,
+][];
 
 /**
  * A decisão sobre a posse (US-21): aprovar, com a forma como se confirmou a identidade,

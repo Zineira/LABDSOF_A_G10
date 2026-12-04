@@ -10,6 +10,7 @@ import type { LostItemsService } from '../lost-items/lost-items.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { DeskConfirmationsService } from './desk-confirmations.service.js';
 import type { CreateDeskConfirmationDto } from './dto/create-desk-confirmation.dto.js';
+import type { LostReportResolver } from './lost-report-resolver.js';
 import type { ValidatedSuggestions } from './validated-suggestions.js';
 
 const guard: AuthUser = { id: 'guard-1', role: 'GUARD', name: 'Rosa Santos' };
@@ -58,29 +59,76 @@ function setup() {
           ...data,
         }),
       ),
+      // Para a entrega (US-24).
+      findUnique: vi.fn(),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      findUniqueOrThrow: vi.fn(),
     },
   };
   const prisma = {
     $transaction: vi.fn((work: (client: typeof tx) => Promise<unknown>) =>
       work(tx),
     ),
+    deskConfirmation: { findFirst: vi.fn().mockResolvedValue(null) },
   };
   const outbox = { add: vi.fn().mockResolvedValue(undefined) };
-  const suggestions = { findByCaseCode: vi.fn().mockResolvedValue(null) };
+  const suggestions = {
+    findByCaseCode: vi.fn().mockResolvedValue(null),
+    closeOnHandover: vi.fn().mockResolvedValue(undefined),
+  };
   const lostItems = { findOne: vi.fn() };
   const foundItems = {
     findForGuard: vi.fn().mockResolvedValue(item()),
     changeStatus: vi.fn().mockResolvedValue({ version: 5 }),
   };
+  const lostReports = { resolve: vi.fn().mockResolvedValue(undefined) };
   const service = new DeskConfirmationsService(
     prisma as unknown as PrismaService,
     outbox as unknown as OutboxService,
     suggestions as unknown as ValidatedSuggestions,
     lostItems as unknown as LostItemsService,
     foundItems as unknown as FoundItemsService,
+    lostReports as unknown as LostReportResolver,
   );
-  return { service, tx, outbox, suggestions, lostItems, foundItems };
+  return {
+    service,
+    prisma,
+    tx,
+    outbox,
+    suggestions,
+    lostItems,
+    foundItems,
+    lostReports,
+  };
 }
+
+/** Uma confirmação na base de dados, aprovada com aviso, como o `findUnique` a devolve. */
+const approved = (fields: Record<string, unknown> = {}) => ({
+  id: 'confirmation-1',
+  foundItemId: ITEM,
+  lostReportId: 'lost-1',
+  suggestionId: 'sug-1',
+  caseCode: 'K7Q-4MZ',
+  withoutNotice: false,
+  guardId: 'guard-0',
+  status: 'APPROVED',
+  rejectionReason: null,
+  identityCheck: 'ID_DOCUMENT',
+  handedOverById: null,
+  handedOverAt: null,
+  createdAt: new Date('2026-12-04T10:00:00.000Z'),
+  updatedAt: new Date('2026-12-04T10:00:00.000Z'),
+  ...fields,
+});
+
+/** O mesmo depois da entrega, como o `findUniqueOrThrow` a devolve. */
+const handedOver = (fields: Record<string, unknown> = {}) =>
+  approved({
+    status: 'HANDED_OVER',
+    handedOverById: guard.id,
+    handedOverAt: new Date('2026-12-04T10:05:00.000Z'),
+    ...fields,
+  });
 
 describe('DeskConfirmationsService', () => {
   it('approves: the item goes to «Em confirmação», checked against the version it read', async () => {
@@ -210,5 +258,147 @@ describe('DeskConfirmationsService', () => {
     await expect(service.decide(approve, guard)).rejects.toThrow(
       new ConflictException('Este objeto já tem a posse aprovada'),
     );
+  });
+
+  describe('handOver (US-24)', () => {
+    it('hands over an approved confirmation: who and when, and the item to «Entregue»', async () => {
+      const { service, tx, foundItems } = setup();
+      tx.deskConfirmation.findUnique.mockResolvedValue(approved());
+      tx.deskConfirmation.findUniqueOrThrow.mockResolvedValue(handedOver());
+      foundItems.findForGuard.mockResolvedValue(item('IN_CONFIRMATION'));
+
+      const confirmation = await service.handOver('confirmation-1', guard);
+
+      expect(tx.deskConfirmation.updateMany).toHaveBeenCalledWith({
+        where: { id: 'confirmation-1', status: 'APPROVED' },
+        data: {
+          status: 'HANDED_OVER',
+          handedOverById: guard.id,
+          handedOverAt: expect.any(Date),
+        },
+      });
+      expect(foundItems.changeStatus).toHaveBeenCalledWith(tx, ITEM, {
+        from: ['IN_CONFIRMATION'],
+        to: 'HANDED_OVER',
+        version: 4,
+      });
+      expect(confirmation).toMatchObject({
+        status: 'HANDED_OVER',
+        caseCode: 'K7Q-4MZ',
+        handedOverAt: new Date('2026-12-04T10:05:00.000Z'),
+      });
+    });
+
+    it('closes the suggestions (F4) and resolves the lost report (F1) in the same transaction', async () => {
+      const { service, tx, suggestions, lostReports } = setup();
+      tx.deskConfirmation.findUnique.mockResolvedValue(approved());
+      tx.deskConfirmation.findUniqueOrThrow.mockResolvedValue(handedOver());
+
+      await service.handOver('confirmation-1', guard);
+
+      expect(suggestions.closeOnHandover).toHaveBeenCalledWith(tx, {
+        foundItemId: ITEM,
+        suggestionId: 'sug-1',
+      });
+      expect(lostReports.resolve).toHaveBeenCalledWith(tx, 'lost-1');
+    });
+
+    it('without notice and without a lost report: closes all the suggestions of the item, resolves no report', async () => {
+      const { service, tx, suggestions, lostReports } = setup();
+      const withoutNotice = {
+        lostReportId: null,
+        suggestionId: null,
+        caseCode: null,
+        withoutNotice: true,
+      };
+      tx.deskConfirmation.findUnique.mockResolvedValue(approved(withoutNotice));
+      tx.deskConfirmation.findUniqueOrThrow.mockResolvedValue(
+        handedOver(withoutNotice),
+      );
+
+      await service.handOver('confirmation-1', guard);
+
+      expect(suggestions.closeOnHandover).toHaveBeenCalledWith(tx, {
+        foundItemId: ITEM,
+        suggestionId: null,
+      });
+      expect(lostReports.resolve).not.toHaveBeenCalled();
+    });
+
+    it('publishes ClaimDecided with the handover, with ids only', async () => {
+      const { service, tx, outbox } = setup();
+      tx.deskConfirmation.findUnique.mockResolvedValue(approved());
+      tx.deskConfirmation.findUniqueOrThrow.mockResolvedValue(handedOver());
+
+      await service.handOver('confirmation-1', guard);
+
+      expect(outbox.add).toHaveBeenCalledWith(tx, {
+        type: 'ClaimDecided',
+        eventId: expect.any(String),
+        occurredAt: expect.any(String),
+        deskConfirmationId: 'confirmation-1',
+        foundItemId: ITEM,
+        lostReportId: 'lost-1',
+        suggestionId: 'sug-1',
+        caseCode: 'K7Q-4MZ',
+        withoutNotice: false,
+        status: 'HANDED_OVER',
+      });
+    });
+
+    it('answers 404 for a confirmation that does not exist', async () => {
+      const { service, tx } = setup();
+      tx.deskConfirmation.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.handOver('confirmation-9', guard),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(tx.deskConfirmation.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('answers 409 when the confirmation is not approved anymore, and changes nothing else', async () => {
+      const { service, tx, foundItems, outbox } = setup();
+      tx.deskConfirmation.findUnique.mockResolvedValue(
+        approved({ status: 'REJECTED' }),
+      );
+      tx.deskConfirmation.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.handOver('confirmation-1', guard),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(foundItems.changeStatus).not.toHaveBeenCalled();
+      expect(outbox.add).not.toHaveBeenCalled();
+    });
+
+    it('lets the error of another slice through, so the transaction does not commit', async () => {
+      const { service, tx, suggestions, outbox } = setup();
+      tx.deskConfirmation.findUnique.mockResolvedValue(approved());
+      suggestions.closeOnHandover.mockRejectedValue(new Error('F4 em baixo'));
+
+      await expect(service.handOver('confirmation-1', guard)).rejects.toThrow(
+        'F4 em baixo',
+      );
+      expect(outbox.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('approvalOf (US-24)', () => {
+    it('gives the approval of the item that is waiting for the handover, or null', async () => {
+      const { service, prisma } = setup();
+
+      expect(await service.approvalOf(ITEM)).toBeNull();
+      expect(prisma.deskConfirmation.findFirst).toHaveBeenCalledWith({
+        where: { foundItemId: ITEM, status: 'APPROVED' },
+      });
+
+      prisma.deskConfirmation.findFirst.mockResolvedValue(approved());
+      expect(await service.approvalOf(ITEM)).toEqual({
+        id: 'confirmation-1',
+        caseCode: 'K7Q-4MZ',
+        withoutNotice: false,
+        identityCheck: 'ID_DOCUMENT',
+        createdAt: new Date('2026-12-04T10:00:00.000Z'),
+      });
+    });
   });
 });

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import type { DeskCase, DeskLostReport, Option } from "@/lib/api";
+import type { DeskApproval, DeskCase, DeskLostReport, Option } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/found-item-status";
 import { DecisionForm } from "./decision-form";
+import { HandoverForm } from "./handover-form";
+import { IDENTITY_LABELS } from "./identity-checks";
 
 const dateTime = (value: string) =>
   new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
@@ -26,19 +28,27 @@ function whenLost(report: DeskLostReport) {
 // (US-21); em confirmação, a posse já foi aprovada e falta a entrega (US-24).
 const AT_THE_DESK = ["IN_CUSTODY", "IN_CONFIRMATION"];
 
-/** O resultado da decisão acabada de registar, que vem no endereço da página. */
-export type DecisionResult = "aprovada" | "rejeitada";
+/** O resultado da decisão ou da entrega acabada de registar, que vem no endereço. */
+export type DecisionResult = "aprovada" | "rejeitada" | "entregue";
 
-/** Lê o `?decisao=` do endereço: só os dois valores que a decisão põe lá. */
+/** Lê o `?decisao=` do endereço: só os valores que a decisão e a entrega põem lá. */
 export function decisionResult(value: unknown): DecisionResult | undefined {
-  return value === "aprovada" || value === "rejeitada" ? value : undefined;
+  return value === "aprovada" || value === "rejeitada" || value === "entregue"
+    ? value
+    : undefined;
 }
 
 const RESULT_MESSAGES: Record<DecisionResult, string> = {
   aprovada:
     "Posse aprovada. O objeto passou a «Em confirmação no balcão» e falta registar a entrega.",
   rejeitada: "Posse rejeitada. O objeto continua em custódia.",
+  entregue: "Entrega registada. O objeto foi entregue e o caso está fechado.",
 };
+
+/** A posse aprovada é deste caso: o mesmo código ou, sem aviso, também sem aviso. */
+const isThisCase = (approval: DeskApproval, deskCase: DeskCase) =>
+  approval.withoutNotice === deskCase.withoutNotice &&
+  approval.caseCode === deskCase.caseCode;
 
 /** Uma página do balcão que só mostra uma mensagem: caso inexistente ou sem permissão. */
 export function DeskMessage({ children }: { children: ReactNode }) {
@@ -52,8 +62,8 @@ export function DeskMessage({ children }: { children: ReactNode }) {
 
 /**
  * O caso no balcão (US-20): a perda ao lado do objeto e dos seus detalhes privados,
- * as perguntas para o vigilante fazer de viva voz e a decisão sobre a posse (US-21).
- * A pessoa nunca vê este ecrã.
+ * as perguntas para o vigilante fazer de viva voz, a decisão sobre a posse (US-21) e a
+ * entrega (US-24). A pessoa nunca vê este ecrã.
  */
 export function CaseView({
   deskCase,
@@ -65,7 +75,7 @@ export function CaseView({
   /** A decisão acabada de registar, para a mostrar no topo. */
   decided?: DecisionResult;
 }) {
-  const { lostReport, foundItem, questions } = deskCase;
+  const { lostReport, foundItem, questions, approval } = deskCase;
   const { marks, contents, serialNumber } = foundItem.privateDetails;
   const category =
     categories.find((option) => option.id === foundItem.category)?.name ??
@@ -82,7 +92,8 @@ export function CaseView({
         </p>
       )}
 
-      {!AT_THE_DESK.includes(foundItem.status) && (
+      {/* Depois da entrega, a mensagem do topo já diz que o objeto foi entregue. */}
+      {!AT_THE_DESK.includes(foundItem.status) && decided !== "entregue" && (
         <p className="error case-warning" role="status">
           Este objeto está «{status}»: já não pode ser entregue.
         </p>
@@ -216,23 +227,48 @@ export function CaseView({
       </section>
 
       {foundItem.status === "IN_CUSTODY" && (
-        <DecisionForm
-          caseCode={deskCase.caseCode}
-          foundItemId={foundItem.id}
-        />
+        <DecisionForm caseCode={deskCase.caseCode} foundItemId={foundItem.id} />
       )}
       {foundItem.status === "IN_CONFIRMATION" && (
         <section
           className="panel case-decision"
-          aria-labelledby="decision-title"
+          aria-labelledby="handover-title"
         >
-          <h2 id="decision-title" className="panel-bar">
-            Decisão sobre a posse
+          <h2 id="handover-title" className="panel-bar">
+            Entrega
           </h2>
           <div className="panel-body">
-            <p>
-              A posse deste objeto já foi aprovada. Falta registar a entrega.
-            </p>
+            {approval && isThisCase(approval, deskCase) ? (
+              <>
+                <dl className="record handover-approval">
+                  <div>
+                    <dt>Posse aprovada em</dt>
+                    <dd>{dateTime(approval.createdAt)}</dd>
+                  </div>
+                  <div>
+                    <dt>Identidade</dt>
+                    <dd>
+                      {approval.identityCheck
+                        ? IDENTITY_LABELS[approval.identityCheck]
+                        : "Não indicada"}
+                    </dd>
+                  </div>
+                </dl>
+                <HandoverForm
+                  confirmationId={approval.id}
+                  caseCode={deskCase.caseCode}
+                  foundItemId={foundItem.id}
+                />
+              </>
+            ) : approval ? (
+              <p>
+                A posse deste objeto foi aprovada noutro caso (
+                {approval.caseCode ?? "sem aviso"}). A entrega regista-se nesse
+                caso.
+              </p>
+            ) : (
+              <p>Não há nenhuma posse aprovada à espera de entrega.</p>
+            )}
           </div>
         </section>
       )}

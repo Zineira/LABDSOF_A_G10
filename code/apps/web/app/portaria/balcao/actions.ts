@@ -1,11 +1,30 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { type IdentityCheck, decideOwnership } from "@/lib/api";
+import {
+  type IdentityCheck,
+  decideOwnership,
+  registerHandover,
+} from "@/lib/api";
 
 export type DecisionFormState = { error?: string };
 
 const IDENTITY_CHECKS: IdentityCheck[] = ["ISEP_CARD", "ID_DOCUMENT", "OTHER"];
+
+/** O caso do formulário: com aviso, o código; sem aviso, o objeto. */
+function caseOf(formData: FormData) {
+  return {
+    caseCode: String(formData.get("caseCode") ?? "") || undefined,
+    foundItemId: String(formData.get("foundItemId") ?? "") || undefined,
+  };
+}
+
+/** A página do caso, para onde se volta com o resultado no endereço. */
+function casePage({ caseCode, foundItemId }: ReturnType<typeof caseOf>) {
+  return caseCode
+    ? `/portaria/balcao/${encodeURIComponent(caseCode)}`
+    : `/portaria/balcao/sem-aviso/${encodeURIComponent(foundItemId ?? "")}`;
+}
 
 /**
  * O vigilante aprova ou rejeita a posse (US-21). Depois de registada, volta à página
@@ -15,8 +34,7 @@ export async function decide(
   _prev: DecisionFormState,
   formData: FormData,
 ): Promise<DecisionFormState> {
-  const caseCode = String(formData.get("caseCode") ?? "") || undefined;
-  const foundItemId = String(formData.get("foundItemId") ?? "") || undefined;
+  const { caseCode, foundItemId } = caseOf(formData);
   const result = formData.get("result");
   const identityCheck = String(formData.get("identityCheck") ?? "");
   const rejectionReason = String(formData.get("rejectionReason") ?? "").trim();
@@ -50,10 +68,32 @@ export async function decide(
     return { error: "Não foi possível registar a decisão. Tenta novamente." };
   }
 
-  const page = caseCode
-    ? `/portaria/balcao/${encodeURIComponent(caseCode)}`
-    : `/portaria/balcao/sem-aviso/${encodeURIComponent(foundItemId ?? "")}`;
   redirect(
-    `${page}?decisao=${result === "APPROVED" ? "aprovada" : "rejeitada"}`,
+    `${casePage({ caseCode, foundItemId })}?decisao=${result === "APPROVED" ? "aprovada" : "rejeitada"}`,
   );
+}
+
+/**
+ * O vigilante regista a entrega de uma posse aprovada (US-24). Depois, volta à página
+ * do caso, que mostra o objeto entregue.
+ */
+export async function handOver(
+  _prev: DecisionFormState,
+  formData: FormData,
+): Promise<DecisionFormState> {
+  const confirmationId = String(formData.get("confirmationId") ?? "");
+  if (!confirmationId) {
+    return { error: "Falta a posse aprovada. Recarrega o caso." };
+  }
+
+  try {
+    const handedOver = await registerHandover(confirmationId);
+    if ("error" in handedOver) {
+      return { error: handedOver.error };
+    }
+  } catch {
+    return { error: "Não foi possível registar a entrega. Tenta novamente." };
+  }
+
+  redirect(`${casePage(caseOf(formData))}?decisao=entregue`);
 }
