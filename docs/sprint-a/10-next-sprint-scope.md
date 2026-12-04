@@ -1,6 +1,8 @@
 # Âmbito do Sprint B (1.º de desenvolvimento; Sprint 2 no enunciado)
 
-**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-04
+
+> **Fecho (2026-12-04).** Este é o plano feito no Sprint A. Na reestimativa de 2026-12-01 o sprint passou a 145 pontos ([estimativas.md](../sprint-b/estimativas.md)), com novos itens de integração (EN-12 a EN-16). O que foi feito, a velocidade e o que passa para o Sprint C estão em [Resultado do Sprint B](09-product-backlog.md#resultado-do-sprint-b).
 
 ## Objetivo do sprint
 
@@ -19,7 +21,7 @@ Cada fatia vertical é feita de ponta a ponta (interface, API, dados, testes) po
 | F3 Confirmação e entrega | US-20, US-21, US-24, EN-03, EN-06 | 17 | Leonardo Gomes |
 | F4 Correspondência e IA | US-11 (Should), US-12, US-13, US-14, US-15, EN-08 | 25 | Henrique Dias |
 | F5 Notificações e plataforma | US-17, EN-02, EN-04, EV-01 | 18 | Francisco Leal |
-| **Total** | | **102** | |
+| **Total** | | **102** (145 depois da reestimativa) | |
 
 **1.º dia do sprint:** cada fatia publica os contratos que expõe (OpenAPI e eventos `LostItemReported`, `FoundItemRegistered`, `MatchSuggested`, `SuggestionValidated`, `ClaimDecided`) e começa a trabalhar com stubs dos contratos das outras.
 
@@ -34,9 +36,9 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | Dois componentes de backend | Serviço de casos e worker (assistente e correspondência); o walking skeleton já tem a API e o worker. Decidido no [ADR-002](../adr/ADR-002-fronteiras-do-backend.md) |
 | Workflow assíncrono | US-12, US-14, US-17, EN-04 |
 | Integração externa | US-30 (e o fornecedor de email em US-17) |
-| Primeira versão da IA | US-05 (assistente), US-11, US-12 |
+| Primeira versão da IA | US-05 (assistente), US-12 (pontuação com o modelo e explicação, US-12.2), US-15. A US-11 passa para o Sprint C |
 | Baseline ou fallback sem IA | US-13 (correspondência por regras) e perguntas fixas no assistente (US-05) |
-| Testes unitários, de integração e E2E | EN-09, EV-10 e critérios de cada história |
+| Testes unitários, de integração e E2E | EV-10 e critérios de cada história (testes de integração e de contrato por história). A EN-09 (E2E da jornada) passa para o Sprint C, porque precisa do balcão completo |
 | CI/CD | EN-02, EN-03 |
 | Logs, health checks e métricas | EN-05, EN-06 |
 | Demonstração de uma falha | EN-08 |
@@ -57,7 +59,7 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | **Pergunta a responder** | A pergunta da review do Sprint B (secção 7.2 do enunciado): o produto já entrega valor observável aos utilizadores, e a equipa consegue fazer o deploy, monitorizá-lo e operá-lo? A demo mostra o valor; os logs, as métricas (EN-05, EN-06) e a demo de falha (EN-08) mostram a operação |
 | **Demo** | A jornada principal de ponta a ponta no ambiente em produção: registar a perda pelo assistente, registar o objeto, validar a sugestão, receber o aviso, confirmar a posse e entregar. Depois, a mesma jornada com o modelo em baixo (EN-08), a correr por regras |
 | **Quem apresenta** | Cada responsável apresenta a sua fatia, pela ordem da jornada (F1, F2, F4, F5, F3). O Product Owner abre com o objetivo do sprint e fecha com o que passa para o Sprint C |
-| **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 102 planeados (velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
+| **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 145 planeados depois da reestimativa (velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
 | **O que sai da review** | Backlog e âmbito do Sprint C revistos, e o feedback dos docentes registado em [investor-feedback.md](../feedback/investor-feedback.md) |
 
 ## Riscos

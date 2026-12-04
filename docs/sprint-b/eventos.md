@@ -1,6 +1,6 @@
 # Como publicar e consumir eventos
 
-**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-02
+**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-04
 
 Guia para as fatias que publicam ou consomem eventos. A decisão está no [ADR-005](../adr/ADR-005-comunicacao-assincrona.md); este documento diz como se usa o que foi construído na EN-04 (#63). Os campos de cada evento são definidos pela fatia que o publica (regra 2 das fatias, [backlog](../sprint-a/09-product-backlog.md)) e estão nos [contratos dos eventos](../../code/contracts/events/) (EN-07).
 
@@ -67,4 +67,4 @@ export class NotificationsConsumer implements OnModuleInit {
 ## O que ainda não está feito
 
 - O tamanho das filas e da dead-letter queue já está no `/metrics` ([observabilidade.md](observabilidade.md#métricas)), mas o dashboard é a EN-10 (#69).
-- Ainda nenhuma fatia publica eventos reais: `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4) e `ClaimDecided` (F3) entram com as respetivas histórias.
+- Já são publicados e consumidos `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4). O `ClaimDecided` (F3) entra com o balcão (#209, #210, em review); os consumidores dele (notificações, auditoria e sugestões obsoletas no worker) ficam para o Sprint C.

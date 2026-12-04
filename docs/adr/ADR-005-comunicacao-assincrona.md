@@ -1,6 +1,6 @@
 # ADR-005: Eventos em RabbitMQ, com outbox e consumidores idempotentes
 
-**Estado:** Aceite (implementação no Sprint B, EN-04) · **Data:** 2026-10-31 · **Decidido por:** Equipa, 2026-11-01
+**Estado:** Aceite (implementado no Sprint B, EN-04) · **Data:** 2026-10-31 · **Decidido por:** Equipa, 2026-11-01
 
 ## Contexto
 

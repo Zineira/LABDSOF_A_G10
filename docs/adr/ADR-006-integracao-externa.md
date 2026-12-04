@@ -1,6 +1,6 @@
 # ADR-006: Simulador do catálogo de espaços do ISEP como integração externa
 
-**Estado:** Aceite (implementação no Sprint B) · **Data:** 2026-10-31 · **Decidido por:** Equipa, 2026-11-01
+**Estado:** Aceite (implementado no Sprint B, US-30) · **Data:** 2026-10-31 · **Decidido por:** Equipa, 2026-11-01
 
 ## Contexto
 
