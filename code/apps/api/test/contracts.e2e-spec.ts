@@ -9,6 +9,7 @@ import { parse } from 'yaml';
 import { AppModule } from '../src/app.module.js';
 import { WorkerClient } from '../src/chat/worker.client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { SpacesClient } from '../src/spaces/spaces.client.js';
 import { setupHttp } from '../src/setup-http.js';
 import { asUser } from './support/auth.js';
 
@@ -32,9 +33,20 @@ ajv.addSchema(doc, 'api.yaml');
 
 /** Valida um corpo contra um esquema do contrato, com a lista de erros na falha. */
 function expectSchema(body: unknown, schema: string) {
-  const validate = ajv.compile({
-    $ref: `api.yaml#/components/schemas/${schema}`,
-  });
+  expectRef(body, `api.yaml#/components/schemas/${schema}`);
+}
+
+/** Valida um corpo contra a resposta 200 em JSON de uma operação do contrato. */
+function expectResponse(body: unknown, path: string, method: string) {
+  const pointer = path.replaceAll('~', '~0').replaceAll('/', '~1');
+  expectRef(
+    body,
+    `api.yaml#/paths/${pointer}/${method}/responses/200/content/application~1json/schema`,
+  );
+}
+
+function expectRef(body: unknown, ref: string) {
+  const validate = ajv.compile({ $ref: ref });
   expect(validate(body), JSON.stringify(validate.errors)).toBe(true);
 }
 
@@ -47,6 +59,7 @@ function op(method: string, path: string) {
 describe('api contract (e2e)', () => {
   let app: NestExpressApplication;
   const worker = { chat: vi.fn() };
+  const spaces = { list: vi.fn() };
   const createdIds: string[] = [];
 
   beforeAll(async () => {
@@ -55,6 +68,8 @@ describe('api contract (e2e)', () => {
     })
       .overrideProvider(WorkerClient)
       .useValue(worker)
+      .overrideProvider(SpacesClient)
+      .useValue(spaces)
       .compile();
 
     // Como no main.ts.
@@ -147,6 +162,16 @@ describe('api contract (e2e)', () => {
       .expect(200);
     createdIds.push(last.body.saved.id);
     expectSchema(last.body, 'ChatReply');
+  });
+
+  it('GET /spaces returns the spaces without a session', async () => {
+    op('GET', '/spaces');
+    spaces.list.mockResolvedValue([
+      { code: 'B201', building: 'B', name: 'Sala B201' },
+    ]);
+    const res = await request(app.getHttpServer()).get('/spaces').expect(200);
+    expect(['live', 'cache']).toContain(res.headers['x-spaces-source']);
+    expectResponse(res.body, '/spaces', 'get');
   });
 
   it('GET /health returns a Health', async () => {

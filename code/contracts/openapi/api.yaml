@@ -400,12 +400,20 @@ paths:
       tags: [Perdas]
       operationId: listSpaces
       summary: Edifícios e salas do catálogo de espaços (US-30)
-      description: Vem do simulador do sistema do ISEP, com cache. Se o simulador falhar e não houver cache, responde 503 e a web aceita texto livre.
+      description: |
+        Vem do simulador do sistema do ISEP, com cache (`SPACES_CACHE_TTL_MS`). Se o simulador
+        falhar, devolve a última lista boa; sem nenhuma, responde 503 e a web aceita texto livre.
+        Público: a lista não é sensível e o formulário pede-a antes de haver sessão.
       x-slice: F1
-      x-status: planned
+      x-status: implemented
+      security: []
       responses:
         '200':
           description: Os espaços
+          headers:
+            X-Spaces-Source:
+              description: '`live` se a lista veio agora do catálogo, `cache` se veio da cache.'
+              schema: { enum: [live, cache] }
           content:
             application/json:
               schema:
