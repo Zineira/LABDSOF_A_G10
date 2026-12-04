@@ -2,6 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { OwnerRecipients } from '../src/lost-items/owner-recipients.js';
+import { Recipients } from '../src/notifications/recipients.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { asUser, TEST_USERS } from './support/auth.js';
 
@@ -105,6 +107,18 @@ describe('Lost items (e2e)', () => {
     const text = JSON.stringify(row.payload);
     expect(text).not.toContain(TEST_USERS.member.id);
     expect(text).not.toContain(TEST_USERS.member.name);
+  });
+
+  it('sends the match notice to the owner of the report (US-17)', async () => {
+    const created = await report();
+
+    expect(app.get(Recipients)).toBeInstanceOf(OwnerRecipients);
+    await expect(
+      app.get(Recipients).ofLostReport(created.body.id),
+    ).resolves.toEqual({
+      userId: TEST_USERS.member.id,
+      email: 'membro@lostfound.local',
+    });
   });
 
   it('hides the report from another member, but not from the guard', async () => {

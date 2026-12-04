@@ -56,6 +56,7 @@ function setup() {
   const prisma = {
     $transaction: vi.fn((work: (t: typeof tx) => Promise<unknown>) => work(tx)),
     lostItemReport: { findUnique: vi.fn(), create: tx.lostItemReport.create },
+    user: { findUnique: vi.fn() },
   };
   const outbox = {
     add: vi.fn((_tx: unknown, event: DomainEvent) => {
@@ -280,6 +281,44 @@ describe('LostItemsService', () => {
       await expect(service.findFor(REPORT_ID, member)).rejects.toThrow(
         NotFoundException,
       );
+    });
+  });
+
+  describe('ownerOf', () => {
+    it('finds the owner of the report, with the email for the notice', async () => {
+      const { service, prisma } = setup();
+      prisma.lostItemReport.findUnique.mockResolvedValue({
+        ownerId: member.id,
+      });
+      prisma.user.findUnique.mockResolvedValue({
+        id: member.id,
+        name: member.name,
+        email: 'membro@lostfound.local',
+      });
+
+      await expect(service.ownerOf(REPORT_ID)).resolves.toEqual({
+        id: member.id,
+        name: member.name,
+        email: 'membro@lostfound.local',
+      });
+      expect(prisma.user.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: member.id } }),
+      );
+    });
+
+    it('has no owner for a report from before the login', async () => {
+      const { service, prisma } = setup();
+      prisma.lostItemReport.findUnique.mockResolvedValue({ ownerId: null });
+
+      await expect(service.ownerOf(REPORT_ID)).resolves.toBeNull();
+      expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    });
+
+    it('has no owner for an id that is not a UUID, without asking the database', async () => {
+      const { service, prisma } = setup();
+
+      await expect(service.ownerOf('lost-1')).resolves.toBeNull();
+      expect(prisma.lostItemReport.findUnique).not.toHaveBeenCalled();
     });
   });
 
