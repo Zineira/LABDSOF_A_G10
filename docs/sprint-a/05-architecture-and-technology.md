@@ -209,7 +209,7 @@ flowchart LR
 
 Fonte em PlantUML: [`05-deployment.puml`](../diagrams/05-deployment.puml).
 
-Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. No skeleton, a web é servida em HTTP na porta 3000. No deploy do Sprint B fica atrás de um proxy reverso com TLS (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), que ainda não aparece no diagrama.
+Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. No skeleton, a web é servida em HTTP na porta 3000. No deploy do Sprint B fica atrás de um proxy reverso com TLS, o Caddy (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), que ainda não aparece no diagrama ([deploy](../sprint-b/deploy.md)).
 
 | Container | Imagem / origem | Ambiente | Configuração e segredos |
 |---|---|---|---|
