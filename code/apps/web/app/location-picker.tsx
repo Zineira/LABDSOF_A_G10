@@ -5,8 +5,8 @@ import type { Space } from "@/lib/api";
 
 /**
  * Escolha do local a partir do catálogo de espaços (US-30). A pessoa escolhe o
- * edifício e, se souber, uma ou mais salas. Só o edifício, ou mais do que uma sala,
- * dá um local aproximado. Sem catálogo, aceita o local em texto livre.
+ * edifício e, se souber, uma ou mais salas. Se o local não estiver na lista (o bar, o
+ * parque), escreve-o em "Outro local". Sem catálogo, aceita só o local em texto livre.
  */
 export function LocationPicker({ spaces }: { spaces: Space[] | null }) {
   const [building, setBuilding] = useState("");
@@ -14,10 +14,10 @@ export function LocationPicker({ spaces }: { spaces: Space[] | null }) {
   if (!spaces || spaces.length === 0) {
     return (
       <>
-        <label htmlFor="location-text">Onde o perdeste?</label>
+        <label htmlFor="other-location">Onde o perdeste?</label>
         <input
-          id="location-text"
-          name="locationText"
+          id="other-location"
+          name="otherLocation"
           maxLength={200}
           placeholder="Por exemplo: sala B201"
           aria-describedby="location-fallback"
@@ -62,6 +62,18 @@ export function LocationPicker({ spaces }: { spaces: Space[] | null }) {
           ))}
         </fieldset>
       )}
+
+      <label htmlFor="other-location">Outro local</label>
+      <input
+        id="other-location"
+        name="otherLocation"
+        maxLength={200}
+        placeholder="Por exemplo: bar do Bloco B, parque de estacionamento"
+        aria-describedby="other-location-hint"
+      />
+      <p id="other-location-hint" className="hint">
+        Se o local não estiver na lista, ou se o perdeste pelo caminho.
+      </p>
     </>
   );
 }

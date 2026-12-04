@@ -94,7 +94,12 @@ describe('api contract (e2e)', () => {
     const created = await request(app.getHttpServer())
       .post('/lost-items')
       .set(asUser(app, 'member'))
-      .send({ description: 'carregador branco', location: 'B201' })
+      .send({
+        description: 'carregador branco',
+        locations: ['B201'],
+        lostFrom: '2026-12-03T13:00:00.000Z',
+        lostTo: '2026-12-03T17:00:00.000Z',
+      })
       .expect(201);
     createdIds.push(created.body.id);
     expectSchema(created.body, 'LostItemReport');

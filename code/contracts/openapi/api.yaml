@@ -92,12 +92,31 @@ components:
       maxLength: 500
     # --- Perdas (F1) ---
     CreateLostItem:
+      description: |
+        O formulário da perda (US-31). Pede o mesmo que o assistente: o objeto, o local e a hora.
+        O local e a hora podem ser aproximados.
       type: object
-      required: [description]
+      required: [description, locations, lostFrom, lostTo]
       properties:
         description: { type: string, minLength: 1, maxLength: 500 }
-        location: { type: string, minLength: 1, maxLength: 500 }
-        timeDescription: { type: string, minLength: 1, maxLength: 500 }
+        locations:
+          description: Códigos de espaço do catálogo (`B201`), só o edifício (`B`) ou texto livre, se o catálogo falhar (US-30).
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { type: string, minLength: 1, maxLength: 200 }
+        approximateLocation:
+          description: Só o edifício, vários espaços ou texto livre. A correspondência dá-lhe menos peso (US-13).
+          type: boolean
+          default: false
+        lostFrom:
+          description: Início do intervalo em que a pessoa diz ter perdido o objeto.
+          type: string
+          format: date-time
+        lostTo:
+          description: Fim do intervalo. Não pode ser antes do início nem no futuro.
+          type: string
+          format: date-time
         details:
           description: O que a pessoa acrescenta para descrever o objeto (`additionalDescription` no doc 04).
           type: string
@@ -105,16 +124,37 @@ components:
           maxLength: 500
       additionalProperties: false
     LostItemReport:
-      description: Registo de perda, como existe hoje no skeleton.
+      description: Um registo de perda, como o dono o vê. Só o dono, o vigilante e o administrador o leem.
       type: object
-      required: [id, description, location, timeDescription, details, createdAt]
+      required: [id, status, description, locations, approximateLocation, lostBetween, location, timeDescription, details, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/LostReportStatus' }
         description: { type: string }
-        location: { type: [string, 'null'] }
-        timeDescription: { type: [string, 'null'] }
+        locations:
+          description: Vazio nos registos do assistente, até à US-05.
+          type: array
+          items: { type: string }
+        approximateLocation: { type: boolean }
+        lostBetween:
+          description: Vazio nos registos do assistente, até à US-05.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [from, to]
+              properties:
+                from: { type: string, format: date-time }
+                to: { type: string, format: date-time }
+              additionalProperties: false
+        location:
+          description: Local em texto, só nos registos do assistente, até à US-05.
+          type: [string, 'null']
+        timeDescription:
+          description: Hora em texto, só nos registos do assistente, até à US-05.
+          type: [string, 'null']
         details: { type: [string, 'null'] }
         createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
       additionalProperties: false
     LostReportStatus:
       description: Estados do doc 04. «Possível correspondência» só depois de o vigilante validar (US-14).
@@ -343,6 +383,7 @@ paths:
       tags: [Perdas]
       operationId: createLostItem
       summary: Regista uma perda pelo formulário (US-31)
+      description: Grava a perda em nome de quem tem a sessão e publica `LostItemReported`.
       x-slice: F1
       x-status: implemented
       security: [{ session: [] }]
@@ -364,6 +405,9 @@ paths:
       tags: [Perdas]
       operationId: getLostItem
       summary: Um registo de perda
+      description: |
+        Só o dono, o vigilante e o administrador o leem. A perda de outro membro dá 404, como
+        se não existisse.
       x-slice: F1
       x-status: implemented
       security: [{ session: [] }]

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSpaces } from "@/lib/api";
 import { ChatBox } from "./chat/chat-box";
+import { lisbonToday } from "./lost-form";
 import { ReportForm } from "./report-form";
 
 // A lista de salas vem do catálogo em cada pedido: não pode ficar fixa no build.
@@ -15,7 +16,7 @@ export default async function Home() {
       <h1 className="page-title">Perdeste ou encontraste algo?</h1>
       <div className="home-stack">
         <ChatBox />
-        <ReportForm spaces={spaces} />
+        <ReportForm spaces={spaces} today={lisbonToday()} />
       </div>
       <div className="actions">
         <Link href="/entregar">Encontraste um objeto? Vê onde o entregar</Link>
