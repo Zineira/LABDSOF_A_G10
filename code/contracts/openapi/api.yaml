@@ -163,21 +163,38 @@ components:
       description: Estados do doc 04. «Possível correspondência» só depois de o vigilante validar (US-14).
       enum: [OPEN, POSSIBLE_MATCH, RESOLVED, CANCELLED, EXPIRED]
     MyLostReport:
-      description: O que o dono vê da sua perda (US-06). Nunca mostra o objeto encontrado.
+      description: |
+        O que o dono vê da sua perda (US-06). Nunca mostra o objeto encontrado. Com uma
+        possível correspondência, diz só o código do caso e onde e quando ir ao balcão.
       type: object
-      required: [id, description, locations, approximateLocation, status, createdAt]
+      required: [id, status, description, locations, approximateLocation, caseCode, dropOffPoint, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/LostReportStatus' }
         description: { type: string }
         locations:
           type: array
           items: { $ref: '#/components/schemas/Space' }
         approximateLocation: { type: boolean }
-        status: { $ref: '#/components/schemas/LostReportStatus' }
         caseCode:
-          description: Só depois de a sugestão ser validada.
+          description: Só com o estado `POSSIBLE_MATCH`, depois de o vigilante validar a sugestão.
           type: [string, 'null']
+        dropOffPoint:
+          description: Onde e quando ir buscar o objeto. Só com o estado `POSSIBLE_MATCH`.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [name, openingHours]
+              properties:
+                name: { type: string }
+                openingHours: { type: string }
+              additionalProperties: false
         createdAt: { type: string, format: date-time }
+        updatedAt:
+          description: A última alteração, por exemplo a passagem a «Possível correspondência».
+          type: string
+          format: date-time
+      additionalProperties: false
     # --- Assistente (F1, conversa no worker) ---
     ChatDraft:
       description: O que já se sabe do objeto. Viaja entre a web, a api e o worker a cada mensagem.
@@ -430,8 +447,9 @@ paths:
       tags: [Perdas]
       operationId: listMyLostItems
       summary: As perdas do próprio, com o estado (US-06)
+      description: As mais recentes primeiro, até 100.
       x-slice: F1
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       responses:
         '200':

@@ -41,6 +41,30 @@ export type LostItemReport = {
   updatedAt: string;
 };
 
+/** O que o dono vê das suas perdas (US-06). Nunca nada do objeto encontrado. */
+export type MyLostReport = {
+  id: string;
+  status: LostReportStatus;
+  description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  /** Só com uma possível correspondência. */
+  caseCode: string | null;
+  /** Onde e quando ir ao balcão, só com uma possível correspondência. */
+  dropOffPoint: { name: string; openingHours: string } | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** As perdas de quem tem a sessão, as mais recentes primeiro (US-06). */
+export async function listMyLostItems(): Promise<MyLostReport[]> {
+  const res = await apiFetch("/me/lost-items", { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
 /** O que o assistente já sabe do objeto. A web guarda-o e devolve-o a cada mensagem. */
 export type ChatDraft = {
   kind?: "lost" | "found";
