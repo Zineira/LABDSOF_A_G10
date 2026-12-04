@@ -73,8 +73,7 @@ function setup(threshold = 0.5) {
   return { bus, consumer };
 }
 
-const suggestions = (bus: RecordingBus) =>
-  bus.published as MatchSuggested[];
+const suggestions = (bus: RecordingBus) => bus.published as MatchSuggested[];
 
 describe('MatchingConsumer (US-12.1, US-12.2)', () => {
   it('publishes a MatchSuggested when a loss and a found item match, in any order', async () => {
@@ -112,7 +111,10 @@ describe('MatchingConsumer (US-12.1, US-12.2)', () => {
     const { bus } = setup(0.9);
     await bus.publish(lost());
     await bus.publish(
-      found({ foundLocation: 'B105', description: 'transformador de portátil' }),
+      found({
+        foundLocation: 'B105',
+        description: 'transformador de portátil',
+      }),
     );
 
     expect(suggestions(bus)).toEqual([]);
