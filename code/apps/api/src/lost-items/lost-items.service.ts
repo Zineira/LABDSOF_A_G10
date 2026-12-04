@@ -11,6 +11,7 @@ import type { LostReportStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { redactPersonalData } from '../privacy/personal-data.js';
 import { CreateLostItemDto } from './dto/create-lost-item.dto.js';
+import type { SuggestionValidated } from '../notifications/suggestion-validated.js';
 import type { LostItemReported } from './lost-item-reported.js';
 
 const ROW = {
@@ -64,6 +65,60 @@ function toView(row: Row): LostItemView {
   };
 }
 
+const MINE = {
+  id: true,
+  status: true,
+  description: true,
+  locations: true,
+  approximateLocation: true,
+  caseCode: true,
+  dropOffPointName: true,
+  dropOffPointHours: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.LostItemReportSelect;
+
+type MineRow = Prisma.LostItemReportGetPayload<{ select: typeof MINE }>;
+
+/**
+ * O que o dono vê das suas perdas (US-06). Segue o esquema `MyLostReport` do contrato.
+ * Com uma possível correspondência, diz só onde e quando ir ao balcão, e o código do
+ * caso: nada do objeto encontrado (FB-01).
+ */
+export type MyLostReport = {
+  id: string;
+  status: LostReportStatus;
+  description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  caseCode: string | null;
+  dropOffPoint: { name: string; openingHours: string } | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+function toMine(row: MineRow): MyLostReport {
+  const possibleMatch = row.status === 'POSSIBLE_MATCH';
+  return {
+    id: row.id,
+    status: row.status,
+    description: row.description,
+    locations: row.locations,
+    approximateLocation: row.approximateLocation,
+    caseCode: possibleMatch ? row.caseCode : null,
+    dropOffPoint:
+      possibleMatch && row.dropOffPointName && row.dropOffPointHours
+        ? { name: row.dropOffPointName, openingHours: row.dropOffPointHours }
+        : null,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+/** Máximo de perdas na lista do dono (US-06). */
+export const MY_REPORTS_LIMIT = 100;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Uma sala do catálogo (B201). Só o edifício (B) ou texto livre não são. */
 const ROOM_CODE = /^[A-Z]\d{3}$/;
 
@@ -174,6 +229,49 @@ export class LostItemsService {
     return toView(row);
   }
 
+  /** As perdas de quem tem a sessão, as mais recentes primeiro (US-06). */
+  async listMine(owner: AuthUser): Promise<MyLostReport[]> {
+    const rows = await this.prisma.lostItemReport.findMany({
+      where: { ownerId: owner.id },
+      orderBy: { createdAt: 'desc' },
+      take: MY_REPORTS_LIMIT,
+      select: MINE,
+    });
+    return rows.map(toMine);
+  }
+
+  /**
+   * O vigilante validou uma sugestão para esta perda (US-14): passa a «Possível
+   * correspondência», com o código do caso e o balcão (US-06). Só muda uma perda
+   * aberta; uma segunda validação, ou uma perda já entregue ou cancelada, fica como está.
+   */
+  async markPossibleMatch(event: SuggestionValidated): Promise<boolean> {
+    if (!UUID.test(event.lostReportId)) {
+      this.logger.warn(
+        `Sugestão ${event.suggestionId}: a perda ${event.lostReportId} não é um ID válido`,
+      );
+      return false;
+    }
+    const { count } = await this.prisma.lostItemReport.updateMany({
+      where: { id: event.lostReportId, status: 'OPEN' },
+      data: {
+        status: 'POSSIBLE_MATCH',
+        caseCode: event.caseCode,
+        dropOffPointName: event.dropOffPoint.name,
+        dropOffPointHours: event.dropOffPoint.openingHours,
+      },
+    });
+    if (count === 0) {
+      this.logger.log(
+        `Sugestão ${event.suggestionId}: a perda ${event.lostReportId} não existe ou não está aberta`,
+      );
+      return false;
+    }
+    this.logger.log(`Perda ${event.lostReportId} com possível correspondência`);
+    return true;
+  }
+
+  /** Um registo, sem verificar quem pede. Só para uso interno (por exemplo, o balcão). */
   /**
    * Um registo, sem verificar quem pede. Só para uso interno: o balcão (F3, #209)
    * confirma que a perda existe. Não ligar a um endpoint; para isso há o `findFor`.
