@@ -1,15 +1,13 @@
 import { Module } from '@nestjs/common';
 import { FoundItemsModule } from '../found-items/found-items.module.js';
+import { OwnerNames, ResolveOnHandover } from '../lost-items/desk-adapters.js';
 import { LostItemsModule } from '../lost-items/lost-items.module.js';
 import { CasesController } from './cases.controller.js';
 import { CasesService } from './cases.service.js';
 import { DeskConfirmationsController } from './desk-confirmations.controller.js';
 import { DeskConfirmationsService } from './desk-confirmations.service.js';
-import { LostReportOwners, NoLostReportOwners } from './lost-report-owners.js';
-import {
-  LostReportResolver,
-  NoLostReportResolver,
-} from './lost-report-resolver.js';
+import { LostReportOwners } from './lost-report-owners.js';
+import { LostReportResolver } from './lost-report-resolver.js';
 import {
   NoValidatedSuggestions,
   ValidatedSuggestions,
@@ -25,8 +23,8 @@ import {
     CasesService,
     DeskConfirmationsService,
     { provide: ValidatedSuggestions, useClass: NoValidatedSuggestions },
-    { provide: LostReportOwners, useClass: NoLostReportOwners },
-    { provide: LostReportResolver, useClass: NoLostReportResolver },
+    { provide: LostReportOwners, useExisting: OwnerNames },
+    { provide: LostReportResolver, useExisting: ResolveOnHandover },
   ],
 })
 export class CasesModule {}
