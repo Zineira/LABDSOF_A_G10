@@ -106,7 +106,10 @@ components:
           maxItems: 20
           items: { type: string, minLength: 1, maxLength: 200 }
         approximateLocation:
-          description: Só o edifício, vários espaços ou texto livre. A correspondência dá-lhe menos peso (US-13).
+          description: |
+            Só o edifício, vários espaços ou texto livre. A correspondência dá-lhe menos peso (US-13).
+            A api marca-o sempre que o local não for uma única sala do catálogo (`B201`): o cliente
+            só o pode tornar mais aproximado.
           type: boolean
           default: false
         lostFrom:
