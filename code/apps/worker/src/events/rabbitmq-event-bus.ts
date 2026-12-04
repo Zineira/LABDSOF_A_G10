@@ -1,20 +1,30 @@
 import { Logger, OnModuleDestroy } from '@nestjs/common';
 import {
   connect,
+  type Channel,
   type ChannelModel,
   type ConfirmChannel,
   type ConsumeMessage,
   type Options,
   type RecoveringChannelModel,
 } from 'amqplib';
+import { runWithCorrelationId } from '../logging/correlation.js';
 import type { DomainEvent } from './event.js';
 import {
+  eventCorrelationId,
   type EventHandler,
   EventPublisher,
   EventSubscriber,
   onlyOnce,
   type ProcessedEvents,
 } from './event-bus.js';
+import {
+  type DeliveryOutcome,
+  type QueueSize,
+  recordDelivery,
+  recordPublish,
+  watchBroker,
+} from './event-metrics.js';
 
 // Este ficheiro é igual na api e no worker: mudar nos dois.
 //
@@ -55,8 +65,17 @@ export class RabbitMqEventBus
   private connection?: RecoveringChannelModel;
   /** Só existe enquanto há ligação: sem ela, o publish falha logo. */
   private channel?: ConfirmChannel;
+  /** A ligação atual e um canal só para ler o tamanho das filas (métricas). */
+  private model?: ChannelModel;
+  private statsChannel?: Channel;
+  private statsFailing = false;
 
-  constructor(private readonly options: RabbitMqOptions) {}
+  constructor(private readonly options: RabbitMqOptions) {
+    watchBroker({
+      connected: () => this.channel !== undefined,
+      queueSizes: () => this.queueSizes(),
+    });
+  }
 
   /** Não espera pelo broker: a api arranca e funciona sem ele (NFR-03). */
   async start(): Promise<void> {
@@ -69,6 +88,8 @@ export class RabbitMqEventBus
     });
     this.connection.on('disconnect', (error: Error) => {
       this.channel = undefined;
+      this.model = undefined;
+      this.statsChannel = undefined;
       this.logger.warn(`Sem ligação ao broker: ${error.message}`);
     });
     this.connection.on('error', (error: Error) =>
@@ -84,23 +105,34 @@ export class RabbitMqEventBus
 
   async onModuleDestroy(): Promise<void> {
     this.channel = undefined;
+    this.model = undefined;
+    this.statsChannel = undefined;
     await this.connection?.close().catch(() => undefined);
   }
 
   async publish(event: DomainEvent): Promise<void> {
     const channel = this.channel;
-    if (!channel) throw new Error('Broker indisponível');
-    await this.send(
-      channel,
-      EXCHANGE,
-      event.type,
-      Buffer.from(JSON.stringify(event)),
-      {
-        messageId: event.eventId,
-        type: event.type,
-        correlationId: event.correlationId,
-      },
-    );
+    if (!channel) {
+      recordPublish(event.type, false);
+      throw new Error('Broker indisponível');
+    }
+    try {
+      await this.send(
+        channel,
+        EXCHANGE,
+        event.type,
+        Buffer.from(JSON.stringify(event)),
+        {
+          messageId: event.eventId,
+          type: event.type,
+          correlationId: event.correlationId,
+        },
+      );
+    } catch (error) {
+      recordPublish(event.type, false);
+      throw error;
+    }
+    recordPublish(event.type, true);
   }
 
   subscribe<E extends DomainEvent>(
@@ -130,6 +162,8 @@ export class RabbitMqEventBus
     await channel.assertExchange(EXCHANGE, 'topic', { durable: true });
     for (const subscription of this.subscriptions)
       await this.bind(channel, subscription);
+    this.model = model;
+    this.statsChannel = undefined;
     this.channel = channel;
     this.logger.log('Ligado ao broker');
   }
@@ -155,12 +189,35 @@ export class RabbitMqEventBus
     });
   }
 
-  private async deliver(
+  /**
+   * Trata a mensagem com o correlation ID do evento, que vem nas propriedades
+   * da mensagem: os logs do handler, os do retry e os eventos que o handler
+   * publicar levam-no (EN-05).
+   */
+  private deliver(
     channel: ConfirmChannel,
     queue: string,
     handler: EventHandler,
     message: ConsumeMessage,
   ): Promise<void> {
+    const correlationId = eventCorrelationId({
+      correlationId: message.properties.correlationId,
+      eventId: message.properties.messageId,
+    });
+    return runWithCorrelationId(correlationId, () =>
+      this.handle(channel, queue, handler, message),
+    );
+  }
+
+  private async handle(
+    channel: ConfirmChannel,
+    queue: string,
+    handler: EventHandler,
+    message: ConsumeMessage,
+  ): Promise<void> {
+    const started = performance.now();
+    const done = (outcome: DeliveryOutcome) =>
+      recordDelivery(queue, outcome, (performance.now() - started) / 1000);
     const attempt = Number(message.properties.headers?.[ATTEMPT_HEADER] ?? 0);
     let event: DomainEvent | undefined;
     try {
@@ -186,13 +243,62 @@ export class RabbitMqEventBus
           },
         });
         this.settle(queue, () => channel.ack(message));
+        done(target.endsWith('.dlq') ? 'dead_letter' : 'retry');
       } catch {
         // Sem confirmação do broker, a mensagem volta à fila: nada se perde.
         this.settle(queue, () => channel.nack(message, false, true));
+        done('retry');
       }
       return;
     }
     this.settle(queue, () => channel.ack(message));
+    done('success');
+  }
+
+  /** O tamanho de cada fila deste serviço e da sua dead-letter queue (NFR-06). */
+  private async queueSizes(): Promise<QueueSize[]> {
+    const queues = [...new Set(this.subscriptions.map((s) => s.queue))];
+    try {
+      const channel = await this.openStatsChannel();
+      const sizes: QueueSize[] = [];
+      for (const queue of queues) {
+        const [main, dlq] = await Promise.all([
+          channel.checkQueue(queue),
+          channel.checkQueue(`${queue}.dlq`),
+        ]);
+        sizes.push({
+          queue,
+          messages: main.messageCount,
+          deadLetters: dlq.messageCount,
+        });
+      }
+      this.statsFailing = false;
+      return sizes;
+    } catch (error) {
+      // Só avisa uma vez por falha: o Prometheus lê as métricas a cada poucos segundos.
+      if (!this.statsFailing)
+        this.logger.warn(
+          `Não foi possível ler o tamanho das filas: ${String(error)}`,
+        );
+      this.statsFailing = true;
+      return [];
+    }
+  }
+
+  /**
+   * Um canal à parte, porque o checkQueue de uma fila que não existe fecha o
+   * canal: assim não fecha o que publica e consome. Fechado, abre-se outro.
+   */
+  private async openStatsChannel(): Promise<Channel> {
+    if (this.statsChannel) return this.statsChannel;
+    if (!this.model) throw new Error('Broker indisponível');
+    const channel = await this.model.createChannel();
+    channel.on('error', () => undefined);
+    channel.on('close', () => {
+      if (this.statsChannel === channel) this.statsChannel = undefined;
+    });
+    this.statsChannel = channel;
+    return channel;
   }
 
   /**

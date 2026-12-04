@@ -3,7 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { connect } from 'amqplib';
 import { createEvent, type DomainEvent } from '../src/events/event.js';
 import { InMemoryProcessedEvents } from '../src/events/event-bus.js';
+import {
+  getCorrelationId,
+  runWithCorrelationId,
+} from '../src/logging/correlation.js';
 import { OutboxService } from '../src/events/outbox.service.js';
+import { metrics } from '../src/metrics/metrics.js';
 import { RabbitMqEventBus } from '../src/events/rabbitmq-event-bus.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
@@ -163,5 +168,59 @@ describe('Events (e2e)', () => {
       await prisma.outboxEvent.delete({ where: { id: event.eventId } });
       await prisma.$disconnect();
     }
+  });
+
+  it('keeps the correlation id of the request from the outbox to the consumer, also on a retry', async () => {
+    const { bus } = await newBus();
+    const prisma = new PrismaService(
+      new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }),
+    );
+    const type = `Ping-${randomUUID()}`;
+    const seen: (string | undefined)[] = [];
+    bus.subscribe<Ping>(type, 'c', () => {
+      seen.push(getCorrelationId());
+      if (seen.length === 1) throw new Error('first');
+    });
+    await new Promise((r) => setTimeout(r, 200));
+
+    // O evento é criado durante um pedido; o outbox publica-o depois, fora dele.
+    const event = runWithCorrelationId('req-e2e', () =>
+      createEvent<Ping>({ type, n: 1 }),
+    );
+    const outbox = new OutboxService(prisma, bus, new ConfigService({}));
+    await prisma.$transaction((tx) => outbox.add(tx, event));
+
+    try {
+      await outbox.publishPending();
+
+      await until(() => seen.length === 2);
+      expect(seen).toEqual(['req-e2e', 'req-e2e']);
+    } finally {
+      await prisma.outboxEvent.delete({ where: { id: event.eventId } });
+      await prisma.$disconnect();
+    }
+  });
+
+  it('shows the size of the queue and of the dead-letter queue in /metrics', async () => {
+    // Sem retries: o evento que falha vai logo para a dead-letter queue.
+    const { bus, queue } = await newBus([]);
+    const type = `Ping-${randomUUID()}`;
+    const handler = vi.fn().mockRejectedValue(new Error('always'));
+    bus.subscribe(type, 'c', handler);
+    await new Promise((r) => setTimeout(r, 200));
+
+    await bus.publish(createEvent<Ping>({ type, n: 1 }));
+
+    await until(async () =>
+      (await metrics.metrics()).includes(
+        `event_dead_letter_messages{queue="${queue}"} 1`,
+      ),
+    );
+    const text = await metrics.metrics();
+    expect(text).toContain(`event_queue_messages{queue="${queue}"} 0`);
+    expect(text).toContain('event_broker_connected 1');
+    expect(text).toContain(
+      `events_consumed_total{queue="${queue}",outcome="dead_letter"} 1`,
+    );
   });
 });

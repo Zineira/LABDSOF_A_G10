@@ -1,8 +1,12 @@
 import { Controller, Get, Header, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { Public } from '../auth/decorators.js';
 import type { Space } from './spaces.client.js';
 import { SpacesService } from './spaces.service.js';
 
+// Público: a lista de salas não é informação sensível, e o formulário pede-a antes
+// de haver sessão (US-30).
+@Public()
 @Controller('spaces')
 export class SpacesController {
   constructor(private readonly spaces: SpacesService) {}

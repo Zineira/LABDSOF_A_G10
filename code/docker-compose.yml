@@ -169,6 +169,10 @@ services:
       SPACES_URL: http://spaces-sim:4000
       APP_URL: ${APP_URL:-http://localhost:3000}
       NOTIFICATIONS_TEST_RECIPIENT: ${NOTIFICATIONS_TEST_RECIPIENT:-membro@lostfound.local}
+      # Assina os tokens de sessão (US-01). Sem ela, a api não arranca.
+      AUTH_SECRET: ${AUTH_SECRET:?copiar .env.example para .env}
+      # Login simulado (ADR-007): desligado se não estiver no .env. Nunca em produção (T-11).
+      MOCK_LOGIN_ENABLED: ${MOCK_LOGIN_ENABLED:-false}
       PORT: 3001
     ports:
       - "127.0.0.1:3001:3001"

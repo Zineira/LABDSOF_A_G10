@@ -2,7 +2,7 @@
 
 **Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-02
 
-Guia para as fatias que publicam ou consomem eventos. A decisão está no [ADR-005](../adr/ADR-005-comunicacao-assincrona.md); este documento diz como se usa o que foi construído na EN-04 (#63). Os campos de cada evento são definidos pela fatia que o publica (regra 2 das fatias, [backlog](../sprint-a/09-product-backlog.md)) e não estão aqui.
+Guia para as fatias que publicam ou consomem eventos. A decisão está no [ADR-005](../adr/ADR-005-comunicacao-assincrona.md); este documento diz como se usa o que foi construído na EN-04 (#63). Os campos de cada evento são definidos pela fatia que o publica (regra 2 das fatias, [backlog](../sprint-a/09-product-backlog.md)) e estão nos [contratos dos eventos](../../code/contracts/events/) (EN-07).
 
 ## Envelope
 
@@ -19,10 +19,10 @@ Os eventos levam só IDs e campos públicos, nunca dados pessoais nem detalhes p
 
 ```ts
 type LostItemReported = DomainEvent<'LostItemReported'> & { lostReportId: string; /* ... */ };
-const event = createEvent<LostItemReported>({ type: 'LostItemReported', lostReportId, correlationId });
+const event = createEvent<LostItemReported>({ type: 'LostItemReported', lostReportId });
 ```
 
-`createEvent` preenche o `eventId` e o `occurredAt`.
+`createEvent` preenche o `eventId`, o `occurredAt` e o `correlationId` do pedido em curso ([observabilidade.md](observabilidade.md#correlation-id)).
 
 ## Publicar
 
@@ -66,6 +66,5 @@ export class NotificationsConsumer implements OnModuleInit {
 
 ## O que ainda não está feito
 
-- O correlation ID é passado nos eventos e nas mensagens, mas quem o gera em cada pedido e o põe nos logs é a EN-05 (#64).
-- A dead-letter queue ainda só se vê na interface do RabbitMQ; o dashboard é a EN-10 (#69).
+- O tamanho das filas e da dead-letter queue já está no `/metrics` ([observabilidade.md](observabilidade.md#métricas)), mas o dashboard é a EN-10 (#69).
 - Ainda nenhuma fatia publica eventos reais: `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4) e `ClaimDecided` (F3) entram com as respetivas histórias.

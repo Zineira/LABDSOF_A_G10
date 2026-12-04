@@ -1,36 +1,4 @@
-generator client {
-  provider            = "prisma-client"
-  output              = "../src/generated/prisma"
-  moduleFormat        = "esm"
-  importFileExtension = "js"
-}
-
-datasource db {
-  provider = "postgresql"
-}
-
-// Local, hora e detalhes são opcionais: o formulário só pede a descrição, o assistente pede tudo.
-model LostItemReport {
-  id              String   @id @default(uuid()) @db.Uuid
-  description     String
-  location        String?
-  timeDescription String?  @map("time_description")
-  details         String?
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  @@map("lost_item_reports")
-}
-
-model FoundItemReport {
-  id              String   @id @default(uuid()) @db.Uuid
-  description     String
-  location        String?
-  timeDescription String?  @map("time_description")
-  details         String?
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  @@map("found_item_reports")
-}
+// F5 Notificações e plataforma (Francisco).
 
 // Outbox (ADR-005): o evento é gravado na mesma transação que o registo e publicado
 // depois. Se o broker estiver em baixo, fica aqui até voltar e nenhum se perde.
@@ -43,6 +11,7 @@ model OutboxEvent {
 
   @@index([publishedAt, createdAt])
   @@map("outbox_events")
+  @@schema("cases")
 }
 
 // Eventos já tratados por cada consumidor da api, para ignorar repetidos (ADR-005).
@@ -53,11 +22,13 @@ model ProcessedEvent {
 
   @@id([consumer, eventId])
   @@map("processed_events")
+  @@schema("cases")
 }
 
 // Aviso a um membro (US-17). Um por sugestão validada: a chave dedup_key impede que o
 // mesmo aviso saia duas vezes, mesmo que o evento chegue repetido. O assunto e o texto
-// ficam guardados para o centro de notificações (US-18) mostrar o mesmo que o email.
+// ficam guardados para o centro de notificações (US-18) mostrar o mesmo que o email,
+// mesmo que o email falhe.
 model Notification {
   id          String    @id @default(uuid()) @db.Uuid
   recipientId String    @map("recipient_id")
@@ -65,11 +36,13 @@ model Notification {
   dedupKey    String    @unique @map("dedup_key")
   subject     String
   body        String
-  status      String    @default("PENDING") // PENDING ou SENT
+  status      String    @default("PENDING") // PENDING, SENT ou APP_ONLY (email desligado, US-19)
   attempts    Int       @default(0)
   createdAt   DateTime  @default(now()) @map("created_at")
   sentAt      DateTime? @map("sent_at")
+  readAt      DateTime? @map("read_at") // aberto no centro de notificações (US-18)
 
   @@index([recipientId, createdAt])
   @@map("notifications")
+  @@schema("cases")
 }

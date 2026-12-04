@@ -45,7 +45,7 @@ Segue um pedido de ponta a ponta:
 1. Chega no cabeçalho `x-correlation-id`. Se faltar, ou não for válido (só letras, algarismos e hífenes, até 64 caracteres), a api cria um UUID.
 2. Volta na resposta, no mesmo cabeçalho. Quem vê um erro pode dar esse ID a quem investiga.
 3. Passa da api para o worker: o `WorkerClient` envia-o no cabeçalho.
-4. Nos eventos, vai no campo `correlationId` do `DomainEvent`, depois do #165.
+4. Nos eventos, vai no campo `correlationId` do `DomainEvent`. O `createEvent` preenche-o com o ID do pedido em curso, e o evento leva-o pelo outbox e pelo broker. Cada consumidor trata o evento com esse ID, também nos retries, e os eventos que publicar levam-no também. Um evento criado fora de um pedido usa o seu `eventId`.
 
 **Para chamar outro serviço por HTTP**, envia o ID:
 
@@ -85,6 +85,13 @@ A api e o worker expõem `GET /metrics` no formato do Prometheus. Em produção 
 | `llm_requests_total` | Counter | `outcome`: `success`, `error` ou `timeout` | worker | Chamadas ao modelo e falhas |
 | `llm_request_duration_seconds` | Histogram | `outcome` | worker | Tempo das chamadas ao modelo |
 | `llm_available` | Gauge | — | worker | 1 se o modelo está pronto, 0 se não está (NFR-06) |
+| `events_published_total` | Counter | `type`, `outcome`: `success` ou `error` | api, worker | Eventos enviados ao broker e falhas no envio |
+| `events_consumed_total` | Counter | `queue`, `outcome`: `success`, `retry` ou `dead_letter` | api, worker | Entregas tratadas por cada fila, retries e eventos que foram para a dead-letter queue |
+| `event_handler_duration_seconds` | Histogram | `queue`, `outcome` | api, worker | Tempo de cada entrega, do handler ao ack |
+| `event_queue_messages` | Gauge | `queue` | api, worker | Mensagens à espera em cada fila do serviço (NFR-06) |
+| `event_dead_letter_messages` | Gauge | `queue` | api, worker | Mensagens na dead-letter queue de cada fila (NFR-06) |
+| `event_broker_connected` | Gauge | — | api, worker | 1 se há ligação ao broker, 0 se não há |
+| `outbox_pending_events` | Gauge | — | api | Eventos no outbox à espera do broker. Sem base de dados fica `NaN` |
 | `process_*`, `nodejs_*` | Vários | — | api, worker | CPU, memória e event loop |
 
 **Regras:**
@@ -93,6 +100,7 @@ A api e o worker expõem `GET /metrics` no formato do Prometheus. Em produção 
 - O `/health` e o `/metrics` não contam, para não baixarem a latência.
 - Numa label nunca vão IDs, textos livres nem dados pessoais (T-13): cada valor diferente cria uma série nova.
 - Uma métrica nova regista-se no `metrics` de `src/metrics/metrics.ts`, com `registers: [metrics]`.
+- As métricas dos eventos só têm valores com o RabbitMQ (`RABBITMQ_URL`); sem ele, `event_broker_connected` fica a 0. O tamanho das filas é perguntado ao broker em cada leitura do `/metrics`, só para as filas que o serviço consome. Sem ligação, essas séries desaparecem em vez de ficarem com um valor antigo.
 
 **Consultas para o dashboard (EN-10):**
 
@@ -102,6 +110,12 @@ sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total
 
 # p95 da latência por rota
 histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))
+
+# Mensagens na dead-letter queue, por fila (deve ser 0)
+sum by (queue) (event_dead_letter_messages)
+
+# Eventos à espera, no broker e no outbox
+sum(event_queue_messages) + sum(outbox_pending_events)
 ```
 
 **Para ver agora**, com o Docker Compose a correr:
@@ -113,6 +127,4 @@ curl http://localhost:3002/metrics
 
 ## O que falta
 
-- O tamanho da fila e da dead-letter queue (NFR-06), depois do #165 (EN-04).
-- O correlation ID nos eventos, também depois do #165.
 - O Prometheus e o Grafana a ler estas métricas, com o dashboard dos SLIs (EN-10, Sprint C).

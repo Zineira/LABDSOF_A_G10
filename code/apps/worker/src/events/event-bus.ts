@@ -1,4 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
+import {
+  resolveCorrelationId,
+  runWithCorrelationId,
+} from '../logging/correlation.js';
 import type { DomainEvent } from './event.js';
 
 // Este ficheiro é igual na api e no worker: mudar nos dois.
@@ -48,6 +52,18 @@ export class InMemoryProcessedEvents implements ProcessedEvents {
   }
 }
 
+/**
+ * O correlation ID com que se trata um evento: o do pedido que o criou ou,
+ * sem ele, o próprio eventId. Assim, as tentativas e os vários consumidores do
+ * mesmo evento têm o mesmo ID nos logs (EN-05).
+ */
+export function eventCorrelationId(event: {
+  correlationId?: string;
+  eventId?: string;
+}): string {
+  return resolveCorrelationId(event.correlationId ?? event.eventId);
+}
+
 /** Corre o handler só se o consumidor ainda não tratou este evento; se falhar, não o marca. */
 export function onlyOnce<E extends DomainEvent>(
   processed: ProcessedEvents,
@@ -88,13 +104,16 @@ export class InMemoryEventBus implements EventPublisher, EventSubscriber {
 
   async publish(event: DomainEvent): Promise<void> {
     for (const handler of this.handlers.get(event.type) ?? []) {
-      try {
-        await handler(event);
-      } catch (error) {
-        this.logger.error(
-          `Falhou o handler de ${event.type} (${event.eventId}): ${String(error)}`,
-        );
-      }
+      // Cada handler corre com o correlation ID do evento, como no RabbitMQ.
+      await runWithCorrelationId(eventCorrelationId(event), async () => {
+        try {
+          await handler(event);
+        } catch (error) {
+          this.logger.error(
+            `Falhou o handler de ${event.type} (${event.eventId}): ${String(error)}`,
+          );
+        }
+      });
     }
   }
 }

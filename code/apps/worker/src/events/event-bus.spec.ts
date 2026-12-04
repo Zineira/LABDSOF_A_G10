@@ -1,5 +1,10 @@
+import {
+  getCorrelationId,
+  runWithCorrelationId,
+} from '../logging/correlation.js';
 import { createEvent, type DomainEvent } from './event.js';
 import {
+  eventCorrelationId,
   InMemoryEventBus,
   InMemoryProcessedEvents,
   onlyOnce,
@@ -19,6 +24,37 @@ describe('createEvent', () => {
     expect(a.eventId).not.toBe(b.eventId);
     expect(new Date(a.occurredAt).toISOString()).toBe(a.occurredAt);
     expect(a).toMatchObject({ type: 'Ping', itemId: '1' });
+  });
+
+  it('takes the correlation id of the request being handled', () => {
+    expect(runWithCorrelationId('req-1', ping).correlationId).toBe('req-1');
+  });
+
+  it('keeps a correlation id given in the fields', () => {
+    const event = runWithCorrelationId('req-1', () =>
+      createEvent<Ping>({ type: 'Ping', itemId: '1', correlationId: 'req-2' }),
+    );
+
+    expect(event.correlationId).toBe('req-2');
+  });
+
+  it('leaves the correlation id out when there is no request', () => {
+    expect(ping()).not.toHaveProperty('correlationId');
+  });
+});
+
+describe('eventCorrelationId', () => {
+  it('uses the correlation id of the event, or else its eventId', () => {
+    expect(eventCorrelationId({ correlationId: 'req-1', eventId: 'e-1' })).toBe(
+      'req-1',
+    );
+    expect(eventCorrelationId({ eventId: 'e-1' })).toBe('e-1');
+  });
+
+  it('replaces an invalid value, so it cannot break the logs', () => {
+    const id = eventCorrelationId({ correlationId: 'bad id\n' });
+
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
   });
 });
 
@@ -79,6 +115,18 @@ describe('InMemoryEventBus', () => {
     expect(handler).toHaveBeenCalledOnce();
   });
 
+  it('runs each handler with the correlation id of the event', async () => {
+    const bus = new InMemoryEventBus();
+    const seen: (string | undefined)[] = [];
+    bus.subscribe('Ping', 'a', () => void seen.push(getCorrelationId()));
+
+    await bus.publish(runWithCorrelationId('req-1', ping));
+    const withoutRequest = ping();
+    await bus.publish(withoutRequest);
+
+    expect(seen).toEqual(['req-1', withoutRequest.eventId]);
+  });
+
   it('keeps delivering when one handler fails', async () => {
     const bus = new InMemoryEventBus();
     const after = vi.fn();
@@ -125,6 +173,38 @@ describe('RabbitMqEventBus with the connection down', () => {
     };
     return (bus as any).deliver(closedChannel, 'test.c', handler, message);
   };
+
+  it('runs the handler with the correlation id of the message', async () => {
+    const bus = new RabbitMqEventBus({
+      url: 'amqp://unused',
+      service: 'test',
+      retryDelaysMs: [10],
+      processed: new InMemoryProcessedEvents(),
+    });
+    const channel = { ack: vi.fn() };
+    const event = runWithCorrelationId('req-1', ping);
+    const message = {
+      content: Buffer.from(JSON.stringify(event)),
+      properties: {
+        headers: {},
+        correlationId: 'req-1',
+        messageId: event.eventId,
+      },
+    };
+    let seen: string | undefined;
+
+    await (bus as any).deliver(
+      channel,
+      'test.c',
+      () => {
+        seen = getCorrelationId();
+      },
+      message,
+    );
+
+    expect(seen).toBe('req-1');
+    expect(channel.ack).toHaveBeenCalled();
+  });
 
   it('does not reject when the ack fails after the handler succeeds', async () => {
     await expect(deliver(async () => {})).resolves.toBeUndefined();

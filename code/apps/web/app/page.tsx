@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSpaces } from "@/lib/api";
 import { ChatBox } from "./chat/chat-box";
 import { ReportForm } from "./report-form";
@@ -15,6 +16,9 @@ export default async function Home() {
       <div className="home-stack">
         <ChatBox />
         <ReportForm spaces={spaces} />
+      </div>
+      <div className="actions">
+        <Link href="/entregar">Encontraste um objeto? Vê onde o entregar</Link>
       </div>
     </main>
   );

@@ -110,6 +110,8 @@ Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes
 
 ## API (esboço)
 
+O contrato completo, com os pedidos, as respostas e os erros de cada operação, está em [`code/contracts/openapi/api.yaml`](../../code/contracts/openapi/api.yaml) (EN-07). Esta tabela é o resumo.
+
 O que já existe no skeleton está marcado com ✓. O resto segue as stories do [backlog](09-product-backlog.md) e é para o Sprint B, exceto o que está marcado como Sprint C.
 
 | Método | Endpoint | Componente | Descrição | Quem pode chamar |
@@ -129,7 +131,11 @@ O que já existe no skeleton está marcado com ✓. O resto segue as stories do 
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33) | Vigilante |
 | `POST` | `/desk-confirmations` | api | Regista a confirmação no balcão: respostas às perguntas, verificação de identidade, aprovada ou rejeitada. Sem aviso, o caso abre-se a partir de um objeto do inventário (US-20, US-24) | Vigilante |
 | `POST` | `/desk-confirmations/:id/handover` | api | Regista a entrega | Vigilante |
-| `GET` | `/me/notifications` | api | Avisos do próprio, sem detalhes do objeto (Sprint C) | Membro |
+| `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email e sem detalhes do objeto (US-18) | Membro |
+| `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |
+| `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 403 se for de outra pessoa (US-18) | Dono do aviso |
+| `GET` | `/me/notification-preferences` ✓ | api | Como o próprio quer ser avisado: `{ email: true }` por email e na aplicação, `false` só na aplicação (US-19) | Membro |
+| `PUT` | `/me/notification-preferences` ✓ | api | Muda a preferência; o aviso na aplicação sai sempre (US-19) | Membro |
 | `POST` | `/auth/mock-login` | api | Login simulado, só com `MOCK_LOGIN_ENABLED` | Qualquer pessoa |
 | `GET` | `/audit` | api | Registo de auditoria (Sprint C) | Administrador |
 | `GET` | `/health` ✓ | api, worker | Health check | Infraestrutura |

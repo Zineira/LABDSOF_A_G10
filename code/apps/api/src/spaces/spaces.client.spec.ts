@@ -14,7 +14,7 @@ function respond(status: number, body: unknown) {
 describe('SpacesClient', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('pede os espaços ao SPACES_URL', async () => {
+  it('asks SPACES_URL for the spaces', async () => {
     const fetchSpy = respond(200, [
       { code: 'B201', building: 'B', name: 'Sala B201' },
     ]);
@@ -28,12 +28,12 @@ describe('SpacesClient', () => {
     );
   });
 
-  it('falha quando o catálogo responde com erro', async () => {
+  it('fails when the catalogue answers with an error', async () => {
     respond(503, { error: 'Service Unavailable' });
     await expect(client.list()).rejects.toThrow('503');
   });
 
-  it('falha quando a resposta não é uma lista de espaços', async () => {
+  it('fails when the answer is not a list of spaces', async () => {
     respond(200, [{ code: 'B201' }]);
     await expect(client.list()).rejects.toThrow('inválida');
   });

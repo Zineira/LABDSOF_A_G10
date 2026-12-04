@@ -17,6 +17,7 @@ flowchart LR
 - **Se o simulador falhar**, a api usa a última lista boa, mesmo antiga. **Se nunca tiver recebido nenhuma**, responde 503.
 - **A web** mostra a lista de edifícios e salas. Sem lista, mostra um campo de texto livre: o registo da perda nunca falha por causa do catálogo.
 - O header `X-Spaces-Source` da resposta diz se a lista veio do simulador (`live`) ou da cache (`cache`).
+- O `GET /spaces` é público (`@Public()`): a lista de salas não é informação sensível, e o formulário pede-a antes de haver sessão.
 
 **Local aproximado:** uma sala dá um local exato; só o edifício, ou mais do que uma sala, dá um local aproximado. Por agora, fica marcado no texto do local (por exemplo, "Bloco B (aproximado)"). O campo próprio entra com a US-31.
 

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
+import { sessionUser } from "@/lib/session";
 import { BrandMark } from "./brand-mark";
+import { logout } from "./login/actions";
+import { NotificationsLink } from "./notifications-link";
 import "./globals.css";
 
 const serif = Source_Serif_4({
@@ -17,7 +20,9 @@ export const metadata: Metadata = {
   description: "Achados e perdidos do campus do ISEP",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const user = await sessionUser();
+
   return (
     <html
       lang="pt-PT"
@@ -30,6 +35,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <BrandMark className="brand-mark" />
               Lost&amp;Found ISEP
             </Link>
+            {(user?.role === "GUARD" || user?.role === "ADMIN") && (
+              <nav className="site-nav" aria-label="Portaria">
+                <Link href="/portaria/objetos">Inventário</Link>
+                <Link href="/portaria/objetos/novo">Registar objeto</Link>
+              </nav>
+            )}
+            {user && <NotificationsLink />}
+            {user && (
+              <form action={logout} className="session">
+                <span className="muted">{user.name}</span>
+                <button type="submit" className="link-button">
+                  Sair
+                </button>
+              </form>
+            )}
           </div>
         </header>
         {children}

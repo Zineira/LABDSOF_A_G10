@@ -38,7 +38,7 @@ async function createApp(): Promise<NestExpressApplication> {
   return app;
 }
 
-describe('GET /spaces (e2e, com o simulador)', () => {
+describe('GET /spaces (e2e, with the simulator)', () => {
   let simulator: ChildProcess | undefined;
   let app: NestExpressApplication;
 
@@ -64,7 +64,7 @@ describe('GET /spaces (e2e, com o simulador)', () => {
     delete process.env.SPACES_TIMEOUT_MS;
   });
 
-  it('devolve os espaços do simulador e, se ele cair, os da cache', async () => {
+  it('returns the simulator spaces and, once it goes down, the cached ones', async () => {
     simulator = await startSimulator();
     app = await createApp();
 
@@ -86,9 +86,17 @@ describe('GET /spaces (e2e, com o simulador)', () => {
     expect(cached.body).toEqual(live.body);
   });
 
-  it('responde 503 quando o simulador nunca respondeu', async () => {
+  it('answers 503 when the simulator never answered', async () => {
     app = await createApp();
 
     await request(app.getHttpServer()).get('/spaces').expect(503);
+  });
+
+  it('needs no session', async () => {
+    simulator = await startSimulator();
+    app = await createApp();
+
+    // Sem o header Authorization: o formulário pede a lista antes de haver sessão.
+    await request(app.getHttpServer()).get('/spaces').expect(200);
   });
 });

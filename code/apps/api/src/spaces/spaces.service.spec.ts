@@ -20,7 +20,7 @@ describe('SpacesService', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('devolve os espaços do catálogo quando ele responde', async () => {
+  it('returns the spaces from the catalogue when it answers', async () => {
     const { client, service } = setup();
     client.list.mockResolvedValue(SPACES);
 
@@ -30,7 +30,7 @@ describe('SpacesService', () => {
     });
   });
 
-  it('com a cache recente, não chama o catálogo', async () => {
+  it('does not call the catalogue while the cache is fresh', async () => {
     const { client, service } = setup();
     client.list.mockResolvedValue(SPACES);
     await service.list();
@@ -43,7 +43,7 @@ describe('SpacesService', () => {
     expect(client.list).toHaveBeenCalledTimes(1);
   });
 
-  it('com a cache antiga, volta a chamar o catálogo', async () => {
+  it('calls the catalogue again once the cache is old', async () => {
     const { client, service } = setup();
     client.list.mockResolvedValue(SPACES);
     await service.list();
@@ -53,7 +53,7 @@ describe('SpacesService', () => {
     expect(client.list).toHaveBeenCalledTimes(2);
   });
 
-  it('se o catálogo falhar, usa a última resposta boa, mesmo antiga', async () => {
+  it('falls back to the last good answer, however old, when the catalogue fails', async () => {
     const { client, service } = setup();
     client.list.mockResolvedValueOnce(SPACES);
     await service.list();
@@ -68,7 +68,7 @@ describe('SpacesService', () => {
     });
   });
 
-  it('se o catálogo falhar e não houver cache, responde 503', async () => {
+  it('answers 503 when the catalogue fails and there is no cache', async () => {
     const { client, service } = setup();
     client.list.mockRejectedValue(new Error('timeout'));
 
