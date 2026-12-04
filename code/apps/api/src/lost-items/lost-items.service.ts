@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { isUUID } from 'class-validator';
 import type { AuthUser } from '../auth/session-token.js';
 import { createEvent } from '../events/event.js';
 import { OutboxService } from '../events/outbox.service.js';
@@ -136,6 +137,9 @@ function isApproximate(locations: string[], said: boolean | undefined) {
 function forEvent(text: string): string {
   return redactPersonalData(text).slice(0, 500);
 }
+
+/** Quem registou uma perda. Só para uso interno: nunca sai num evento (NFR-02). */
+export type LostReportOwner = { id: string; name: string; email: string };
 
 /** Margem para o relógio do browser estar um pouco à frente do da api. */
 const CLOCK_SKEW_MS = 5 * 60_000;
@@ -272,6 +276,23 @@ export class LostItemsService {
   }
 
   /** Um registo, sem verificar quem pede. Só para uso interno (por exemplo, o balcão). */
+  /**
+   * Quem registou a perda, para o aviso (F5) e para o balcão (F3). `null` se a perda não
+   * existir ou não tiver dono (registos de antes do login).
+   */
+  async ownerOf(lostReportId: string): Promise<LostReportOwner | null> {
+    if (!isUUID(lostReportId)) return null;
+    const report = await this.prisma.lostItemReport.findUnique({
+      where: { id: lostReportId },
+      select: { ownerId: true },
+    });
+    if (!report?.ownerId) return null;
+    return this.prisma.user.findUnique({
+      where: { id: report.ownerId },
+      select: { id: true, name: true, email: true },
+    });
+  }
+
   /**
    * Um registo, sem verificar quem pede. Só para uso interno: o balcão (F3, #209)
    * confirma que a perda existe. Não ligar a um endpoint; para isso há o `findFor`.

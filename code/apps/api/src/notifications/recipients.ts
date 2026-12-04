@@ -12,7 +12,7 @@ export abstract class Recipients {
 }
 
 /**
- * Provisório, até a perda ter dono (US-01 e F1): todos os avisos vão para o mesmo
+ * Para os testes: todos os avisos vão para o mesmo
  * endereço sintético, que só existe no simulador de email (EN-15).
  * Muda-se com NOTIFICATIONS_TEST_RECIPIENT.
  */
