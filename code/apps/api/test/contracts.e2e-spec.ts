@@ -132,6 +132,46 @@ describe('api contract (e2e)', () => {
     expectSchema(anonymous.body, 'Error');
   });
 
+  it('GET /me/lost-items returns my reports as MyLostReport, also with a possible match', async () => {
+    op('GET', '/me/lost-items');
+
+    const created = await request(app.getHttpServer())
+      .post('/lost-items')
+      .set(asUser(app, 'member'))
+      .send({
+        description: 'garrafa metálica',
+        locations: ['B'],
+        approximateLocation: true,
+        lostFrom: '2026-12-03T13:00:00.000Z',
+        lostTo: '2026-12-03T17:00:00.000Z',
+      })
+      .expect(201);
+    createdIds.push(created.body.id);
+    await app.get(PrismaService).lostItemReport.update({
+      where: { id: created.body.id },
+      data: {
+        status: 'POSSIBLE_MATCH',
+        caseCode: 'CASO-K7Q4MZ',
+        dropOffPointName: 'Portaria H',
+        dropOffPointHours: 'Todos os dias, 24 horas',
+      },
+    });
+
+    const mine = await request(app.getHttpServer())
+      .get('/me/lost-items')
+      .set(asUser(app, 'member'))
+      .expect(200);
+    expectResponse(mine.body, '/me/lost-items', 'get');
+    expect(mine.body).toContainEqual(
+      expect.objectContaining({ id: created.body.id, caseCode: 'CASO-K7Q4MZ' }),
+    );
+
+    const anonymous = await request(app.getHttpServer())
+      .get('/me/lost-items')
+      .expect(401);
+    expectSchema(anonymous.body, 'Error');
+  });
+
   it('POST /chat returns a ChatReply during and at the end of the conversation', async () => {
     op('POST', '/chat');
 

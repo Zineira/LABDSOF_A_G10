@@ -1,14 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLostItem, type LostReportStatus } from "@/lib/api";
-
-const STATUS: Record<LostReportStatus, string> = {
-  OPEN: "A procurar correspondências",
-  POSSIBLE_MATCH: "Possível correspondência",
-  RESOLVED: "Entregue",
-  CANCELLED: "Cancelado",
-  EXPIRED: "Expirado",
-};
+import { getLostItem } from "@/lib/api";
+import { STATUS_LABEL } from "../status";
 
 function lisbon(value: string, options: Intl.DateTimeFormatOptions) {
   return new Date(value).toLocaleString("pt-PT", {
@@ -52,7 +45,7 @@ export default async function LostItemPage({
       <dl className="record">
         <div>
           <dt>Estado</dt>
-          <dd>{STATUS[report.status]}</dd>
+          <dd>{STATUS_LABEL[report.status]}</dd>
         </div>
         <div>
           <dt>Descrição</dt>
@@ -88,9 +81,10 @@ export default async function LostItemPage({
         </div>
       </dl>
       <div className="actions">
-        <Link href="/" className="button">
-          Registar outra perda
+        <Link href="/minhas-perdas" className="button">
+          Ver as minhas perdas
         </Link>
+        <Link href="/">Registar outra perda</Link>
       </div>
     </main>
   );
