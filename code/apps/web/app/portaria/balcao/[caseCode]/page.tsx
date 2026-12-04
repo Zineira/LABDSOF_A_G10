@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { getCase, getCategories } from "@/lib/api";
-import { CaseView, DeskMessage } from "../case-view";
+import { CaseView, DeskMessage, decisionResult } from "../case-view";
 
 export const dynamic = "force-dynamic";
 
-// US-20: o caso aberto pelo código do aviso.
+// US-20: o caso aberto pelo código do aviso. US-21: a decisão sobre a posse.
 export default async function CasePage({
   params,
+  searchParams,
 }: PageProps<"/portaria/balcao/[caseCode]">) {
   const { caseCode } = await params;
+  // Depois de uma decisão, a página volta com o resultado no endereço.
+  const decided = decisionResult((await searchParams).decisao);
   const [result, categories] = await Promise.all([
     getCase(caseCode),
     getCategories(),
@@ -36,7 +39,11 @@ export default async function CasePage({
     <main className="page page-width">
       <p className="eyebrow">Caso {result.caseCode}</p>
       <h1 className="page-title">Caso no balcão</h1>
-      <CaseView deskCase={result} categories={categories ?? []} />
+      <CaseView
+        deskCase={result}
+        categories={categories ?? []}
+        decided={decided}
+      />
       <div className="actions">
         <Link href="/portaria/balcao">Abrir outro caso</Link>
       </div>
