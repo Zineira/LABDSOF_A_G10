@@ -64,6 +64,24 @@ function toView(row: Row): LostItemView {
   };
 }
 
+/** Uma sala do catálogo (B201). Só o edifício (B) ou texto livre não são. */
+const ROOM_CODE = /^[A-Z]\d{3}$/;
+
+/**
+ * Exato só com uma sala do catálogo. A api decide, para quem a chama diretamente não
+ * dar a texto livre o peso de uma sala; o cliente só pode tornar o local mais aproximado.
+ */
+function isApproximate(locations: string[], said: boolean | undefined) {
+  return (
+    said === true || !(locations.length === 1 && ROOM_CODE.test(locations[0]))
+  );
+}
+
+/** O texto da pessoa sem os dados pessoais, dentro do tamanho do contrato do evento. */
+function forEvent(text: string): string {
+  return redactPersonalData(text).slice(0, 500);
+}
+
 /** Margem para o relógio do browser estar um pouco à frente do da api. */
 const CLOCK_SKEW_MS = 5 * 60_000;
 
@@ -98,7 +116,10 @@ export class LostItemsService {
       throw new BadRequestException('A hora da perda não pode ser no futuro');
     }
     const locations = [...new Set(dto.locations)];
-    const approximateLocation = dto.approximateLocation ?? false;
+    const approximateLocation = isApproximate(
+      locations,
+      dto.approximateLocation,
+    );
 
     const report = await this.prisma.$transaction(async (tx) => {
       const created = await tx.lostItemReport.create({
@@ -121,9 +142,9 @@ export class LostItemsService {
         createEvent<LostItemReported>({
           type: 'LostItemReported',
           lostReportId: created.id,
-          description: redactPersonalData(created.description),
+          description: forEvent(created.description),
           ...(created.details && {
-            additionalDescription: redactPersonalData(created.details),
+            additionalDescription: forEvent(created.details),
           }),
           locations,
           approximateLocation,
@@ -153,7 +174,10 @@ export class LostItemsService {
     return toView(row);
   }
 
-  /** Um registo, sem verificar quem pede. Só para uso interno (por exemplo, o balcão). */
+  /**
+   * Um registo, sem verificar quem pede. Só para uso interno: o balcão (F3, #209)
+   * confirma que a perda existe. Não ligar a um endpoint; para isso há o `findFor`.
+   */
   async findOne(id: string): Promise<LostItemView> {
     const row = await this.prisma.lostItemReport.findUnique({
       where: { id },

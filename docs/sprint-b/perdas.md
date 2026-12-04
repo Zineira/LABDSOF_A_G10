@@ -15,7 +15,7 @@ Na página inicial, ao lado do assistente. Pede o mesmo que o assistente:
 
 Antes de gravar, a pessoa vê um resumo e confirma. Se a api falhar, o que escreveu fica no formulário.
 
-**Local e hora aproximados:** só o edifício, várias salas ou um local escrito à mão dão `approximateLocation: true`. A hora é sempre um intervalo (`lostFrom`, `lostTo`): sem horas, o dia todo até agora.
+**Local e hora aproximados:** só o edifício, várias salas ou um local escrito à mão dão `approximateLocation: true`. A api aplica a mesma regra, para quem a chama diretamente não fazer passar texto livre por uma sala exata. A hora é sempre um intervalo (`lostFrom`, `lostTo`): sem horas, o dia todo até agora.
 
 ## O assistente (US-05)
 
@@ -32,7 +32,7 @@ O assistente pede o mesmo que o formulário: o objeto, o local, a hora e os deta
 - `POST /lost-items` grava a perda em nome de quem tem a sessão, com o estado `OPEN`, e publica `LostItemReported` pelo outbox, na mesma transação (ADR-005).
 - O evento segue o contrato (`code/contracts/events/LostItemReported.v1.schema.json`):
   - não leva o dono;
-  - a descrição e os detalhes vão sem os dados pessoais que se reconhecem (emails, telefones, NIF, IBAN), com as mesmas regras do worker (US-15). Ficam gravados como a pessoa os escreveu, para o dono os ver.
+  - a descrição e os detalhes vão sem os dados pessoais que se reconhecem (emails, telefones, NIF, IBAN), com as mesmas regras do worker (US-15), e cortados a 500 caracteres. Ficam gravados como a pessoa os escreveu, para o dono os ver.
 - `GET /lost-items/{id}` só mostra a perda ao dono, ao vigilante e ao administrador. A de outro membro dá 404, como se não existisse.
 
 ## Estados
