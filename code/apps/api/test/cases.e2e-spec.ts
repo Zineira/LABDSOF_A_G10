@@ -90,6 +90,12 @@ describe('Cases at the desk (e2e)', () => {
         id: lostReportId,
         description: 'Carregador de portátil',
         details: 'Tem um autocolante',
+        locations: ['B201'],
+        approximateLocation: false,
+        lostBetween: {
+          from: '2026-12-01T08:00:00.000Z',
+          to: '2026-12-01T10:00:00.000Z',
+        },
         owner: null,
       },
       foundItem: {

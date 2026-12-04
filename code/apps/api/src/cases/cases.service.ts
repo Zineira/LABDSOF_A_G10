@@ -16,6 +16,11 @@ import { ValidatedSuggestions } from './validated-suggestions.js';
 export type DeskLostReport = {
   id: string;
   description: string;
+  /** Do formulário (US-31): códigos de espaço, só o edifício ou texto livre. */
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: Date; to: Date } | null;
+  /** Do assistente, que ainda guarda o local e a hora em texto. */
   location: string | null;
   timeDescription: string | null;
   details: string | null;
@@ -103,6 +108,9 @@ export class CasesService {
     return {
       id: report.id,
       description: report.description,
+      locations: report.locations,
+      approximateLocation: report.approximateLocation,
+      lostBetween: report.lostBetween,
       location: report.location,
       timeDescription: report.timeDescription,
       details: report.details,

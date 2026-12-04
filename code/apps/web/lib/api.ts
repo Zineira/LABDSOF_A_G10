@@ -345,6 +345,9 @@ export async function listFoundItems(
 export type DeskLostReport = {
   id: string;
   description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: string; to: string } | null;
   location: string | null;
   timeDescription: string | null;
   details: string | null;

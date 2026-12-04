@@ -1,9 +1,25 @@
 import type { ReactNode } from "react";
-import type { DeskCase, Option } from "@/lib/api";
+import type { DeskCase, DeskLostReport, Option } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/found-item-status";
 
 const dateTime = (value: string) =>
   new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
+
+// As perdas do formulário (US-31) têm os espaços e o intervalo; as do assistente ainda
+// têm o local e a hora em texto.
+function whereLost(report: DeskLostReport) {
+  if (report.locations.length === 0) {
+    return report.location;
+  }
+  const places = report.locations.join(", ");
+  return report.approximateLocation ? `${places} (aproximado)` : places;
+}
+
+function whenLost(report: DeskLostReport) {
+  return report.lostBetween
+    ? `Entre ${dateTime(report.lostBetween.from)} e ${dateTime(report.lostBetween.to)}`
+    : report.timeDescription;
+}
 
 // Só estes estados deixam o vigilante decidir a posse e entregar (doc 04).
 const AT_THE_DESK = ["IN_CUSTODY", "IN_CONFIRMATION"];
@@ -35,6 +51,8 @@ export function CaseView({
     categories.find((option) => option.id === foundItem.category)?.name ??
     foundItem.category;
   const status = STATUS_LABELS[foundItem.status] ?? foundItem.status;
+  const where = lostReport && whereLost(lostReport);
+  const when = lostReport && whenLost(lostReport);
 
   return (
     <>
@@ -66,16 +84,16 @@ export function CaseView({
                     <dd>{lostReport.details}</dd>
                   </div>
                 )}
-                {lostReport.location && (
+                {where && (
                   <div>
                     <dt>Onde</dt>
-                    <dd>{lostReport.location}</dd>
+                    <dd>{where}</dd>
                   </div>
                 )}
-                {lostReport.timeDescription && (
+                {when && (
                   <div>
                     <dt>Quando</dt>
-                    <dd>{lostReport.timeDescription}</dd>
+                    <dd>{when}</dd>
                   </div>
                 )}
                 <div>
