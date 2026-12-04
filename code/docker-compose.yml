@@ -51,6 +51,25 @@ services:
       timeout: 3s
       retries: 5
 
+  # Simulador do catálogo de espaços do ISEP (US-30): o sistema externo de onde a api
+  # tira os edifícios e as salas. SIM_FAILURE_RATE e SIM_DELAY_MS simulam falhas (EN-08).
+  spaces-sim:
+    image: node:24-alpine
+    command: ["node", "/sim/server.mjs"]
+    volumes:
+      - ./simulators/spaces:/sim:ro
+    environment:
+      PORT: 4000
+      SIM_FAILURE_RATE: ${SIM_FAILURE_RATE:-0}
+      SIM_DELAY_MS: ${SIM_DELAY_MS:-0}
+    ports:
+      - "127.0.0.1:4000:4000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
   # Backup diário da base de dados, com rotação (EN-11, NFR-09). Ver docs/sprint-b/backup.md.
   # Por omissão guarda no volume db-backups; BACKUP_DIR muda para uma pasta do servidor.
   db-backup:
@@ -147,6 +166,7 @@ services:
       WORKER_URL: http://worker:3002
       RABBITMQ_URL: *rabbitmq-url
       SMTP_URL: smtp://mailpit:1025
+      SPACES_URL: http://spaces-sim:4000
       APP_URL: ${APP_URL:-http://localhost:3000}
       NOTIFICATIONS_TEST_RECIPIENT: ${NOTIFICATIONS_TEST_RECIPIENT:-membro@lostfound.local}
       # Assina os tokens de sessão (US-01). Sem ela, a api não arranca.
@@ -164,6 +184,9 @@ services:
         condition: service_started
       # Sem o simulador, os avisos ficam à espera nos retries dos eventos.
       mailpit:
+        condition: service_started
+      # Sem o catálogo, a api usa a cache ou aceita o local em texto livre (US-30).
+      spaces-sim:
         condition: service_started
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]

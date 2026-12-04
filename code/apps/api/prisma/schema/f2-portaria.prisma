@@ -31,6 +31,10 @@ model User {
   role      UserRole
   createdAt DateTime @default(now()) @map("created_at")
 
+  // Preferência de notificação (US-19, F5): avisos por email e na aplicação (true),
+  // ou só na aplicação (false). O aviso na aplicação sai sempre.
+  emailNotifications Boolean @default(true) @map("email_notifications")
+
   @@map("users")
   @@schema("cases")
 }

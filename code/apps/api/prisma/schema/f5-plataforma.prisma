@@ -36,7 +36,7 @@ model Notification {
   dedupKey    String    @unique @map("dedup_key")
   subject     String
   body        String
-  status      String    @default("PENDING") // PENDING ou SENT
+  status      String    @default("PENDING") // PENDING, SENT ou APP_ONLY (email desligado, US-19)
   attempts    Int       @default(0)
   createdAt   DateTime  @default(now()) @map("created_at")
   sentAt      DateTime? @map("sent_at")

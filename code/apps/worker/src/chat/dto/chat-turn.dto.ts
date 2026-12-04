@@ -7,7 +7,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { FIELDS, type Field, KINDS, type Kind, MAX_FIELD_LENGTH } from '../draft.js';
+import { ASKING, type Asking, KINDS, type Kind, MAX_FIELD_LENGTH } from '../draft.js';
 
 export class DraftDto {
   @IsOptional()
@@ -39,8 +39,8 @@ export class DraftDto {
   details?: string;
 
   @IsOptional()
-  @IsIn(FIELDS)
-  asking?: Field;
+  @IsIn(ASKING)
+  asking?: Asking;
 }
 
 export class ChatTurnDto {

@@ -9,6 +9,7 @@ import {
 } from '../src/cases/validated-suggestions.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { asUser, TEST_USERS } from './support/auth.js';
+import { newCaseCode } from './support/case-code.js';
 
 type Who = 'guard' | 'member' | 'admin';
 
@@ -45,7 +46,13 @@ describe('Desk confirmations (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/lost-items')
       .set(asUser(app, 'member'))
-      .send({ description: 'Porta-chaves', details: 'Três chaves' })
+      .send({
+        description: 'Porta-chaves',
+        details: 'Três chaves',
+        locations: ['B201'],
+        lostFrom: '2026-12-03T13:00:00.000Z',
+        lostTo: '2026-12-03T17:00:00.000Z',
+      })
       .expect(201);
     reports.push(res.body.id);
     return res.body.id as string;
@@ -54,7 +61,7 @@ describe('Desk confirmations (e2e)', () => {
   /** Um código do caso, com aviso, para um objeto e uma perda. */
   const newCase = async () => {
     const [item, lostReportId] = await Promise.all([newItem(), newReport()]);
-    const caseCode = `TST-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const caseCode = newCaseCode();
     const suggestionId = randomUUID();
     suggestions.set(caseCode, {
       suggestionId,
