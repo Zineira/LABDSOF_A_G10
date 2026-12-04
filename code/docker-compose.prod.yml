@@ -52,6 +52,10 @@ services:
 
   ollama:
     restart: unless-stopped
+    environment:
+      # Mantém o modelo na memória. Sem GPU, voltar a carregá-lo passa os 30 s do worker,
+      # e a primeira pergunta depois de 5 minutos parado caía nas perguntas fixas.
+      OLLAMA_KEEP_ALIVE: 24h
 
   db-backup:
     restart: unless-stopped
