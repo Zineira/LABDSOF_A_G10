@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ChatBox } from "./chat/chat-box";
 import { ReportForm } from "./report-form";
 
@@ -8,6 +9,9 @@ export default function Home() {
       <div className="home-stack">
         <ChatBox />
         <ReportForm />
+      </div>
+      <div className="actions">
+        <Link href="/entregar">Encontraste um objeto? Vê onde o entregar</Link>
       </div>
     </main>
   );

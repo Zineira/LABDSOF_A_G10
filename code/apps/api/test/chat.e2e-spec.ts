@@ -4,6 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { WorkerClient } from '../src/chat/worker.client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { asUser } from './support/auth.js';
 
 // O worker é substituído: aqui testa-se a API e a base de dados, não o modelo.
 describe('Chat (e2e)', () => {
@@ -40,6 +41,7 @@ describe('Chat (e2e)', () => {
 
     const res = await request(app.getHttpServer())
       .post('/chat')
+      .set(asUser(app, 'member'))
       .send({ message: 'encontrei um telemóvel' })
       .expect(200);
 
@@ -66,6 +68,7 @@ describe('Chat (e2e)', () => {
 
     const res = await request(app.getHttpServer())
       .post('/chat')
+      .set(asUser(app, 'member'))
       .send({
         message: 'Samsung preto com capa partida',
         draft: {
@@ -94,10 +97,12 @@ describe('Chat (e2e)', () => {
   it('POST /chat rejects an empty message and unknown draft fields', async () => {
     await request(app.getHttpServer())
       .post('/chat')
+      .set(asUser(app, 'member'))
       .send({ message: '   ' })
       .expect(400);
     await request(app.getHttpServer())
       .post('/chat')
+      .set(asUser(app, 'member'))
       .send({ message: 'olá', draft: { owner: 'x' } })
       .expect(400);
   });

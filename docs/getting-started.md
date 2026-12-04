@@ -150,7 +150,7 @@ Da próxima vez basta `docker compose up -d --wait db ollama` no terminal 1 e os
 
 ## 6. Confirmar que funciona
 
-**No browser:** abre <http://localhost:3000>, escreve a descrição de um objeto e carrega em **Registar perda**. Deves ver a página "Registo de perda criado" com a descrição, a data e o identificador.
+**No browser:** abre <http://localhost:3000>. Sem sessão, vais para a página de login: escolhe um utilizador de teste (o login simulado está ligado no `.env.example`, `MOCK_LOGIN_ENABLED=true`). Depois escreve a descrição de um objeto e carrega em **Registar perda**. Deves ver a página "Registo de perda criado" com a descrição, a data e o identificador.
 
 **No assistente:** abre <http://localhost:3000/chat> e escreve, por exemplo, «perdi o meu casaco ontem à tarde» ou «encontrei umas chaves na biblioteca». O assistente pergunta o que falta (objeto, sala ou local, hora e detalhes) e, no fim, grava a perda em `lost_item_reports` ou o objeto encontrado em `found_item_reports`. Cada resposta demora alguns segundos, porque o modelo corre no processador. Os detalhes nunca são enviados ao modelo: ficam guardados tal como os escreveste.
 
@@ -160,25 +160,33 @@ Da próxima vez basta `docker compose up -d --wait db ollama` no terminal 1 e os
 # Estado da API e da base de dados: deve responder {"status":"ok","database":"up"}
 curl http://localhost:3001/health
 
+# Entrar com o membro de teste: a resposta traz o "token". Sem ele, a API responde 401
+TOKEN=$(curl -s -X POST http://localhost:3001/auth/mock-login \
+  -H 'Content-Type: application/json' \
+  -d '{"userId":"00000000-0000-4000-8000-000000000001"}' | jq -r .token)
+
 # Criar um registo: a resposta traz o "id"
 curl -X POST http://localhost:3001/lost-items \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"description":"Chaves do carro com porta-chaves azul"}'
 
 # Ler o registo (troca <id> pelo id da resposta anterior)
-curl http://localhost:3001/lost-items/<id>
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3001/lost-items/<id>
 
 # Estado do worker e do modelo: deve responder {"status":"ok","llm":"up","model":"qwen2.5:3b"}
 curl http://localhost:3002/health
 
 # Primeira mensagem ao assistente: a resposta traz a pergunta seguinte ("reply") e o rascunho ("draft")
 curl -X POST http://localhost:3001/chat \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"message":"perdi o meu casaco ontem à tarde"}'
 
 # Mensagem seguinte: reenvia o "draft" da resposta anterior tal como veio, incluindo o "asking"
 # (o teu pode ser diferente deste)
 curl -X POST http://localhost:3001/chat \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"message":"na biblioteca","draft":{"kind":"lost","description":"casaco","timeDescription":"ontem à tarde","asking":"location"}}'
 ```
@@ -191,7 +199,7 @@ No fim da conversa, a resposta traz `"saved"` com o tipo (`lost` ou `found`) e o
 docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Dentro do `psql`, corre `SELECT * FROM lost_item_reports;` (ou `found_item_reports`) e depois `\q` para sair.
+Dentro do `psql`, corre `SELECT * FROM cases.lost_item_reports;` (ou `cases.found_item_reports`) e depois `\q` para sair. As tabelas da API estão no schema `cases` ([convenções da base de dados](sprint-b/base-de-dados.md)).
 
 ## 7. Testes e verificações
 

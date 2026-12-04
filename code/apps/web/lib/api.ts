@@ -1,5 +1,21 @@
+import { redirect } from "next/navigation";
+import { type SessionUser, sessionToken } from "./session";
+
 // Só é usado no servidor Next.js: o browser nunca fala diretamente com a API.
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
+
+/**
+ * Pedido à api com o token da sessão. Sem sessão, ou com ela expirada, a api
+ * responde 401 e a pessoa vai para o login (US-01).
+ */
+async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = await sessionToken();
+  const headers = new Headers(init.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  if (res.status === 401) redirect("/login");
+  return res;
+}
 
 export type LostItemReport = {
   id: string;
@@ -31,7 +47,7 @@ export async function sendChatMessage(
   message: string,
   draft: ChatDraft,
 ): Promise<ChatReply> {
-  const res = await fetch(`${API_URL}/chat`, {
+  const res = await apiFetch("/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message, draft }),
@@ -45,7 +61,7 @@ export async function sendChatMessage(
 export async function createLostItem(
   description: string,
 ): Promise<LostItemReport> {
-  const res = await fetch(`${API_URL}/lost-items`, {
+  const res = await apiFetch("/lost-items", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ description }),
@@ -57,8 +73,240 @@ export async function createLostItem(
 }
 
 export async function getLostItem(id: string): Promise<LostItemReport | null> {
-  const res = await fetch(`${API_URL}/lost-items/${encodeURIComponent(id)}`);
+  const res = await apiFetch(`/lost-items/${encodeURIComponent(id)}`);
   if (res.status === 404 || res.status === 400) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Utilizadores de teste do login simulado, ou `null` se o login simulado estiver desligado. */
+export async function getTestUsers(): Promise<SessionUser[] | null> {
+  const res = await fetch(`${API_URL}/auth/test-users`, { cache: "no-store" });
+  if (res.status === 404) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function mockLogin(
+  userId: string,
+): Promise<{ token: string; expiresAt: string; user: SessionUser }> {
+  const res = await fetch(`${API_URL}/auth/mock-login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export type AppNotification = {
+  id: string;
+  subject: string;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+};
+
+/** As notificações de quem tem a sessão (US-18). */
+export async function listNotifications(): Promise<AppNotification[]> {
+  const res = await apiFetch("/me/notifications", { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** `null` sem sessão ou se a API não responder: o cabeçalho mostra-se na mesma, sem o contador. */
+export async function countUnreadNotifications(): Promise<number | null> {
+  const token = await sessionToken();
+  if (!token) {
+    return null;
+  }
+  try {
+    const res = await fetch(`${API_URL}/me/notifications/unread-count`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      return null;
+    }
+    const { unread } = (await res.json()) as { unread: number };
+    return unread;
+  } catch {
+    return null;
+  }
+}
+
+/** Abre uma notificação, o que a marca como lida. `null` se não existir ou não for minha. */
+export async function openNotification(
+  id: string,
+): Promise<AppNotification | null> {
+  const res = await apiFetch(
+    `/me/notifications/${encodeURIComponent(id)}/read`,
+    { method: "POST" },
+  );
+  if ([400, 403, 404].includes(res.status)) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Como o membro quer ser avisado (US-19): `email` falso é só na aplicação. */
+export type NotificationPreferences = { email: boolean };
+
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  const res = await apiFetch("/me/notification-preferences", {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function setNotificationPreferences(
+  preferences: NotificationPreferences,
+): Promise<NotificationPreferences> {
+  const res = await apiFetch("/me/notification-preferences", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(preferences),
+  });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export type Option = { id: string; name: string };
+export type DropOffPoint = Option & { openingHours: string };
+
+/** Só o vigilante os vê (FB-01). */
+export type PrivateDetails = {
+  marks?: string;
+  contents?: string;
+  serialNumber?: string;
+};
+
+/** Segue o esquema `FoundItem` do contrato da api. */
+export type FoundItem = {
+  id: string;
+  custodyCode: string;
+  status: string;
+  /** ID da categoria, por exemplo "chaves". */
+  category: string;
+  description: string;
+  location: string | null;
+  foundAt: string;
+  dropOffPoint: DropOffPoint;
+  privateDetails: PrivateDetails;
+  createdAt: string;
+};
+
+/** Segue o esquema `CreateFoundItem` do contrato da api. */
+export type NewFoundItem = {
+  category: string;
+  description: string;
+  location?: string;
+  foundAt: string;
+  dropOffPointId: string;
+  privateDetails?: PrivateDetails;
+  handedInByEmail?: string;
+};
+
+/** Categorias para o vigilante, ou `null` se a pessoa não tiver permissão (403). */
+export async function getCategories(): Promise<Option[] | null> {
+  const res = await apiFetch("/categories", { cache: "no-store" });
+  if (res.status === 403) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function getDropOffPoints(): Promise<DropOffPoint[]> {
+  const res = await fetch(`${API_URL}/drop-off-points`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Regista um objeto (US-08.1). Num erro de validação, devolve a mensagem da api. */
+export async function registerFoundItem(
+  item: NewFoundItem,
+): Promise<FoundItem | { error: string }> {
+  const res = await apiFetch("/found-items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item),
+  });
+  if (res.status === 400) {
+    const body = await res.json().catch(() => ({}));
+    const message = Array.isArray(body.message) ? body.message[0] : body.message;
+    return { error: message ?? "Verifica os campos do formulário." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export type InventoryFilters = {
+  status?: string;
+  category?: string;
+  dropOffPointId?: string;
+  location?: string;
+  from?: string;
+  to?: string;
+  code?: string;
+};
+
+/**
+ * Inventário da portaria (US-26). `null` se a pessoa não tiver permissão (403);
+ * `{ error }` se um filtro for inválido (400).
+ */
+export async function listFoundItems(
+  filters: InventoryFilters,
+): Promise<FoundItem[] | { error: string } | null> {
+  const query = new URLSearchParams(
+    Object.entries(filters).filter((entry): entry is [string, string] =>
+      Boolean(entry[1]),
+    ),
+  );
+  const res = await apiFetch(`/found-items?${query}`, { cache: "no-store" });
+  if (res.status === 403) {
+    return null;
+  }
+  if (res.status === 400) {
+    const body = await res.json().catch(() => ({}));
+    const message = Array.isArray(body.message) ? body.message[0] : body.message;
+    return { error: message ?? "Verifica os filtros." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function getFoundItem(id: string): Promise<FoundItem | null> {
+  const res = await apiFetch(`/found-items/${encodeURIComponent(id)}`);
+  if (res.status === 404 || res.status === 400 || res.status === 403) {
     return null;
   }
   if (!res.ok) {

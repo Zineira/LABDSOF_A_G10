@@ -84,14 +84,22 @@ jobs:
       - name: Smoke test
         run: |
           curl --fail --silent http://localhost:3001/health
-          id=$(curl --fail --silent -X POST http://localhost:3001/lost-items \
+          # Sem sessão, a api responde 401 (US-01).
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3001/lost-items/00000000-0000-4000-8000-000000000000)" = 401
+          # Entra com o membro de teste pelo login simulado.
+          member=$(curl --fail --silent http://localhost:3001/auth/test-users | jq -r 'map(select(.role == "MEMBER"))[0].id')
+          token=$(curl --fail --silent -X POST http://localhost:3001/auth/mock-login \
             -H 'Content-Type: application/json' \
+            -d "{\"userId\":\"$member\"}" | jq -r .token)
+          auth="Authorization: Bearer $token"
+          id=$(curl --fail --silent -X POST http://localhost:3001/lost-items \
+            -H "$auth" -H 'Content-Type: application/json' \
             -d '{"description":"Smoke test do CI"}' | jq -r .id)
-          curl --fail --silent "http://localhost:3001/lost-items/$id"
-          curl --fail --silent --output /dev/null http://localhost:3000
+          curl --fail --silent -H "$auth" "http://localhost:3001/lost-items/$id"
+          curl --fail --silent --output /dev/null http://localhost:3000/login
           curl --fail --silent http://localhost:3002/health
           curl --fail --silent -X POST http://localhost:3001/chat \
-            -H 'Content-Type: application/json' \
+            -H "$auth" -H 'Content-Type: application/json' \
             -d '{"message":"Perdi a minha mochila"}' | jq -e '.reply | length > 0'
       # Backup, reposição numa base de dados à parte e comparação das linhas (EN-11, NFR-09).
       - name: Ensaio da reposição do backup

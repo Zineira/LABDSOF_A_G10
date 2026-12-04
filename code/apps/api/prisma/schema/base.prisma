@@ -1,0 +1,15 @@
+// Ficheiro comum: o generator e o datasource. Cada fatia tem o seu ficheiro nesta
+// pasta, com os seus modelos (EN-13). Convenções em docs/sprint-b/base-de-dados.md.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+// As tabelas da api ficam no schema `cases` (ADR-004). O worker terá o schema `matching`.
+datasource db {
+  provider = "postgresql"
+  schemas  = ["cases"]
+}

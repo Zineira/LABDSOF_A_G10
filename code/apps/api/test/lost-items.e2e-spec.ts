@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { asUser } from './support/auth.js';
 
 describe('Lost items (e2e)', () => {
   let app: INestApplication;
@@ -34,6 +35,7 @@ describe('Lost items (e2e)', () => {
   it('POST /lost-items stores the report and GET /lost-items/:id reads it back', async () => {
     const created = await request(app.getHttpServer())
       .post('/lost-items')
+      .set(asUser(app, 'member'))
       .send({ description: '  Mochila azul com um portátil  ' })
       .expect(201);
     createdIds.push(created.body.id);
@@ -45,6 +47,7 @@ describe('Lost items (e2e)', () => {
 
     const fetched = await request(app.getHttpServer())
       .get(`/lost-items/${created.body.id}`)
+      .set(asUser(app, 'member'))
       .expect(200);
 
     expect(fetched.body).toEqual(created.body);
@@ -53,6 +56,7 @@ describe('Lost items (e2e)', () => {
   it('POST /lost-items rejects an empty description', () => {
     return request(app.getHttpServer())
       .post('/lost-items')
+      .set(asUser(app, 'member'))
       .send({ description: '   ' })
       .expect(400);
   });
@@ -60,6 +64,7 @@ describe('Lost items (e2e)', () => {
   it('GET /lost-items/:id returns 404 for an unknown report', () => {
     return request(app.getHttpServer())
       .get('/lost-items/00000000-0000-4000-8000-000000000000')
+      .set(asUser(app, 'member'))
       .expect(404);
   });
 });
