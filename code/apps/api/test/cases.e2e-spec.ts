@@ -54,8 +54,10 @@ describe('Cases at the desk (e2e)', () => {
       .set(asUser(app, 'member'))
       .send({
         description: 'Carregador de portátil',
-        location: 'B201',
         details: 'Tem um autocolante',
+        locations: ['B201'],
+        lostFrom: '2026-12-01T08:00:00.000Z',
+        lostTo: '2026-12-01T10:00:00.000Z',
       })
       .expect(201);
     lostReportId = report.body.id;

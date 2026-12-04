@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lostfound.local/contracts/events/envelope.v1.schema.json",
+  "title": "Envelope comum dos eventos (v1)",
+  "description": "Campos que todos os eventos têm (ADR-005, EN-04). Cada evento acrescenta os seus, e nenhum leva dados pessoais nem detalhes privados (NFR-02, T-13).",
+  "type": "object",
+  "required": ["type", "eventId", "occurredAt"],
+  "properties": {
+    "type": {
+      "description": "Nome do evento, igual ao nome do esquema.",
+      "type": "string"
+    },
+    "eventId": {
+      "description": "Único por evento. É o que os consumidores usam para ignorar repetidos.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "occurredAt": {
+      "description": "Quando aconteceu (ISO 8601).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlationId": {
+      "description": "Segue o pedido entre a api, o broker e o worker (EN-05).",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

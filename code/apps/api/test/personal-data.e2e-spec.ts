@@ -11,7 +11,7 @@ import { MailService } from '../src/mail/mail.service.js';
 import { MatchNotificationsService } from '../src/notifications/match-notifications.service.js';
 import type { SuggestionValidated } from '../src/notifications/suggestion-validated.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { asUser } from './support/auth.js';
+import { asUser, TEST_USERS } from './support/auth.js';
 
 // Dados pessoais fora dos logs, dos eventos e da dead-letter queue (T-13, NFR-02).
 //
@@ -45,6 +45,9 @@ function captureOutput() {
 }
 
 const leaked = (text: string) => CANARIES.filter((c) => text.includes(c));
+
+/** Canários que só se reconhecem pelo sentido: podem ir no texto da perda nos eventos. */
+const FREE_TEXT_CANARIES = ['Joana Canário', 'autocolante-canario-7Q'];
 
 /**
  * Servidor SMTP que rejeita o destinatário e repete o endereço na resposta, como
@@ -107,7 +110,14 @@ describe('Personal data in logs and events (e2e, T-13)', () => {
       const created = await request(server)
         .post('/lost-items')
         .set(asUser(app, 'member'))
-        .send({ description, location: 'Bar do B', details })
+        .send({
+          description,
+          locations: ['Bar do B'],
+          approximateLocation: true,
+          lostFrom: '2026-12-03T13:00:00.000Z',
+          lostTo: '2026-12-03T17:00:00.000Z',
+          details,
+        })
         .expect(201);
       createdIds.push(created.body.id);
       await request(server)
@@ -133,10 +143,22 @@ describe('Personal data in logs and events (e2e, T-13)', () => {
 
     expect(leaked(output.text())).toEqual([]);
 
-    const events = await prisma.outboxEvent.findMany({
-      where: { createdAt: { gte: start } },
-    });
-    expect(leaked(JSON.stringify(events))).toEqual([]);
+    // A perda publica LostItemReported com a descrição e o que a pessoa acrescentou,
+    // porque a correspondência precisa deles (doc 04, `additionalDescription`). O que se
+    // reconhece como dado pessoal (email, telefone, IBAN) sai antes; o nome e o
+    // autocolante, escritos pela pessoa como parte da descrição, não se distinguem do
+    // resto do texto. O dono nunca vai no evento.
+    const events = JSON.stringify(
+      await prisma.outboxEvent.findMany({
+        where: { createdAt: { gte: start } },
+      }),
+    );
+    expect(events).toContain('LostItemReported');
+    expect(
+      leaked(events).filter((c) => !FREE_TEXT_CANARIES.includes(c)),
+    ).toEqual([]);
+    expect(events).not.toContain(TEST_USERS.member.id);
+    expect(events).not.toContain(TEST_USERS.member.name);
   });
 
   it('keeps the email of the owner out of the logs and of the dead-letter queue when the email fails', async () => {
@@ -166,9 +188,10 @@ describe('Personal data in logs and events (e2e, T-13)', () => {
 
     // O erro do envio é o que vai para o log e para o header x-error da
     // mensagem na dead-letter queue (RabbitMqEventBus).
-    const error = await mail
-      .send({ to: email, subject: 'x', text: 'x' })
-      .then(() => null, (e: unknown) => e);
+    const error = await mail.send({ to: email, subject: 'x', text: 'x' }).then(
+      () => null,
+      (e: unknown) => e,
+    );
     expect(error).not.toBeNull();
     expect(String(error)).not.toContain(email);
 

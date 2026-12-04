@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lostfound.local/contracts/events/MatchSuggested.v1.schema.json",
+  "title": "MatchSuggested (v1)",
+  "description": "O worker encontrou um par acima do limiar (US-12.2, US-13). Publicado pelo worker (F4). Consumido pela api, que põe a sugestão na fila do vigilante. Não avisa ninguém: o aviso só sai depois de o vigilante validar (SuggestionValidated, US-14, US-17).",
+  "x-producer": "worker · F4",
+  "x-consumers": ["api.suggestions · F4"],
+  "allOf": [{ "$ref": "envelope.v1.schema.json" }],
+  "type": "object",
+  "required": ["type", "lostReportId", "foundItemId", "score"],
+  "properties": {
+    "type": { "const": "MatchSuggested" },
+    "lostReportId": { "type": "string", "format": "uuid" },
+    "foundItemId": { "type": "string", "format": "uuid" },
+    "score": {
+      "description": "Pontuação do par, com a origem e a versão (doc 11, proveniência).",
+      "type": "object",
+      "required": ["value", "origin", "version", "explanation"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0, "maximum": 1 },
+        "origin": { "enum": ["AI", "RULES"] },
+        "version": {
+          "description": "Versão das regras ou do modelo e do prompt.",
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "description": "Explicação curta que o vigilante vê.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false,
+  "examples": [
+    {
+      "type": "MatchSuggested",
+      "eventId": "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f",
+      "occurredAt": "2026-12-03T16:40:05.000Z",
+      "lostReportId": "6f1f1c62-2d5e-4c8e-9f4a-3f0b6d7a8e01",
+      "foundItemId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "score": {
+        "value": 0.82,
+        "origin": "RULES",
+        "version": "rules-v1",
+        "explanation": "Mesma categoria e sala; datas compatíveis; descrições partilham «carregador» e «branco»."
+      }
+    }
+  ]
+}

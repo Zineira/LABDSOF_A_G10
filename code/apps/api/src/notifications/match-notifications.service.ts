@@ -15,6 +15,8 @@ export const MATCH_FOUND = 'MATCH_FOUND';
  * - Só reage ao `SuggestionValidated`, nunca ao `MatchSuggested`.
  * - Se o email falhar, lança o erro: o evento volta a ser entregue depois de 5 s, 30 s
  *   e 2 min e, no fim, vai para a dead-letter queue `api.notifications.dlq` (EN-04).
+ * - Respeita a preferência de quem perdeu (US-19): com o email desligado, o aviso fica
+ *   só na aplicação (`APP_ONLY`). O aviso na aplicação é sempre gravado.
  * - Não envia o mesmo aviso duas vezes: o evento repetido é ignorado pelo bus e, além
  *   disso, há um aviso por sugestão (`dedupKey`), mesmo que a F4 publique dois eventos
  *   para a mesma validação, ou que o mesmo evento chegue duas vezes em paralelo. Fica
@@ -78,7 +80,20 @@ export class MatchNotificationsService implements OnModuleInit {
         const [notification] = await tx.$queryRaw<
           { id: string; status: string; subject: string; body: string }[]
         >`SELECT id, status, subject, body FROM cases.notifications WHERE dedup_key = ${dedupKey} FOR UPDATE`;
-        if (notification.status === 'SENT') return;
+        if (notification.status !== 'PENDING') return;
+
+        // Lida a cada tentativa: se a pessoa desligar o email entre duas tentativas, a
+        // seguinte já não o envia.
+        if (!(await this.wantsEmail(tx, recipient.userId))) {
+          await tx.notification.update({
+            where: { id: notification.id },
+            data: { status: 'APP_ONLY' },
+          });
+          this.logger.log(
+            `Aviso ${notification.id} só na aplicação (sugestão ${event.suggestionId})`,
+          );
+          return;
+        }
 
         await this.mail.send({
           to: recipient.email,
@@ -96,5 +111,19 @@ export class MatchNotificationsService implements OnModuleInit {
       // Mais do que os timeouts do SMTP (MailService), para o erro ser o do email.
       { timeout: 30_000 },
     );
+  }
+
+  /** A preferência guardada com o utilizador. Sem utilizador, envia, como por defeito. */
+  private async wantsEmail(
+    tx: Pick<PrismaService, '$queryRaw'>,
+    userId: string,
+  ): Promise<boolean> {
+    // Compara como texto: até a perda ter dono (US-01), o id pode não ser um UUID.
+    // Assim o Postgres não usa a chave primária e percorre a tabela toda.
+    // TODO(#31): com a US-01, o userId passa a ser sempre UUID; trocar por
+    // `id = ${userId}::uuid`.
+    const [user] = await tx.$queryRaw<{ email_notifications: boolean }[]>`
+      SELECT email_notifications FROM cases.users WHERE id::text = ${userId}`;
+    return user?.email_notifications ?? true;
   }
 }
