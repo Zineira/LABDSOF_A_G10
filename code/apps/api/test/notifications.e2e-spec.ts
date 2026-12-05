@@ -92,6 +92,8 @@ describe('Match notifications (e2e)', () => {
     const { Text } = await text(messages[0].ID);
     expect(Text).toContain('Portaria H');
     expect(Text).toContain('K7Q-4MZ');
+    expect(Text).toContain(TestRecipients.LOST_ITEM);
+    expect(Text).toContain(`/lost-items/${event.lostReportId}`);
     const notification = await prisma.notification.findUnique({
       where: { dedupKey: `${MATCH_FOUND}:${event.suggestionId}` },
     });

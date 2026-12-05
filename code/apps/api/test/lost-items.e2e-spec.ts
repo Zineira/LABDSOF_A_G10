@@ -118,6 +118,7 @@ describe('Lost items (e2e)', () => {
     ).resolves.toEqual({
       userId: TEST_USERS.member.id,
       email: 'membro@lostfound.local',
+      lostItem: valid.description,
     });
   });
 

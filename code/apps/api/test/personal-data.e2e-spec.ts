@@ -64,7 +64,8 @@ function rejectingSmtp(): Promise<{ server: Server; url: string }> {
         const line = buffer.slice(0, end);
         buffer = buffer.slice(end + 2);
         const command = line.slice(0, 4).toUpperCase();
-        if (command === 'EHLO' || command === 'HELO') socket.write('250 smtp.test\r\n');
+        if (command === 'EHLO' || command === 'HELO')
+          socket.write('250 smtp.test\r\n');
         else if (command === 'MAIL') socket.write('250 OK\r\n');
         else if (command === 'RCPT')
           socket.write(
@@ -99,7 +100,9 @@ describe('Personal data in logs and events (e2e, T-13)', () => {
   });
 
   afterAll(async () => {
-    await prisma.lostItemReport.deleteMany({ where: { id: { in: createdIds } } });
+    await prisma.lostItemReport.deleteMany({
+      where: { id: { in: createdIds } },
+    });
     await app.close();
   });
 
@@ -173,7 +176,11 @@ describe('Personal data in logs and events (e2e, T-13)', () => {
       mail,
       {
         ofLostReport: () =>
-          Promise.resolve({ userId: `member-${randomUUID()}`, email }),
+          Promise.resolve({
+            userId: `member-${randomUUID()}`,
+            email,
+            lostItem: 'Garrafa de água azul',
+          }),
       },
       config,
     ).onModuleInit();
