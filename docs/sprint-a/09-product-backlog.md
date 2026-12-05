@@ -428,33 +428,36 @@ Os números reais estão na secção seguinte. Depois da reestimativa, o Sprint 
 
 ## Resultado do Sprint B
 
-Estado no board a **2026-12-04**, dois dias antes da review. Os itens em review têm PR aberto e devem fechar até dia 6; a tabela final fica fechada na review (SB-01).
+Estado no board a **2026-12-05**, véspera da review. Os itens em review têm PR aberto e devem fechar até dia 6; a tabela final fica fechada na review (SB-01).
 
-| | Pontos | % dos 145 |
+| | Pontos | % dos 149 |
 |---|---|---|
-| Feito (Done) | 97 | 67% |
-| Em review (PR aberto) | 24 | 17% |
-| Por começar ou por fechar | 24 | 17% |
-| **Planeado** | **145** | |
+| Feito (Done) | 118 | 79% |
+| Em review (PR aberto) | 7 | 5% |
+| Por fechar até dia 6 (US-02, EN-12, EN-16) | 9 | 6% |
+| Passou para o Sprint C (US-11, US-08.2, EN-09, RS-01) | 15 | 10% |
+| **Planeado** | **149** | |
 | Antecipado do Sprint C e feito (US-18, US-19, EN-11) | 7 | |
 
-**Velocidade:** 104 pontos feitos (97 do plano e 7 antecipados), 128 se os PRs em review entrarem até dia 6. É mais do que a hipótese de 102 do Sprint A, mas o plano reestimado (145) não coube. Os 24 pontos em review são quase todos do F3 (balcão e deploy), que dependia do trabalho das outras fatias e só pôde integrar no fim.
+O plano reestimado tinha 145 pontos; os 4 a mais são os bugs encontrados ao testar a `main` a 2026-12-04 e corrigidos no sprint (#226, #234, #236). A EN-21 e a US-36 estão em review mas ainda não têm estimativa.
 
-**O que não fica feito no Sprint B.** Proposta do PO, a confirmar com a equipa na review:
+**Velocidade:** 125 pontos feitos (118 do plano e 7 antecipados), 132 se os PRs em review entrarem até dia 6. É mais do que a hipótese de 102 do Sprint A, mas o plano reestimado não coube. Quase tudo entrou na `main` entre 1 e 5 de dezembro: o balcão (F3) dependia do trabalho das outras fatias e só pôde integrar no fim, e as outras fatias também abriram os PRs tarde. Por isso a velocidade é um teto e não um ritmo: o Sprint C planeia-se abaixo dela e com integração a meio do sprint.
+
+**O que não fica feito no Sprint B.** Os itens marcados «Sprint C» já passaram para a iteração do Sprint C no board (2026-12-05); os outros fecham-se até dia 6 ou passam na review:
 
 | Item | Pontos | Fatia | Proposta | Motivo |
 |---|---|---|---|---|
-| US-11 Extrair atributos | 5 | F4 | Sprint C | `Should`; o plano de release diz que sai primeiro. A correspondência não precisa dela |
-| US-08.2 Fotos do objeto | 3 | F2 | Sprint C | O inventário e o balcão funcionam sem fotos; o vigilante identifica o objeto pelo código de custódia |
-| EN-09 Testes E2E da jornada | 5 | F1 | Sprint C | Precisa do balcão (US-20, US-21, US-24), que só entra na `main` no fim do sprint. Passa a fazer parte da EV-12 |
+| US-11 Extrair atributos | 5 | F4 | Sprint C (passou) | `Should`; o plano de release diz que sai primeiro. A correspondência não precisa dela |
+| US-08.2 Fotos do objeto | 3 | F2 | Sprint C (passou) | O inventário e o balcão funcionam sem fotos; o vigilante identifica o objeto pelo código de custódia |
+| EN-09 Testes E2E da jornada | 5 | F1 | Sprint C (passou) | Precisa do balcão (US-20, US-21, US-24), que só entra na `main` no fim do sprint. Passa a fazer parte da EV-12 |
 | US-02 Permissões por papel | 5 | F2 | Fechar até dia 6 ou Sprint C | O guard e o `@Roles` já existem e protegem os endpoints do vigilante; falta rever os endpoints sensíveis um a um e os testes por papel que a issue pede |
 | EN-12 Seed dos locais e categorias | 1 | F2 | Fechar até dia 6 | Os locais e as categorias já entram por uma migração da api, que corre ao arrancar; falta fechar a issue |
 | EN-16 Seed da jornada | 3 | F5 | Fechar até dia 6 | É preciso para a demo da review |
-| RS-01 2.ª chamada aos balcões | 2 | F1 | Sprint C | Depende da disponibilidade dos balcões; o resultado entra no FB-03 |
+| RS-01 2.ª chamada aos balcões | 2 | F1 | Sprint C (passou) | Depende da disponibilidade dos balcões; o resultado entra no FB-03 |
 
 Os itens sem pontos (SB-01 a SB-04) são as tarefas de fecho do sprint e fecham na review e na retrospetiva.
 
-**Impacto no Sprint C.** O Sprint C tem 88 pontos no Project, dos quais 7 já estão feitos. Com o que passa do Sprint B, fica com cerca de 81 + 15 a 24 pontos, perto da velocidade medida. Se não couber, saem primeiro as `Could` (US-10, US-16, US-29, US-34: 10 pontos) e depois as `Should` sem ligação à avaliação final (US-09, US-04).
+**Impacto no Sprint C.** O Sprint C tem 103 pontos no Project (2026-12-05), dos quais 7 já estão feitos e 15 vieram do Sprint B. Com o que ainda pode passar (US-02, EN-12, EN-16: 9 pontos) e os bugs e histórias novos por estimar (#223 a #232), fica acima do que a equipa entregou no Sprint B com integração a tempo. Se não couber, saem primeiro as `Could` (US-10, US-16, US-29, US-34: 10 pontos) e depois as `Should` sem ligação à avaliação final (US-09, US-04).
 
 ## Critério de priorização
 
