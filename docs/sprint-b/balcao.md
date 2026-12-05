@@ -1,6 +1,6 @@
 # Balcão: abrir o caso, confirmar a posse e entregar
 
-**Estado:** Rascunho · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-04
+**Estado:** Rascunho · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-05
 
 Como funciona o balcão no Sprint B: US-20 (#50), US-21 (#51) e US-24 (#54). Junta o que já está definido no [modelo de domínio](../sprint-a/04-domain-model.md), na [arquitetura](../sprint-a/05-architecture-and-technology.md) e no [backlog](../sprint-a/09-product-backlog.md), e diz o que a F3 precisa das outras fatias. O que os documentos não definem, ou definem de formas diferentes, está em [Pontos em aberto](#pontos-em-aberto).
 
@@ -102,7 +102,7 @@ Um índice único parcial em `found_item_id`, só para `APPROVED` e `HANDED_OVER
 | Abrir o caso | — (só lê) | — | — | — |
 | Aprovar | `IN_CUSTODY → IN_CONFIRMATION` | — | — | `APPROVED` |
 | Rejeitar | Fica `IN_CUSTODY` | `POSSIBLE_MATCH → OPEN` (ainda não: ponto em aberto 6) | — | `REJECTED` |
-| Entregar | `IN_CONFIRMATION → HANDED_OVER` | `POSSIBLE_MATCH → RESOLVED`, ou `OPEN → RESOLVED` sem aviso (ainda não: ponto em aberto 4) | Esta passa a `CONFIRMED`; as outras do mesmo objeto, por decidir ou validadas, a `OBSOLETE` | `APPROVED → HANDED_OVER` |
+| Entregar | `IN_CONFIRMATION → HANDED_OVER` | `POSSIBLE_MATCH → RESOLVED`, ou `OPEN → RESOLVED` sem aviso (ainda não: ponto em aberto 4) | Esta passa a `CONFIRMED`; as outras do mesmo objeto e da mesma perda, por decidir ou validadas, a `OBSOLETE` | `APPROVED → HANDED_OVER` |
 
 Com ou sem aviso, abrir o caso só lê (ponto em aberto 2). Sem aviso, rejeitar não muda nem o objeto nem a perda.
 
@@ -114,7 +114,7 @@ Cada fatia expõe um serviço na api. Até existir, a F3 usa um stub com a mesma
 
 | Fatia | O que a F3 precisa | Na api |
 |---|---|---|
-| F4 (Henrique) | Encontrar a sugestão validada pelo código do caso; na entrega, passá-la a `CONFIRMED` e as outras do mesmo objeto a `OBSOLETE` | `ValidatedSuggestions`: `findByCaseCode` e `closeOnHandover(tx, …)`. Implementado pela F4 em `SuggestionsForDesk` (`suggestions/desk-adapters.ts`) |
+| F4 (Henrique) | Encontrar a sugestão validada pelo código do caso; na entrega, passá-la a `CONFIRMED` e as outras do mesmo objeto e da mesma perda a `OBSOLETE` | `ValidatedSuggestions`: `findByCaseCode` e `closeOnHandover(tx, …)`. Implementado pela F4 em `SuggestionsForDesk` (`suggestions/desk-adapters.ts`) |
 | F2 (Nuno) | O objeto com os detalhes privados; mudar o seu estado com controlo de concorrência; o utilizador autenticado e o papel de vigilante (US-01) | `FoundItemsService`: `findForGuard` e `changeStatus(tx, …)`. Já existe |
 | F1 (Lourenço) | A perda vista pelo vigilante, com a identidade do dono, que só aparece no balcão (regra 6); na entrega, passá-la a «Resolvida»; ao rejeitar, voltá-la a «Aberta» (ponto em aberto 6) | `LostItemsService.findOne` já existe. `LostReportOwners` e `LostReportResolver`, com o `resolve(tx, …)`, são provisórias até a perda ter dono e estado |
 | F5 (Francisco) | A outbox da EN-04 (#63), para publicar o `ClaimDecided` | `OutboxService.add(tx, …)`. Já existe |
@@ -159,7 +159,7 @@ A regra 14 pede um `AuditEntry` em cada consulta, decisão e entrega, mas a audi
 1. **Quando a sugestão passa a `CONFIRMED`.** O doc 04 dizia que é com a posse aprovada; o backlog e a #54 dizem que é na entrega. **Resolvido com a US-24 (#54):** é na entrega, como no backlog, e o doc 04 foi corrigido.
 2. **Abrir o caso muda o estado do objeto, mas é um `GET`.** O doc 04 diz que o objeto passa a «Em confirmação» ao abrir o caso, e o doc 05 diz que abrir o caso é o `GET /cases/:caseCode`. Um `GET` não devia mudar dados: repete-se se o vigilante recarregar a página. E nada diz o que acontece se a pessoa sair do balcão antes da decisão: o objeto fica «Em confirmação». **Decidido a 2026-12-03 (#50):** abrir o caso só lê, e o objeto passa a «Em confirmação» quando o vigilante aprova a posse, com ou sem aviso. O doc 04 foi corrigido com a US-21.
 3. **Quem marca as sugestões como `OBSOLETE`.** O doc 05 dizia que é o worker, ao receber o `ClaimDecided`. Mas as sugestões publicadas estão na api, e o worker só escreve no seu schema ([ADR-004](../adr/ADR-004-base-de-dados.md), doc 12). E a #54 diz que é a entrega que as fecha, pelo serviço da F4. **Resolvido com a US-24 (#54):** a entrega fecha-as pelo serviço da F4, na mesma transação, e o doc 05 foi corrigido.
-4. **Uma transação com serviços de quatro fatias.** Para a entrega ser atómica, os serviços da F1, da F2 e da F4 têm de receber a transação (`Prisma.TransactionClient`), como a outbox. A F2 já a recebe (`changeStatus`). Para a F4 e a F1, a US-24 definiu o que a entrega chama, com a transação como primeiro argumento: `ValidatedSuggestions.closeOnHandover` e `LostReportResolver.resolve`. **A F4 já dá a sua (2026-12-05):** o `SuggestionsForDesk` passa a sugestão do caso a `CONFIRMED`, um estado novo no enum da F4, e as outras do objeto a `OBSOLETE`. Falta a da F1 (EN-21, #219).
+4. **Uma transação com serviços de quatro fatias.** Para a entrega ser atómica, os serviços da F1, da F2 e da F4 têm de receber a transação (`Prisma.TransactionClient`), como a outbox. A F2 já a recebe (`changeStatus`). Para a F4 e a F1, a US-24 definiu o que a entrega chama, com a transação como primeiro argumento: `ValidatedSuggestions.closeOnHandover` e `LostReportResolver.resolve`. **A F4 já dá a sua (2026-12-05):** o `SuggestionsForDesk` passa a sugestão do caso a `CONFIRMED`, um estado novo no enum da F4, e as outras do objeto e da perda a `OBSOLETE`. Falta a da F1 (EN-21, #219).
 5. **Sem aviso, falta encontrar a perda da pessoa.** Ver o objeto com os detalhes privados e as perguntas já existe (`GET /cases/without-notice/:foundItemId`, #50). Falta encontrar o registo de perda da pessoa (o backlog fala em pesquisar «pelo utilizador autenticado», US-20): só é possível quando a perda tiver dono, e a pesquisa seria da F1. A api já aceita o `lostReportId` na decisão (US-21), mas a web ainda não o pede.
 6. **A perda ainda não tem estado.** Com aviso, rejeitar a posse devia voltar a perda a «Aberta» (`POSSIBLE_MATCH → OPEN`, doc 04), mas a tabela da F1 ainda não tem estado. Quando tiver, a F1 dá um serviço que recebe a transação, como o `changeStatus` do objeto, e a decisão chama-o.
 7. **A posse foi aprovada, mas a pessoa sai sem levar o objeto.** O objeto fica «Em confirmação» e nada o volta a «Em custódia». Na mesma ida ao balcão não devia acontecer, porque a entrega se regista logo a seguir. Proposta: o vigilante pode anular a aprovação, com motivo, e o objeto volta a «Em custódia». Não entrou na US-24, porque não está nos critérios da #54 e falta decidir que estado fica na confirmação (o doc 04 só prevê `APPROVED → HANDED_OVER`). Precisa de uma issue nova, a combinar com a equipa.

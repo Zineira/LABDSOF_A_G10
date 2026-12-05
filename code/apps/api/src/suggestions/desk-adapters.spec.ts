@@ -20,11 +20,12 @@ describe('SuggestionsForDesk', () => {
 
   function handover() {
     const updateMany = vi.fn().mockResolvedValue({ count: 1 });
+    const findUnique = vi.fn().mockResolvedValue({ lostReportId: 'lost-1' });
     const tx = {
-      matchSuggestion: { updateMany },
+      matchSuggestion: { updateMany, findUnique },
     } as unknown as Prisma.TransactionClient;
     const desk = new SuggestionsForDesk({} as PrismaService);
-    return { desk, tx, updateMany };
+    return { desk, tx, updateMany, findUnique };
   }
 
   it('finds the case by its code, also typed in lowercase and with spaces', async () => {
@@ -52,22 +53,26 @@ describe('SuggestionsForDesk', () => {
     await expect(desk.findByCaseCode('CASO-AAAAAA')).resolves.toBeNull();
   });
 
-  it('on the handover, confirms the case suggestion and makes the others of the item obsolete', async () => {
-    const { desk, tx, updateMany } = handover();
+  it('on the handover, confirms the case suggestion and makes the others of the item and of the lost report obsolete', async () => {
+    const { desk, tx, updateMany, findUnique } = handover();
 
     await desk.closeOnHandover(tx, {
       foundItemId: 'found-1',
       suggestionId: 'suggestion-1',
     });
 
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { id: 'suggestion-1' },
+      select: { lostReportId: true },
+    });
     expect(updateMany).toHaveBeenNthCalledWith(1, {
       where: { id: 'suggestion-1', status: 'VALIDATED' },
       data: { status: 'CONFIRMED' },
     });
     expect(updateMany).toHaveBeenNthCalledWith(2, {
       where: {
-        foundItemId: 'found-1',
         status: { in: ['PROPOSED', 'VALIDATED'] },
+        OR: [{ foundItemId: 'found-1' }, { lostReportId: 'lost-1' }],
         id: { not: 'suggestion-1' },
       },
       data: { status: 'OBSOLETE' },
@@ -75,16 +80,20 @@ describe('SuggestionsForDesk', () => {
   });
 
   it('without notice, makes every open suggestion of the item obsolete', async () => {
-    const { desk, tx, updateMany } = handover();
+    const { desk, tx, updateMany, findUnique } = handover();
 
     await desk.closeOnHandover(tx, {
       foundItemId: 'found-1',
       suggestionId: null,
     });
 
+    expect(findUnique).not.toHaveBeenCalled();
     expect(updateMany).toHaveBeenCalledOnce();
     expect(updateMany).toHaveBeenCalledWith({
-      where: { foundItemId: 'found-1', status: { in: ['PROPOSED', 'VALIDATED'] } },
+      where: {
+        foundItemId: 'found-1',
+        status: { in: ['PROPOSED', 'VALIDATED'] },
+      },
       data: { status: 'OBSOLETE' },
     });
   });

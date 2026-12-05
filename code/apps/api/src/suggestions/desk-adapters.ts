@@ -43,9 +43,11 @@ export class SuggestionsForDesk implements ValidatedSuggestions {
 
   /**
    * Na entrega (US-24, regra 13 do doc 04), na transação da entrega: a sugestão do caso
-   * passa a `CONFIRMED` e as outras do objeto, por decidir ou validadas, a `OBSOLETE`.
-   * Sem aviso não há sugestão do caso, e ficam todas obsoletas. As rejeitadas ficam como
-   * estão, para a avaliação da IA (EV-02).
+   * passa a `CONFIRMED`, e as outras do objeto e da perda do caso, por decidir ou
+   * validadas, a `OBSOLETE`. O objeto foi entregue e a perda ficou resolvida, por isso
+   * nenhuma delas pode gerar outro aviso. Sem aviso não há sugestão do caso nem perda, e
+   * ficam obsoletas as do objeto. As rejeitadas ficam como estão, para a avaliação da IA
+   * (EV-02).
    */
   async closeOnHandover(
     tx: Prisma.TransactionClient,
@@ -54,7 +56,13 @@ export class SuggestionsForDesk implements ValidatedSuggestions {
       suggestionId,
     }: { foundItemId: string; suggestionId: string | null },
   ): Promise<void> {
+    let lostReportId: string | undefined;
     if (suggestionId) {
+      const own = await tx.matchSuggestion.findUnique({
+        where: { id: suggestionId },
+        select: { lostReportId: true },
+      });
+      lostReportId = own?.lostReportId;
       await tx.matchSuggestion.updateMany({
         where: { id: suggestionId, status: 'VALIDATED' },
         data: { status: 'CONFIRMED' },
@@ -62,8 +70,10 @@ export class SuggestionsForDesk implements ValidatedSuggestions {
     }
     await tx.matchSuggestion.updateMany({
       where: {
-        foundItemId,
         status: { in: ['PROPOSED', 'VALIDATED'] },
+        ...(lostReportId
+          ? { OR: [{ foundItemId }, { lostReportId }] }
+          : { foundItemId }),
         ...(suggestionId && { id: { not: suggestionId } }),
       },
       data: { status: 'OBSOLETE' },

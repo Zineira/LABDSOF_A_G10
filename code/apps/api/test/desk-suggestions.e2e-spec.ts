@@ -10,7 +10,7 @@ import { asUser } from './support/auth.js';
 
 // O balcão (F3) com as sugestões verdadeiras da F4, sem stubs: o vigilante valida a
 // sugestão (US-14), abre o caso pelo código que vai no aviso (US-20) e, na entrega
-// (US-24), as sugestões do objeto fecham-se.
+// (US-24), as sugestões do objeto e da perda fecham-se.
 describe('Desk with the validated suggestions of F4 (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
@@ -137,9 +137,46 @@ describe('Desk with the validated suggestions of F4 (e2e)', () => {
     expect(await statusOf(otherSuggestion)).toBe('OBSOLETE');
 
     // Depois da entrega, a página do caso continua a abrir-se, com o objeto entregue.
-    const after = await api().get(`/cases/${caseCode}`).set(guard()).expect(200);
+    const after = await api()
+      .get(`/cases/${caseCode}`)
+      .set(guard())
+      .expect(200);
     expect(after.body.foundItem.status).toBe('HANDED_OVER');
     expect(after.body.approval).toBeNull();
+  });
+
+  it('the handover also closes the other suggestions of the same lost report, so the owner is not told twice', async () => {
+    const item = await foundItem();
+    const otherItem = await foundItem();
+    const owner = await lostReport('Carregador branco de portátil');
+    const caseSuggestion = await suggest(owner, item);
+    const otherSuggestion = await suggest(owner, otherItem);
+
+    const validated = await api()
+      .post(`/match-suggestions/${caseSuggestion}/validate`)
+      .set(guard())
+      .expect(200);
+    const approved = await api()
+      .post('/desk-confirmations')
+      .set(guard())
+      .send({
+        caseCode: validated.body.caseCode,
+        result: 'APPROVED',
+        identityCheck: 'ISEP_CARD',
+      })
+      .expect(201);
+    await api()
+      .post(`/desk-confirmations/${approved.body.id}/handover`)
+      .set(guard())
+      .expect(201);
+
+    // O outro objeto continua em custódia, mas a perda já está resolvida.
+    expect(await statusOf(caseSuggestion)).toBe('CONFIRMED');
+    expect(await statusOf(otherSuggestion)).toBe('OBSOLETE');
+    await api()
+      .post(`/match-suggestions/${otherSuggestion}/validate`)
+      .set(guard())
+      .expect(409);
   });
 
   it('answers 404 for a case code that no suggestion has', async () => {
