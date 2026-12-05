@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -7,6 +8,10 @@ import addFormats from 'ajv-formats';
 import request from 'supertest';
 import { parse } from 'yaml';
 import { AppModule } from '../src/app.module.js';
+import {
+  type ValidatedSuggestion,
+  ValidatedSuggestions,
+} from '../src/cases/validated-suggestions.js';
 import { WorkerClient } from '../src/chat/worker.client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { SpacesClient } from '../src/spaces/spaces.client.js';
@@ -15,6 +20,7 @@ import type { MatchSuggested } from '../src/suggestions/match-suggested.js';
 import { SuggestionsService } from '../src/suggestions/suggestions.service.js';
 import { setupHttp } from '../src/setup-http.js';
 import { asUser } from './support/auth.js';
+import { newCaseCode } from './support/case-code.js';
 
 // Teste de contrato (EN-07): as respostas reais da api, contra a base de dados,
 // cumprem o contrato em code/contracts/openapi/api.yaml. Cada operação marcada
@@ -64,6 +70,10 @@ describe('api contract (e2e)', () => {
   const worker = { chat: vi.fn() };
   const spaces = { list: vi.fn() };
   const createdIds: string[] = [];
+  const foundItemIds: string[] = [];
+  // As sugestões validadas são da F4 (US-14): um stub aponta o código do caso para uma
+  // perda e um objeto reais, como no cases.e2e-spec.ts.
+  const suggestions = new Map<string, ValidatedSuggestion>();
 
   beforeAll(async () => {
     const moduleFixture = await Test.createTestingModule({
@@ -73,6 +83,12 @@ describe('api contract (e2e)', () => {
       .useValue(worker)
       .overrideProvider(SpacesClient)
       .useValue(spaces)
+      .overrideProvider(ValidatedSuggestions)
+      .useValue({
+        findByCaseCode: (code: string) =>
+          Promise.resolve(suggestions.get(code) ?? null),
+        closeOnHandover: () => Promise.resolve(),
+      })
       .compile();
 
     // Como no main.ts.
@@ -84,9 +100,14 @@ describe('api contract (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app
-      .get(PrismaService)
-      .lostItemReport.deleteMany({ where: { id: { in: createdIds } } });
+    const prisma = app.get(PrismaService);
+    await prisma.deskConfirmation.deleteMany({
+      where: { foundItemId: { in: foundItemIds } },
+    });
+    await prisma.foundItem.deleteMany({ where: { id: { in: foundItemIds } } });
+    await prisma.lostItemReport.deleteMany({
+      where: { id: { in: createdIds } },
+    });
     await app.close();
   });
 
@@ -216,6 +237,90 @@ describe('api contract (e2e)', () => {
       .expect(200);
     createdIds.push(last.body.saved.id);
     expectSchema(last.body, 'ChatReply');
+  });
+
+  it('the desk returns a Case and a DeskConfirmation, from opening the case to the handover', async () => {
+    op('GET', '/cases/{caseCode}');
+    op('GET', '/cases/without-notice/{foundItemId}');
+    op('POST', '/desk-confirmations');
+    op('POST', '/desk-confirmations/{id}/handover');
+    const server = app.getHttpServer();
+    const guard = asUser(app, 'guard');
+
+    const item = await request(server)
+      .post('/found-items')
+      .set(guard)
+      .send({
+        category: 'carregadores',
+        description: 'carregador branco de portátil',
+        location: 'B201',
+        foundAt: '2026-12-03T10:30:00.000Z',
+        dropOffPointId: 'bloco-b',
+        privateDetails: { marks: 'autocolante azul' },
+      })
+      .expect(201);
+    foundItemIds.push(item.body.id);
+    const report = await request(server)
+      .post('/lost-items')
+      .set(asUser(app, 'member'))
+      .send({
+        description: 'carregador de portátil',
+        locations: ['B201'],
+        lostFrom: '2026-12-03T08:00:00.000Z',
+        lostTo: '2026-12-03T10:00:00.000Z',
+      })
+      .expect(201);
+    createdIds.push(report.body.id);
+    const caseCode = newCaseCode();
+    suggestions.set(caseCode, {
+      suggestionId: randomUUID(),
+      caseCode,
+      lostReportId: report.body.id,
+      foundItemId: item.body.id,
+    });
+
+    const withNotice = await request(server)
+      .get(`/cases/${caseCode}`)
+      .set(guard)
+      .expect(200);
+    expectResponse(withNotice.body, '/cases/{caseCode}', 'get');
+
+    const withoutNotice = await request(server)
+      .get(`/cases/without-notice/${item.body.id}`)
+      .set(guard)
+      .expect(200);
+    expectResponse(
+      withoutNotice.body,
+      '/cases/without-notice/{foundItemId}',
+      'get',
+    );
+
+    const approved = await request(server)
+      .post('/desk-confirmations')
+      .set(guard)
+      .send({ caseCode, result: 'APPROVED', identityCheck: 'ISEP_CARD' })
+      .expect(201);
+    expectSchema(approved.body, 'DeskConfirmation');
+
+    // Com a posse aprovada, o caso traz o `approval`.
+    const pending = await request(server)
+      .get(`/cases/${caseCode}`)
+      .set(guard)
+      .expect(200);
+    expect(pending.body.approval).not.toBeNull();
+    expectResponse(pending.body, '/cases/{caseCode}', 'get');
+
+    const handedOver = await request(server)
+      .post(`/desk-confirmations/${approved.body.id}/handover`)
+      .set(guard)
+      .expect(201);
+    expectSchema(handedOver.body, 'DeskConfirmation');
+
+    const forbidden = await request(server)
+      .get(`/cases/${caseCode}`)
+      .set(asUser(app, 'member'))
+      .expect(403);
+    expectSchema(forbidden.body, 'Error');
   });
 
   it('GET /spaces returns the spaces without a session', async () => {
