@@ -1,0 +1,89 @@
+{
+  "startedAt": "2026-12-03T22:27:51.266Z",
+  "seconds": 135,
+  "services": {
+    "api": {
+      "cpuCores": 0.02,
+      "maxMemoryMb": 146,
+      "maxEventLoopP99Ms": 11,
+      "maxQueuedEvents": 0,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": 0,
+      "llm": null,
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 378,
+          "errors5xx": 0,
+          "avgMs": 174,
+          "p95Ms": 2500,
+          "busySeconds": 65.7
+        },
+        {
+          "route": "POST /lost-items",
+          "requests": 189,
+          "errors5xx": 0,
+          "avgMs": 11,
+          "p95Ms": 50,
+          "busySeconds": 2
+        },
+        {
+          "route": "GET /me/notifications",
+          "requests": 378,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0.4
+        },
+        {
+          "route": "GET /lost-items/:id",
+          "requests": 189,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0.3
+        },
+        {
+          "route": "GET /me/notifications/unread-count",
+          "requests": 189,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0.3
+        },
+        {
+          "route": "POST /auth/mock-login",
+          "requests": 1,
+          "errors5xx": 0,
+          "avgMs": 4,
+          "p95Ms": 50,
+          "busySeconds": 0
+        }
+      ]
+    },
+    "worker": {
+      "cpuCores": 0.01,
+      "maxMemoryMb": 113,
+      "maxEventLoopP99Ms": 11,
+      "maxQueuedEvents": null,
+      "maxDeadLetterEvents": null,
+      "maxOutboxPending": null,
+      "llm": {
+        "calls": 378,
+        "errors": 378,
+        "p95Ms": 2000,
+        "available": 0
+      },
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 378,
+          "errors5xx": 0,
+          "avgMs": 172,
+          "p95Ms": 2500,
+          "busySeconds": 65
+        }
+      ]
+    }
+  }
+}
