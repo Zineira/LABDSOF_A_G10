@@ -1,10 +1,27 @@
 import type { SuggestionValidated } from './suggestion-validated.js';
 
+/** Tamanho máximo da descrição da perda no aviso (NFR-02). */
+export const LOST_ITEM_MAX_LENGTH = 80;
+
+/**
+ * A descrição numa só linha, cortada com «…»: chega para reconhecer a perda e manda
+ * menos texto livre para o fornecedor de email (NFR-02).
+ */
+function oneLine(description: string): string {
+  const chars = Array.from(description.replace(/\s+/g, ' ').trim());
+  return chars.length <= LOST_ITEM_MAX_LENGTH
+    ? chars.join('')
+    : `${chars
+        .slice(0, LOST_ITEM_MAX_LENGTH - 1)
+        .join('')
+        .trimEnd()}…`;
+}
+
 /**
  * Texto do aviso de possível correspondência (US-17). Nunca leva detalhes do
- * objeto encontrado: só a descrição da perda, como a própria pessoa a registou,
- * para saber a que perda se refere (US-36), o balcão, o horário e o código do caso
- * (FB-01, T-19). O link abre o registo dessa perda, que só o dono vê.
+ * objeto encontrado: só a descrição da perda, como a própria pessoa a registou e
+ * reduzida a uma linha, para saber a que perda se refere (US-36), o balcão, o horário
+ * e o código do caso (FB-01, T-19). O link abre o registo dessa perda, que só o dono vê.
  */
 export function matchNotice(
   event: SuggestionValidated,
@@ -19,7 +36,7 @@ export function matchNotice(
       '',
       'Pode haver uma correspondência para um objeto que registaste como perdido:',
       '',
-      `    ${lostItem}`,
+      `    ${oneLine(lostItem)}`,
       '',
       `Passa pelo balcão ${name} e mostra este código do caso:`,
       '',

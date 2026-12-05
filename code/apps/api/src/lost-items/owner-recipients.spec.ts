@@ -8,8 +8,8 @@ describe('OwnerRecipients', () => {
         id: 'user-1',
         name: 'Marta Silva',
         email: 'membro@lostfound.local',
+        description: 'Garrafa azul',
       }),
-      findOne: vi.fn().mockResolvedValue({ description: 'Garrafa azul' }),
     };
     const recipients = new OwnerRecipients(
       lostItems as unknown as LostItemsService,
@@ -20,7 +20,7 @@ describe('OwnerRecipients', () => {
       email: 'membro@lostfound.local',
       lostItem: 'Garrafa azul',
     });
-    expect(lostItems.findOne).toHaveBeenCalledWith('lost-1');
+    expect(lostItems.ownerOf).toHaveBeenCalledWith('lost-1');
   });
 
   it('notifies no one when the report has no owner', async () => {

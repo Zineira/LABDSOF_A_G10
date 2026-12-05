@@ -1,5 +1,5 @@
 import { createEvent } from '../events/event.js';
-import { matchNotice } from './match-notice.js';
+import { LOST_ITEM_MAX_LENGTH, matchNotice } from './match-notice.js';
 import type { SuggestionValidated } from './suggestion-validated.js';
 
 const event = createEvent<SuggestionValidated>({
@@ -27,6 +27,19 @@ describe('matchNotice', () => {
   it('says which lost report it is about and links to it', () => {
     expect(body).toContain('Garrafa de água azul');
     expect(body).toContain('https://lostfound.example/lost-items/l-1');
+  });
+
+  it('cuts a long description to one line of at most 80 characters', () => {
+    const long = `Mochila preta\ncom ${'autocolantes '.repeat(20)}`;
+    const notice = matchNotice(event, 'https://lostfound.example', long);
+    const line = notice.body
+      .split('\n')
+      .find((l) => l.includes('Mochila preta'))!
+      .trim();
+
+    expect(line.startsWith('Mochila preta com autocolantes')).toBe(true);
+    expect(line.endsWith('…')).toBe(true);
+    expect(Array.from(line).length).toBeLessThanOrEqual(LOST_ITEM_MAX_LENGTH);
   });
 
   it('does not nest parentheses when the opening hours have them', () => {

@@ -14,7 +14,10 @@ export class OwnerRecipients implements Recipients {
   async ofLostReport(lostReportId: string): Promise<Recipient | null> {
     const owner = await this.lostItems.ownerOf(lostReportId);
     if (!owner) return null;
-    const { description } = await this.lostItems.findOne(lostReportId);
-    return { userId: owner.id, email: owner.email, lostItem: description };
+    return {
+      userId: owner.id,
+      email: owner.email,
+      lostItem: owner.description,
+    };
   }
 }
