@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories, getFoundItem } from "@/lib/api";
+import { sessionUser } from "@/lib/session";
 
 const dateTime = (value: string) =>
   new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
@@ -9,9 +10,10 @@ export default async function FoundItemPage({
   params,
 }: PageProps<"/portaria/objetos/[id]">) {
   const { id } = await params;
-  const [item, categories] = await Promise.all([
+  const [item, categories, user] = await Promise.all([
     getFoundItem(id),
     getCategories(),
+    sessionUser(),
   ]);
   if (!item) {
     notFound();
@@ -76,6 +78,12 @@ export default async function FoundItemPage({
         <Link href="/portaria/objetos/novo" className="button">
           Registar outro objeto
         </Link>
+        {/* Sem aviso, o caso abre-se a partir do objeto (US-20). Só o vigilante. */}
+        {user?.role === "GUARD" && (
+          <Link href={`/portaria/balcao/sem-aviso/${item.id}`}>
+            Abrir caso sem aviso
+          </Link>
+        )}
       </div>
     </main>
   );

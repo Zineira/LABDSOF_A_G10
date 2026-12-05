@@ -2,6 +2,7 @@ import { Module, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
+import { CasesModule } from './cases/cases.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { EventsModule } from './events/events.module.js';
 import { FoundItemsModule } from './found-items/found-items.module.js';
@@ -22,6 +23,7 @@ import { SuggestionsModule } from './suggestions/suggestions.module.js';
     EventsModule,
     LostItemsModule,
     FoundItemsModule,
+    CasesModule,
     ChatModule,
     NotificationsModule,
     SpacesModule,

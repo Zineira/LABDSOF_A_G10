@@ -1,0 +1,15 @@
+# Proxy reverso com TLS à frente da web (EN-03.2, ver docs/sprint-b/deploy.md).
+# SITE_ADDRESS vem do .env do servidor, por exemplo 158-158-40-41.sslip.io. Com um nome,
+# o Caddy pede o certificado à Let's Encrypt, renova-o e redireciona o HTTP para HTTPS.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy web:3000
+}

@@ -1,0 +1,69 @@
+name: Deploy
+
+# Deploy contínuo (EN-03.1, ver docs/sprint-b/deploy.md): quando o CI passa num push para a
+# main, este commit vai para o servidor de demonstração. Também se pode correr à mão, no
+# separador Actions, para um branch ou para voltar a fazer o deploy da main.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Um deploy de cada vez, sem cancelar o que já está a correr.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY_HOST: 158.158.40.41
+  DEPLOY_USER: deploy
+  APP_URL: https://158-158-40-41.sslip.io
+  # A chave pública do servidor, para o ssh confirmar que fala com a máquina certa.
+  # Se a VM for criada de novo, atualizar com `ssh-keyscan -t ed25519 <IP>`.
+  KNOWN_HOST: 158.158.40.41 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHaB3IxrHZGwzCzziumWgtEFH+H5/nMNCf5yEjJORP5J
+
+jobs:
+  deploy:
+    name: Deploy no servidor
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: demonstracao
+      url: ${{ env.APP_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Versão
+        run: echo "RELEASE=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+
+      - name: Chave SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
+
+      - name: Copiar o código
+        run: |
+          git archive --format=tar HEAD | ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "rm -rf /srv/lostfound/releases/$RELEASE && mkdir -p /srv/lostfound/releases/$RELEASE && tar -xf - -C /srv/lostfound/releases/$RELEASE"
+
+      - name: Construir e arrancar
+        run: ssh "$DEPLOY_USER@$DEPLOY_HOST" "sh /srv/lostfound/releases/$RELEASE/code/scripts/deploy/deploy.sh $RELEASE"
+
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "$APP_URL/health"
+          curl --fail --silent --show-error --output /dev/null "$APP_URL/login"
+
+      - name: Em caso de falha
+        if: failure()
+        run: echo "::error::O deploy de $RELEASE falhou. O deploy.sh volta sozinho à versão anterior se a nova não arrancar; se o smoke test falhou, ver o rollback em docs/sprint-b/deploy.md."
