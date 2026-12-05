@@ -3,8 +3,9 @@ import { Recipient, Recipients } from '../notifications/recipients.js';
 import { LostItemsService } from './lost-items.service.js';
 
 /**
- * Quem avisar quando o vigilante valida uma sugestão (US-17): o dono da perda e o email
- * dele. Implementação da F1 para a F5, agora que a perda tem dono (US-31).
+ * Quem avisar quando o vigilante valida uma sugestão (US-17): o dono da perda, o email
+ * dele e a descrição da perda (US-36). Implementação da F1 para a F5, agora que a perda
+ * tem dono (US-31).
  */
 @Injectable()
 export class OwnerRecipients implements Recipients {
@@ -12,6 +13,8 @@ export class OwnerRecipients implements Recipients {
 
   async ofLostReport(lostReportId: string): Promise<Recipient | null> {
     const owner = await this.lostItems.ownerOf(lostReportId);
-    return owner && { userId: owner.id, email: owner.email };
+    if (!owner) return null;
+    const { description } = await this.lostItems.findOne(lostReportId);
+    return { userId: owner.id, email: owner.email, lostItem: description };
   }
 }

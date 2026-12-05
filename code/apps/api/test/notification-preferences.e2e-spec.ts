@@ -65,7 +65,12 @@ describe('Notification preferences (e2e)', () => {
       prisma,
       mail,
       {
-        ofLostReport: () => Promise.resolve({ userId: to.id, email: to.email }),
+        ofLostReport: () =>
+          Promise.resolve({
+            userId: to.id,
+            email: to.email,
+            lostItem: 'Garrafa de água azul',
+          }),
       },
       config,
     );
