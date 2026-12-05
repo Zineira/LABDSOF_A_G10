@@ -40,6 +40,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <Link href="/portaria/objetos">Inventário</Link>
                 <Link href="/portaria/objetos/novo">Registar objeto</Link>
                 <Link href="/portaria/sugestoes">Sugestões</Link>
+                {user?.role === "GUARD" && (
+                  <Link href="/portaria/balcao">Balcão</Link>
+                )}
               </nav>
             )}
             {user?.role === "MEMBER" && (

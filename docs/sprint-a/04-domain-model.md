@@ -1,6 +1,6 @@
 # Modelo de domínio
 
-**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-04
 
 O modelo descreve os conceitos do Lost&Found e as regras que os ligam. Segue o fluxo principal do [backlog](09-product-backlog.md) depois da decisão do FB-01 ([investor-feedback.md](../feedback/investor-feedback.md)):
 
@@ -284,8 +284,8 @@ Os estados seguem o [backlog](09-product-backlog.md#abstração-do-produto), ali
 | Entidade | Estados | Transições | Quem as faz |
 |---|---|---|---|
 | `LostReport` | `OPEN` (Aberto), `POSSIBLE_MATCH` (Possível correspondência), `RESOLVED`, `CANCELLED`, `EXPIRED` | `OPEN → POSSIBLE_MATCH` quando o vigilante valida a sugestão e o dono é avisado (até lá o dono vê «Aberto») · `POSSIBLE_MATCH → OPEN` se a posse for rejeitada · `POSSIBLE_MATCH → RESOLVED` na entrega · `OPEN → RESOLVED` numa entrega sem aviso ligada a este registo (US-24) · `→ CANCELLED` pelo dono · `→ EXPIRED` sem atividade | Sistema, vigilante, dono |
-| `FoundItem` | `PENDING_CONFIRMATION`, `IN_CUSTODY` (Em custódia), `IN_CONFIRMATION` (Em confirmação), `HANDED_OVER` (Entregue), `DONATED`, `DISCARDED` | `PENDING_CONFIRMATION → IN_CUSTODY` quando o vigilante recebe · `IN_CUSTODY → IN_CONFIRMATION` ao abrir o caso no balcão · `IN_CONFIRMATION → IN_CUSTODY` se rejeitada · `IN_CONFIRMATION → HANDED_OVER` na entrega · `IN_CUSTODY → DONATED/DISCARDED` no fim da retenção | Vigilante, sistema |
-| `MatchSuggestion` | `PROPOSED`, `CONFIRMED` (Confirmada no balcão), `REJECTED`, `OBSOLETE` | `PROPOSED → REJECTED` pelo vigilante ("não corresponde") · `PROPOSED` validada pelo vigilante gera o código do caso e o aviso, e fica com `validatedBy` e `validatedAt` · `PROPOSED → CONFIRMED` com a posse aprovada · `→ OBSOLETE` quando a perda ou o objeto deixa de estar ativo | Vigilante, sistema |
+| `FoundItem` | `PENDING_CONFIRMATION`, `IN_CUSTODY` (Em custódia), `IN_CONFIRMATION` (Em confirmação), `HANDED_OVER` (Entregue), `DONATED`, `DISCARDED` | `PENDING_CONFIRMATION → IN_CUSTODY` quando o vigilante recebe · `IN_CUSTODY → IN_CONFIRMATION` quando o vigilante aprova a posse no balcão (abrir o caso só lê; rejeitar deixa-o em custódia, [balcão](../sprint-b/balcao.md)) · `IN_CONFIRMATION → HANDED_OVER` na entrega · `IN_CUSTODY → DONATED/DISCARDED` no fim da retenção | Vigilante, sistema |
+| `MatchSuggestion` | `PROPOSED`, `CONFIRMED` (Confirmada no balcão), `REJECTED`, `OBSOLETE` | `PROPOSED → REJECTED` pelo vigilante ("não corresponde") · `PROPOSED` validada pelo vigilante gera o código do caso e o aviso, e fica com `validatedBy` e `validatedAt` · `PROPOSED → CONFIRMED` na entrega ([balcão](../sprint-b/balcao.md)) · `→ OBSOLETE` quando a perda ou o objeto deixa de estar ativo | Vigilante, sistema |
 | `DeskConfirmation` | `APPROVED`, `REJECTED`, `HANDED_OVER` | `APPROVED → HANDED_OVER` na entrega | Vigilante |
 | `Notification` | `PENDING`, `SENT`, `FAILED` | `PENDING → SENT` · `PENDING → FAILED` depois das tentativas (dead-letter queue) | Sistema |
 
@@ -295,9 +295,8 @@ stateDiagram-v2
     [*] --> PENDING_CONFIRMATION : membro comunica (Sprint C)
     [*] --> IN_CUSTODY : vigilante regista
     PENDING_CONFIRMATION --> IN_CUSTODY : vigilante recebe
-    IN_CUSTODY --> IN_CONFIRMATION : dono vem ao balcão
-    IN_CONFIRMATION --> IN_CUSTODY : posse rejeitada
-    IN_CONFIRMATION --> HANDED_OVER : posse confirmada e entrega
+    IN_CUSTODY --> IN_CONFIRMATION : posse aprovada no balcão
+    IN_CONFIRMATION --> HANDED_OVER : entrega
     IN_CUSTODY --> DONATED : fim da retenção
     IN_CUSTODY --> DISCARDED : fim da retenção
     HANDED_OVER --> [*]

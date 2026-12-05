@@ -156,9 +156,13 @@ describe('Events (e2e)', () => {
           ?.publishedAt,
       ).toBeNull();
 
-      await new OutboxService(prisma, bus, config).publishPending();
-
-      await until(() => received.length === 1);
+      // Os outros testes, em paralelo, também deixam eventos no outbox, e cada chamada
+      // publica no máximo 50, dos mais antigos para os mais novos: publica até chegar a este.
+      const outbox = new OutboxService(prisma, bus, config);
+      await until(async () => {
+        await outbox.publishPending();
+        return received.length === 1;
+      }, 15_000);
       expect(received[0]).toEqual(event);
       expect(
         (await prisma.outboxEvent.findUnique({ where: { id: event.eventId } }))
@@ -168,7 +172,7 @@ describe('Events (e2e)', () => {
       await prisma.outboxEvent.delete({ where: { id: event.eventId } });
       await prisma.$disconnect();
     }
-  });
+  }, 20_000);
 
   it('keeps the correlation id of the request from the outbox to the consumer, also on a retry', async () => {
     const { bus } = await newBus();
@@ -191,15 +195,17 @@ describe('Events (e2e)', () => {
     await prisma.$transaction((tx) => outbox.add(tx, event));
 
     try {
-      await outbox.publishPending();
-
-      await until(() => seen.length === 2);
+      // Publica até chegar a este evento, como no teste anterior.
+      await until(async () => {
+        await outbox.publishPending();
+        return seen.length === 2;
+      }, 15_000);
       expect(seen).toEqual(['req-e2e', 'req-e2e']);
     } finally {
       await prisma.outboxEvent.delete({ where: { id: event.eventId } });
       await prisma.$disconnect();
     }
-  });
+  }, 20_000);
 
   it('shows the size of the queue and of the dead-letter queue in /metrics', async () => {
     // Sem retries: o evento que falha vai logo para a dead-letter queue.

@@ -67,4 +67,4 @@ export class NotificationsConsumer implements OnModuleInit {
 ## O que ainda não está feito
 
 - O tamanho das filas e da dead-letter queue já está no `/metrics` ([observabilidade.md](observabilidade.md#métricas)), mas o dashboard é a EN-10 (#69).
-- Já são publicados e consumidos `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4). O `ClaimDecided` (F3) entra com o balcão (#209, #210, em review); os consumidores dele (notificações, auditoria e sugestões obsoletas no worker) ficam para o Sprint C.
+- Já são publicados e consumidos `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4). O `ClaimDecided` (F3, US-21 e US-24, campos em [balcao.md](balcao.md#evento-claimdecided)) já se publica pelo outbox; os consumidores (notificações e auditoria) ficam para o Sprint C. As sugestões fecham-se na própria entrega, na mesma transação.

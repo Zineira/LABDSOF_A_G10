@@ -2,7 +2,7 @@
 
 **Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-04
 
-> Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. Revisto no fim do Sprint B (SB-02): o que já está na `main` deixou de ter a marca **Sprint B**; o que tem PR aberto a 2026-12-04 está marcado como **em review**, e o que fica para depois como **Sprint C**. O que mudou face ao desenho do Sprint A está em [O que mudou no Sprint B](#o-que-mudou-no-sprint-b).
+> Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. Revisto no fim do Sprint B (SB-02): o que já está na `main` deixou de ter a marca **Sprint B**; o que tem PR aberto a 2026-12-05 está marcado como **em review**, e o que fica para depois como **Sprint C**. O que mudou face ao desenho do Sprint A está em [O que mudou no Sprint B](#o-que-mudou-no-sprint-b).
 
 ## Contexto do sistema
 
@@ -104,7 +104,7 @@ Porque assim:
 | `FoundItemRegistered` | api | worker | Assíncrono, RabbitMQ |
 | `MatchSuggested` | worker | api (fila do vigilante) | Assíncrono, RabbitMQ |
 | `SuggestionValidated` (com o código do caso e o local de entrega) | api (F4, quando o vigilante valida) | api (F5: aviso na aplicação e email ao dono) | Assíncrono, RabbitMQ |
-| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria), worker (marca sugestões como obsoletas) | Assíncrono, RabbitMQ. A api publica-o com o balcão (em review); os consumidores ficam para o Sprint C |
+| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria, Sprint C). As sugestões fecham-se na própria entrega, na mesma transação ([balcão](../sprint-b/balcao.md)) | Assíncrono, RabbitMQ |
 | Edifícios e salas | catálogo de espaços | api | Síncrono, HTTP, com cache |
 
 Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes privados. Os esquemas JSON de cada evento estão em [`code/contracts/events`](../../code/contracts/events) e o formato comum em [eventos.md](../sprint-b/eventos.md).
@@ -113,7 +113,7 @@ Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes
 
 O contrato completo, com os pedidos, as respostas e os erros de cada operação, está em [`code/contracts/openapi/api.yaml`](../../code/contracts/openapi/api.yaml) (EN-07). Esta tabela é o resumo.
 
-O que já está na `main` está marcado com ✓. O que tem PR aberto a 2026-12-04 diz «em review»; o resto é para o Sprint C.
+O que já está na `main` está marcado com ✓. O que tem PR aberto a 2026-12-05 diz «em review»; o resto é para o Sprint C.
 
 | Método | Endpoint | Componente | Descrição | Quem pode chamar |
 |---|---|---|---|---|
@@ -131,11 +131,11 @@ O que já está na `main` está marcado com ✓. O que tem PR aberto a 2026-12-0
 | `GET` | `/match-suggestions` ✓ | api | Sugestões por rever, com a explicação | Vigilante |
 | `POST` | `/match-suggestions/:id/validate` ✓ | api | Valida a sugestão: gera o código do caso, a perda passa a «Possível correspondência» e sai o aviso ao dono (US-14, US-17) | Vigilante |
 | `POST` | `/match-suggestions/:id/reject` ✓ | api | Rejeita uma sugestão («não corresponde»); o motivo é obrigatório e responde 204 (US-14) | Vigilante |
-| `GET` | `/cases/:caseCode` (em review) | api | Abre o caso no balcão a partir do código que vem no aviso (US-20) | Vigilante |
-| `GET` | `/cases/without-notice/:foundItemId` (em review) | api | Abre o caso sem aviso, a partir de um objeto do inventário (US-20, US-24) | Vigilante |
+| `GET` | `/cases/:caseCode` ✓ | api | Abre o caso no balcão a partir do código que vem no aviso (US-20) | Vigilante |
+| `GET` | `/cases/without-notice/:foundItemId` ✓ | api | Abre o caso sem aviso, a partir de um objeto do inventário (US-20) | Vigilante |
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33, Sprint C) | Vigilante |
-| `POST` | `/desk-confirmations` (em review) | api | Regista a confirmação no balcão: respostas às perguntas, verificação de identidade, aprovada ou rejeitada. Sem aviso, o caso abre-se a partir de um objeto do inventário (US-20, US-24) | Vigilante |
-| `POST` | `/desk-confirmations/:id/handover` (em review) | api | Regista a entrega | Vigilante |
+| `POST` | `/desk-confirmations` ✓ | api | Regista a decisão sobre a posse: aprovada, com a forma como se confirmou a identidade, ou rejeitada, com motivo. As respostas às perguntas não se guardam. Com aviso, pelo código do caso; sem aviso, pelo objeto do inventário (US-21, [balcão](../sprint-b/balcao.md)) | Vigilante |
+| `POST` | `/desk-confirmations/:id/handover` ✓ | api | Regista a entrega da posse aprovada: quem entregou e quando. Na mesma transação, o objeto passa a «Entregue» e fecham-se as sugestões e a perda, pelos serviços das fatias donas (US-24, [balcão](../sprint-b/balcao.md)) | Vigilante |
 | `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email e sem detalhes do objeto (US-18) | Membro |
 | `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |
 | `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 403 se for de outra pessoa (US-18) | Dono do aviso |
@@ -221,7 +221,7 @@ flowchart LR
 
 Fonte em PlantUML: [`05-deployment.puml`](../diagrams/05-deployment.puml).
 
-Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. Em local e no CI, a web é servida em HTTP na porta 3000. No servidor de demo fica atrás de um proxy reverso com TLS (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), com deploy automático da `main` (EN-03.1 e EN-03.2, em review); o proxy ainda não aparece no diagrama.
+Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. Em local e no CI, a web é servida em HTTP na porta 3000. No servidor de demo fica atrás de um proxy reverso com TLS, o Caddy (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), com deploy automático da `main` (EN-03); o proxy ainda não aparece no diagrama ([deploy](../sprint-b/deploy.md)).
 
 | Container | Imagem / origem | Ambiente | Configuração e segredos |
 |---|---|---|---|
@@ -248,7 +248,7 @@ Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são ace
 | Base de dados em baixo | Nada que grave dados | `GET /health` responde 503 e a web mostra uma página de erro |
 | Servidor de email em baixo | Tudo. O aviso fica na aplicação (US-18) e o email volta a ser tentado | O membro vê o aviso na aplicação; o email chega mais tarde |
 
-A demonstração reproduzível destas falhas é a EN-08 (`docs/sprint-b/modo-degradado.md`, em review); a do Sprint C, com mais falhas, é a EN-19.
+A demonstração reproduzível destas falhas é a EN-08 (`docs/sprint-b/modo-degradado.md`); a do Sprint C, com mais falhas, é a EN-19.
 
 ## O que mudou no Sprint B
 

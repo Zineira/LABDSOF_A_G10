@@ -341,6 +341,168 @@ export async function listFoundItems(
   return res.json();
 }
 
+/** A perda como o vigilante a vê no balcão. `owner` fica `null` até a perda ter dono. */
+export type DeskLostReport = {
+  id: string;
+  description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: string; to: string } | null;
+  location: string | null;
+  timeDescription: string | null;
+  details: string | null;
+  createdAt: string;
+  owner: { name: string } | null;
+};
+
+/** A posse aprovada de um objeto, à espera da entrega (US-24). */
+export type DeskApproval = {
+  id: string;
+  caseCode: string | null;
+  withoutNotice: boolean;
+  identityCheck: IdentityCheck | null;
+  createdAt: string;
+};
+
+/**
+ * O caso aberto no balcão (US-20). Sem aviso, não tem código, sugestão nem perda.
+ * `approval` é a posse aprovada do objeto, se houver, para registar a entrega.
+ */
+export type DeskCase = {
+  caseCode: string | null;
+  suggestionId: string | null;
+  withoutNotice: boolean;
+  lostReport: DeskLostReport | null;
+  foundItem: FoundItem & { version: number };
+  questions: string[];
+  approval: DeskApproval | null;
+};
+
+/** O caso, `"not-found"` se não existir, ou `"forbidden"` se quem pede não for vigilante. */
+export type DeskCaseResult = DeskCase | "not-found" | "forbidden";
+
+async function readCase(res: Response): Promise<DeskCaseResult> {
+  if (res.status === 403) {
+    return "forbidden";
+  }
+  if (res.status === 404 || res.status === 400) {
+    return "not-found";
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Abre o caso pelo código que vem no aviso (US-20). */
+export async function getCase(caseCode: string): Promise<DeskCaseResult> {
+  const res = await apiFetch(`/cases/${encodeURIComponent(caseCode)}`, {
+    cache: "no-store",
+  });
+  return readCase(res);
+}
+
+/** Abre o caso sem aviso, a partir de um objeto do inventário (US-20). */
+export async function getCaseWithoutNotice(
+  foundItemId: string,
+): Promise<DeskCaseResult> {
+  const res = await apiFetch(
+    `/cases/without-notice/${encodeURIComponent(foundItemId)}`,
+    { cache: "no-store" },
+  );
+  return readCase(res);
+}
+
+/** Como o vigilante confirmou a identidade (US-21): só o tipo, nunca o número. */
+export type IdentityCheck = "ISEP_CARD" | "ID_DOCUMENT" | "OTHER";
+
+/** A decisão sobre a posse (US-21): com aviso, o código do caso; sem aviso, o objeto. */
+export type DeskDecision = {
+  caseCode?: string;
+  foundItemId?: string;
+  result: "APPROVED" | "REJECTED";
+  identityCheck?: IdentityCheck;
+  rejectionReason?: string;
+};
+
+export type DeskConfirmation = {
+  id: string;
+  foundItemId: string;
+  lostReportId: string | null;
+  suggestionId: string | null;
+  caseCode: string | null;
+  withoutNotice: boolean;
+  status: "APPROVED" | "REJECTED" | "HANDED_OVER";
+  rejectionReason: string | null;
+  identityCheck: IdentityCheck | null;
+  createdAt: string;
+  handedOverAt: string | null;
+};
+
+/**
+ * Regista a decisão sobre a posse (US-21). Se a api a recusar, devolve a mensagem
+ * para o vigilante.
+ */
+export async function decideOwnership(
+  decision: DeskDecision,
+): Promise<DeskConfirmation | { error: string }> {
+  const res = await apiFetch("/desk-confirmations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(decision),
+  });
+  if (res.status === 409) {
+    return {
+      error:
+        "O objeto já não está em custódia: entretanto foi registada outra decisão. Recarrega o caso.",
+    };
+  }
+  if (res.status === 404) {
+    return { error: "Este caso ou este objeto já não existe." };
+  }
+  if (res.status === 403) {
+    return { error: "Só os vigilantes da portaria podem decidir a posse." };
+  }
+  if (res.status === 400) {
+    const body = await res.json().catch(() => ({}));
+    const message = Array.isArray(body.message) ? body.message[0] : body.message;
+    return { error: message ?? "Verifica a decisão." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/**
+ * Regista a entrega de uma posse aprovada (US-24). Se a api a recusar, devolve a
+ * mensagem para o vigilante.
+ */
+export async function registerHandover(
+  confirmationId: string,
+): Promise<DeskConfirmation | { error: string }> {
+  const res = await apiFetch(
+    `/desk-confirmations/${encodeURIComponent(confirmationId)}/handover`,
+    { method: "POST" },
+  );
+  if (res.status === 409) {
+    return {
+      error:
+        "A entrega já foi registada, ou a posse já não está aprovada. Recarrega o caso.",
+    };
+  }
+  if (res.status === 404 || res.status === 400) {
+    return { error: "Esta posse aprovada já não existe. Recarrega o caso." };
+  }
+  if (res.status === 403) {
+    return { error: "Só os vigilantes da portaria podem registar entregas." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function getFoundItem(id: string): Promise<FoundItem | null> {
   const res = await apiFetch(`/found-items/${encodeURIComponent(id)}`);
   if (res.status === 404 || res.status === 400 || res.status === 403) {
