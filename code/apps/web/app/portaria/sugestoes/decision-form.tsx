@@ -4,25 +4,12 @@ import { useActionState } from "react";
 import { type DecisionState, decide } from "./actions";
 
 // US-14: validar avisa o dono com o código do caso; rejeitar não avisa ninguém.
+// O resultado aparece no topo da página (DecisionResult), que volta a carregar a lista.
 export function DecisionForm({ id }: { id: string }) {
   const [state, action, pending] = useActionState<DecisionState, FormData>(
     decide,
     {},
   );
-
-  if (state.caseCode) {
-    return (
-      <p role="status">
-        Validada. O dono vai ser avisado com o código do caso{" "}
-        <strong className="custody-code">{state.caseCode}</strong>.
-      </p>
-    );
-  }
-  if (state.rejected) {
-    return (
-      <p role="status">Marcada como «não corresponde». Ninguém é avisado.</p>
-    );
-  }
 
   return (
     <form action={action} className="decision">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { listMatchSuggestions } from "@/lib/api";
 import { DecisionForm } from "./decision-form";
 
@@ -8,14 +9,60 @@ const dateTime = (value: string) =>
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 
+// O mesmo formato que a api gera (suggestions/case-code.ts): só um código válido aparece.
+const CASE_CODE = /^CASO-[A-HJKMNP-Z2-9]{6}$/;
+
+/** A confirmação da última decisão, que a ação põe no endereço (#226). */
+function DecisionResult({
+  validated,
+  rejected,
+}: {
+  validated?: string;
+  rejected: boolean;
+}) {
+  if (validated && CASE_CODE.test(validated)) {
+    return (
+      <div role="status" className="case-result">
+        <p>
+          Sugestão validada. O dono vai ser avisado com o código do caso{" "}
+          <strong className="custody-code">{validated}</strong>, que mostra no
+          balcão.
+        </p>
+        <div className="actions">
+          <Link href={`/portaria/balcao?code=${validated}`}>
+            Abrir o caso no balcão
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (rejected) {
+    return (
+      <p role="status" className="case-result">
+        Sugestão marcada como «não corresponde». Ninguém é avisado.
+      </p>
+    );
+  }
+  return null;
+}
+
 // US-12.2 e US-14: a fila de possíveis correspondências. O vigilante decide;
 // o dono só é avisado depois de uma validação, e nunca vê o objeto (FB-01).
-export default async function SuggestionsPage() {
+export default async function SuggestionsPage({
+  searchParams,
+}: PageProps<"/portaria/sugestoes">) {
+  const { validada, rejeitada } = await searchParams;
   const suggestions = await listMatchSuggestions();
 
   return (
     <main className="page page-width">
       <h1 className="page-title">Possíveis correspondências</h1>
+      {suggestions !== null && (
+        <DecisionResult
+          validated={typeof validada === "string" ? validada : undefined}
+          rejected={rejeitada === "1"}
+        />
+      )}
       {suggestions === null ? (
         <p>Só os vigilantes da portaria veem as sugestões.</p>
       ) : suggestions.length === 0 ? (
