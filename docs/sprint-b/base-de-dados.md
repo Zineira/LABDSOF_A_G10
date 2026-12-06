@@ -1,6 +1,6 @@
 # Base de dados: convenções do Sprint B
 
-**Estado:** Aceite · **Responsável:** Nuno Oliveira (F2) · **Última revisão:** 2026-12-03
+**Estado:** Aceite · **Responsável:** Nuno Oliveira (F2) · **Última revisão:** 2026-12-05
 
 Regras para cada fatia criar as suas tabelas sem esperar pelas outras (EN-13, #137). A decisão está no [ADR-004](../adr/ADR-004-base-de-dados.md) e os agregados e estados no [modelo de domínio](../sprint-a/04-domain-model.md).
 
@@ -44,6 +44,34 @@ Dentro da mesma fatia pode haver relações do Prisma (por exemplo, `FoundItem` 
 5. Dados de referência que têm de existir em todos os ambientes (locais de entrega, categorias) entram por migração, com `ON CONFLICT DO NOTHING`. Dados de demonstração vão para o seed da jornada (EN-16, #140).
 
 As migrações correm no CI (`prisma migrate deploy`, antes dos testes e2e) e no `docker compose`, no serviço `migrate`, antes de a api arrancar.
+
+## Seed da jornada
+
+O seed da jornada (EN-16, #140) põe a jornada a meio, para desenvolvimento e para a demo. Corre-se à mão, depois das migrações:
+
+```sh
+pnpm --filter api seed                                   # fora do Docker, com o code/.env
+docker compose run --rm migrate pnpm --filter api seed   # com o docker compose
+```
+
+Deixa, além dos utilizadores de teste e dos balcões, que já vêm das migrações:
+
+| Passo | Fatia | Dados |
+|---|---|---|
+| 1 | F1 | Duas perdas abertas da Marta (`membro@lostfound.local`): uma garrafa azul e umas chaves |
+| 2 | F2 | Dois objetos em custódia, registados pela Rosa (`vigilante@lostfound.local`): `OBJ-DEMG7A` (garrafa, Portaria H) e `OBJ-DEMK3C` (chaves, Bloco B) |
+| 3 | F4 | Uma sugestão por decidir (garrafa) e uma validada com o código do caso `CASO-DEMQ7K` (chaves), mais o `SuggestionValidated` dessa validação no outbox |
+
+A api publica o evento do outbox como numa validação a sério: a perda das chaves passa a «possível correspondência» e a Marta recebe o aviso, com o email no Mailpit. Para isso a api e o RabbitMQ têm de estar a correr.
+
+Regras:
+
+- Um ficheiro SQL por fatia em `apps/api/prisma/seed/`, com o número do passo da jornada (`01-f1-perdas.sql`, `02-f2-portaria.sql`, ...). O `seed.mjs` corre-os por essa ordem, numa só transação.
+- Quem cria tabelas acrescenta os dados da sua história no ficheiro da sua fatia (Definition of Done).
+- Só dados sintéticos, IDs fixos e `ON CONFLICT DO NOTHING`: pode correr várias vezes e não duplica nada.
+- Nunca corre sozinho: não está nas migrações, no deploy nem no CI, e recusa com `NODE_ENV=production`.
+
+Limitação (proposta para quando entrar a EN-14, #221): o seed só escreve no schema `cases`. A projeção do worker não conhece estas perdas nem estes objetos, por isso uma perda ou um objeto novo não é comparado com eles.
 
 ## SQL à mão
 
