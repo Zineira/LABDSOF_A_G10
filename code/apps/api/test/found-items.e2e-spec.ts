@@ -165,6 +165,8 @@ describe('Found items (e2e)', () => {
   describe('inventory (US-26)', () => {
     // Um sítio só deste teste, para não apanhar objetos de outros testes.
     const place = `Sala ${Date.now()}`;
+    // Outro sítio, para o objeto de julho não entrar nos outros testes.
+    const summer = `Bar ${Date.now()}`;
     const items: Record<string, { id: string; custodyCode: string }> = {};
 
     const list = (
@@ -191,6 +193,12 @@ describe('Found items (e2e)', () => {
         category: 'carregadores',
         foundAt: '2026-11-20T15:00:00.000Z',
         dropOffPointId: 'portaria-h',
+      });
+      // 23:30 UTC a 14/07 já é 15/07 em Lisboa (verão, UTC+1).
+      await add('umbrella', {
+        category: 'guarda-chuvas',
+        location: summer,
+        foundAt: '2026-07-14T23:30:00.000Z',
       });
       await add('bottle', {
         category: 'garrafas',
@@ -242,6 +250,20 @@ describe('Found items (e2e)', () => {
     ])('filters by %s', async (_case, query, expected) => {
       const res = await list({ location: place, ...query }).expect(200);
       expect(ids(res)).toEqual(expected.map((name) => items[name].id).sort());
+    });
+
+    it('uses the Lisbon day in summer too (UTC+1)', async () => {
+      const day = await list({
+        location: summer,
+        from: '2026-07-15',
+        to: '2026-07-15',
+      }).expect(200);
+      expect(ids(day)).toEqual([items.umbrella.id]);
+      const dayBefore = await list({
+        location: summer,
+        to: '2026-07-14',
+      }).expect(200);
+      expect(ids(dayBefore)).toEqual([]);
     });
 
     it('searches by the custody code, whole or just the start, in any case', async () => {

@@ -42,8 +42,14 @@ export function FoundItemForm({ categories, dropOffPoints }: Props) {
           rows={3}
           maxLength={500}
           required
+          aria-describedby="description-note"
           placeholder="Por exemplo: carregador branco de portátil"
         />
+        <p id="description-note" className="muted">
+          A descrição é pública: vai para a correspondência com a IA. Escreve só
+          o que se vê do objeto. Marcas, conteúdo e nomes vão nos campos
+          privados.
+        </p>
 
         <p id="private-note" className="muted">
           Os três campos seguintes são privados: só os vigilantes os veem.
