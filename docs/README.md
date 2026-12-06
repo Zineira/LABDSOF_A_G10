@@ -38,7 +38,7 @@ Estado a 2026-12-06, dia da review do Sprint B. O que ficou por fazer está no d
 | Entregável | Onde | Estado |
 |---|---|---|
 | 1. Functional client application | `code/apps/web` (Next.js); como correr em [getting-started.md](getting-started.md) | Feito |
-| 2. Authentication and authorization | Login simulado com papéis de membro, vigilante e administrador ([ADR-007](adr/ADR-007-autenticacao.md), US-01); todos os endpoints exigem sessão e os do vigilante exigem o papel. Riscos em [12](sprint-a/12-security-and-privacy.md) (T-11) | Feito; a revisão dos endpoints por papel (US-02) passa para o Sprint C |
+| 2. Authentication and authorization | Login simulado com papéis de membro, vigilante e administrador ([ADR-007](adr/ADR-007-autenticacao.md), US-01); todos os endpoints exigem sessão e os do vigilante exigem o papel. Riscos em [12](sprint-a/12-security-and-privacy.md) (T-11) | Feito; os testes de permissões por papel nos endpoints sensíveis correm no CI (US-02, #262) |
 | 3. Persistent data storage | PostgreSQL com o schema `cases` da api e o `matching` do worker, cada um com o seu utilizador ([ADR-004](adr/ADR-004-base-de-dados.md), [base-de-dados.md](sprint-b/base-de-dados.md)) | Feito |
 | 4. Documented API contracts | OpenAPI da api e do worker e JSON Schema dos eventos em [`code/contracts/`](../code/contracts/README.md), verificados por testes de contrato no CI | Feito |
 | 5. At least two backend components | api e worker ([05](sprint-a/05-architecture-and-technology.md), [ADR-002](adr/ADR-002-fronteiras-do-backend.md)) | Feito |
@@ -50,7 +50,7 @@ Estado a 2026-12-06, dia da review do Sprint B. O que ficou por fazer está no d
 | 11. CI/CD pipeline | [`ci.yml`](../.github/workflows/ci.yml) (audit, lint, build, testes, imagens) e [`deploy.yml`](../.github/workflows/deploy.yml) (deploy automático com smoke test e rollback): [deploy.md](sprint-b/deploy.md), [ADR-008](adr/ADR-008-deployment-e-ci-cd.md) | Feito |
 | 12. Structured logging, health checks, and initial metrics | Logs em JSON com correlation ID, `/health` e `/metrics` na api e no worker ([observabilidade.md](sprint-b/observabilidade.md)) | Feito; sem dashboard (Sprint C) |
 | 13. Demonstration of at least one failure condition | Modelo em baixo e email em baixo ([modo-degradado.md](sprint-b/modo-degradado.md)); catálogo de espaços em baixo, com o simulador ([espacos.md](sprint-b/espacos.md)); backups com reposição testada ([backup.md](sprint-b/backup.md)) | Feito |
-| 14. Updated backlog and architecture documentation | [09](sprint-a/09-product-backlog.md) (secção «Resultado do Sprint B»), [05](sprint-a/05-architecture-and-technology.md) (secção «O que mudou no Sprint B») e os [ADRs](adr/README.md) | Em review (SB-02, #222) |
+| 14. Updated backlog and architecture documentation | [09](sprint-a/09-product-backlog.md) (secção «Resultado do Sprint B»), [05](sprint-a/05-architecture-and-technology.md) (secção «O que mudou no Sprint B») e os [ADRs](adr/README.md) | Feito (SB-02, #222) |
 
 ## Regras
 
