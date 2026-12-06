@@ -1,6 +1,6 @@
 # Modelo de domínio
 
-**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-04
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-05
 
 O modelo descreve os conceitos do Lost&Found e as regras que os ligam. Segue o fluxo principal do [backlog](09-product-backlog.md) depois da decisão do FB-01 ([investor-feedback.md](../feedback/investor-feedback.md)):
 
@@ -266,7 +266,7 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 
 11. Só se entrega um objeto depois de uma `DeskConfirmation` aprovada, com perguntas sobre os detalhes privados e identidade confirmada. Com aviso, a entrega exige o código do caso; sem aviso, o vigilante abre o caso a partir do inventário e a entrega fica registada como «sem aviso» (US-20, US-24).
 12. Rejeitar exige motivo, e o objeto continua em custódia.
-13. Um objeto só pode ter uma confirmação aprovada. Na entrega: o objeto passa a `HANDED_OVER`, a perda a `RESOLVED` e as outras sugestões desse objeto a `OBSOLETE`.
+13. Um objeto só pode ter uma confirmação aprovada. Na entrega: o objeto passa a `HANDED_OVER`, a perda a `RESOLVED` e as outras sugestões desse objeto e dessa perda a `OBSOLETE`.
 14. Ver detalhes privados, consultar um registo de perda, confirmar ou rejeitar a posse, entregar e pedir detalhes geram sempre um `AuditEntry` (US-03, T-09).
 
 **Retenção**

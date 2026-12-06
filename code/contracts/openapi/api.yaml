@@ -284,7 +284,7 @@ components:
       required: [id, status, score, lostReport, foundItem, createdAt]
       properties:
         id: { type: string, format: uuid }
-        status: { enum: [PROPOSED, VALIDATED, REJECTED, OBSOLETE] }
+        status: { enum: [PROPOSED, VALIDATED, REJECTED, OBSOLETE, CONFIRMED] }
         score:
           type: object
           required: [value, origin, version, explanation]
@@ -333,18 +333,78 @@ components:
       additionalProperties: false
     # --- Balcão (F3), segundo docs/sprint-b/balcao.md ---
     Case:
-      description: O caso aberto no balcão (US-20). Inclui os detalhes privados, que só o vigilante vê.
+      description: |
+        O caso aberto no balcão (US-20). Inclui os detalhes privados, que só o vigilante vê.
+        Com aviso, vem do código do caso. Sem aviso, vem de um objeto do inventário e não tem
+        código, sugestão nem perda.
       type: object
-      required: [caseCode, suggestionId, lostReport, foundItem, questions]
+      required: [caseCode, suggestionId, withoutNotice, lostReport, foundItem, questions, approval]
       properties:
-        caseCode: { type: string }
-        suggestionId: { type: string, format: uuid }
-        lostReport: { $ref: '#/components/schemas/MyLostReport' }
+        caseCode: { type: [string, 'null'] }
+        suggestionId: { type: [string, 'null'], format: uuid }
+        withoutNotice: { type: boolean }
+        lostReport:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/DeskLostReport'
         foundItem: { $ref: '#/components/schemas/FoundItem' }
         questions:
-          description: Uma pergunta fixa por campo dos detalhes privados. Não usam o modelo.
+          description: Uma pergunta fixa por detalhe privado preenchido, ou uma genérica. Não usam o modelo.
+          type: array
+          minItems: 1
+          items: { type: string }
+        approval:
+          description: A posse aprovada deste objeto, à espera da entrega (US-24). Vazio antes da aprovação e depois da entrega.
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/DeskApproval'
+      additionalProperties: false
+    DeskLostReport:
+      description: A perda como o vigilante a vê no balcão, com o nome do dono (regra 6 do doc 04).
+      type: object
+      required: [id, description, locations, approximateLocation, lostBetween, location, timeDescription, details, createdAt, owner]
+      properties:
+        id: { type: string, format: uuid }
+        description: { type: string }
+        locations:
+          description: Do formulário (US-31). Vazio nas perdas do assistente, que guardam o local em `location`.
           type: array
           items: { type: string }
+        approximateLocation: { type: boolean }
+        lostBetween:
+          description: Do formulário (US-31). Vazio nas perdas do assistente, que guardam a hora em `timeDescription`.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [from, to]
+              properties:
+                from: { type: string, format: date-time }
+                to: { type: string, format: date-time }
+              additionalProperties: false
+        location: { type: [string, 'null'] }
+        timeDescription: { type: [string, 'null'] }
+        details: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        owner:
+          description: Vazio enquanto a perda não tiver dono (US-01, F1).
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [name]
+              properties:
+                name: { type: string }
+              additionalProperties: false
+      additionalProperties: false
+    DeskApproval:
+      type: object
+      required: [id, caseCode, withoutNotice, identityCheck, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        caseCode: { type: [string, 'null'] }
+        withoutNotice: { type: boolean }
+        identityCheck: { enum: [ISEP_CARD, ID_DOCUMENT, OTHER, null] }
+        createdAt: { type: string, format: date-time }
+      additionalProperties: false
     CreateDeskConfirmation:
       description: Com aviso, vem o `caseCode`. Sem aviso, vem o `foundItemId` e, se existir, o `lostReportId`.
       type: object
@@ -376,6 +436,7 @@ components:
         identityCheck: { enum: [ISEP_CARD, ID_DOCUMENT, OTHER, null] }
         handedOverAt: { type: [string, 'null'], format: date-time }
         createdAt: { type: string, format: date-time }
+      additionalProperties: false
     # --- Notificações (F5) ---
     Notification:
       description: O mesmo assunto e texto do email, sem o estado do envio (US-18).
@@ -656,7 +717,7 @@ paths:
       operationId: openCase
       summary: Abre o caso pelo código do aviso (US-20)
       x-slice: F3
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       parameters:
         - $ref: '#/components/parameters/CaseCode'
@@ -668,6 +729,28 @@ paths:
               schema: { $ref: '#/components/schemas/Case' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /cases/without-notice/{foundItemId}:
+    get:
+      tags: [Balcão]
+      operationId: openCaseWithoutNotice
+      summary: Abre o caso sem aviso, a partir de um objeto do inventário (US-20)
+      x-slice: F3
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - name: foundItemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: O caso, sem código, sugestão nem perda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Case' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /desk-confirmations:
     post:
       tags: [Balcão]
@@ -675,7 +758,7 @@ paths:
       summary: Regista a decisão sobre a posse (US-21)
       description: Publica `ClaimDecided`.
       x-slice: F3
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       requestBody:
         required: true
@@ -699,16 +782,17 @@ paths:
       summary: Regista a entrega e fecha o caso (US-24)
       description: Sem corpo. Muda o objeto, a perda, a sugestão e a confirmação numa só transação, e publica `ClaimDecided`.
       x-slice: F3
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       parameters:
         - $ref: '#/components/parameters/Id'
       responses:
-        '200':
+        '201':
           description: Entrega registada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DeskConfirmation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }

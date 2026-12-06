@@ -6,6 +6,7 @@ enum SuggestionStatus {
   VALIDATED // validada: o dono é avisado (US-17) e o caso tem código
   REJECTED // "não corresponde"; fica como dado para a avaliação (EV-02)
   OBSOLETE // a perda foi cancelada ou o objeto já não está em custódia (Sprint C)
+  CONFIRMED // a do caso, quando o objeto é entregue no balcão (US-24, balcao.md)
 
   @@schema("cases")
 }

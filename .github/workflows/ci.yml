@@ -51,6 +51,7 @@ jobs:
           - 8025:8025
     env:
       DATABASE_URL: postgresql://lostfound:ci-only-password@localhost:5432/lostfound
+      MATCHING_DB_PASSWORD: ci-only-worker-password
       RABBITMQ_URL: amqp://lostfound:ci-only-password@localhost:5672
       SMTP_URL: smtp://localhost:1025
       MAILPIT_URL: http://localhost:8025
@@ -71,6 +72,9 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm --filter api exec prisma migrate deploy
+      # Schema matching e utilizador do worker (EN-14).
+      - run: pnpm --filter worker exec prisma migrate deploy
+      - run: node apps/worker/prisma/grant-worker-role.mjs
       - run: pnpm test:e2e
 
   containers:
