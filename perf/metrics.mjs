@@ -6,7 +6,8 @@
 //   API_METRICS=http://... WORKER_METRICS=http://... node perf/metrics.mjs -- k6 run ...
 //
 // No fim escreve um resumo por serviço (CPU, memória, event loop, filas, tempo de cada
-// rota no servidor) e guarda-o em perf/results/<data>-metrics.json.
+// rota no servidor) e guarda-o em perf/results/<data>-metrics.json. Diz também quantas
+// leituras falharam, para um /metrics em baixo não passar por "filas a 0".
 
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -34,13 +35,25 @@ export function parse(text) {
   return samples;
 }
 
+/** As métricas de um serviço, ou `{ error }` se a leitura falhar. */
 async function scrape(url) {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
-    return res.ok ? parse(await res.text()) : null;
-  } catch {
-    return null;
+    if (!res.ok) return { error: `HTTP ${res.status}` };
+    return parse(await res.text());
+  } catch (error) {
+    return { error: error.cause?.code ?? error.name ?? String(error) };
   }
+}
+
+/** Quantas leituras correram bem e quantas falharam, com o motivo da primeira falha. */
+export function scrapeStats(snapshots) {
+  const failed = snapshots.filter((s) => !Array.isArray(s));
+  return {
+    total: snapshots.length,
+    failed: failed.length,
+    firstError: failed[0]?.error ?? null,
+  };
 }
 
 const sum = (samples, name, filter = () => true) =>
@@ -78,7 +91,7 @@ export function quantile(q, before, after, name, filter) {
 
 /** Resumo de um serviço entre a primeira e a última leitura. */
 export function summarize(snapshots, seconds) {
-  const ok = snapshots.filter(Boolean);
+  const ok = snapshots.filter(Array.isArray);
   if (ok.length < 2) return null;
   const [first, last] = [ok[0], ok.at(-1)];
   const delta = (name, filter) => sum(last, name, filter) - sum(first, name, filter);
@@ -133,12 +146,15 @@ export function summarize(snapshots, seconds) {
 
 const p95 = (ms) => (ms === null ? 'acima do último bucket' : `≤ ${ms} ms`);
 
-function print(name, summary) {
+function print(name, summary, scrapes) {
   if (!summary) {
-    console.log(`\n${name}: sem métricas (o /metrics não respondeu)`);
+    console.log(`\n${name}: sem métricas (o /metrics respondeu a ${scrapes.total - scrapes.failed} de ${scrapes.total} leituras: ${scrapes.firstError})`);
     return;
   }
   console.log(`\n${name}: CPU ${summary.cpuCores} núcleos · memória máx. ${summary.maxMemoryMb} MB · event loop p99 máx. ${summary.maxEventLoopP99Ms} ms`);
+  if (scrapes.failed) {
+    console.log(`  AVISO: ${scrapes.failed} de ${scrapes.total} leituras falharam (${scrapes.firstError}); os valores só contam as que correram bem`);
+  }
   if (summary.maxQueuedEvents !== null) {
     console.log(`  filas: máx. ${summary.maxQueuedEvents} à espera, ${summary.maxDeadLetterEvents ?? 0} na dead-letter`);
   }
@@ -189,9 +205,14 @@ async function main() {
     services: Object.fromEntries(
       Object.entries(snapshots).map(([name, list]) => [name, summarize(list, seconds)]),
     ),
+    scrapes: Object.fromEntries(
+      Object.entries(snapshots).map(([name, list]) => [name, scrapeStats(list)]),
+    ),
   };
   console.log(`\nMétricas dos serviços durante ${report.seconds} s:`);
-  for (const [name, summary] of Object.entries(report.services)) print(name, summary);
+  for (const [name, summary] of Object.entries(report.services)) {
+    print(name, summary, report.scrapes[name]);
+  }
 
   mkdirSync('perf/results', { recursive: true });
   // A hora do fim, como o k6, para os dois ficheiros do mesmo teste ficarem lado a lado.
@@ -204,6 +225,6 @@ async function main() {
 
 // Só corre quando é o script chamado, e não quando é importado. O pathToFileURL dá o
 // mesmo URL que o import.meta.url no Windows e com espaços ou acentos no caminho.
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }
