@@ -7,7 +7,12 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
-# O @prisma/config 7.10.1 fixa o effect numa versão com ReDoS (GHSA-7589-6fvf-x4pw).
-# Tirar quando o Prisma subir o effect para >=3.22.1.
 overrides:
+  # O @prisma/config 7.10.1 fixa o effect numa versão com ReDoS (GHSA-7589-6fvf-x4pw).
+  # Tirar quando o Prisma subir o effect para >=3.22.1.
   effect: ^3.22.1
+  # O minimatch 10.x e o 11.0.9 têm 3 alertas (GHSA-3924-r96c-gp9w, GHSA-c859-jr93-m5j4,
+  # GHSA-g3hv-75wg-m249). O @nestjs/cli fixa o 11.0.9 e o @typescript-eslint/typescript-estree
+  # 8.72 pede o ^10.2.2 (o 8.74 já pede o ^11.0.1). O 3.x não é afetado.
+  # Tirar quando os dois pedirem >=11.0.10.
+  'minimatch@>=10.0.0 <11.0.10': ^11.0.10
