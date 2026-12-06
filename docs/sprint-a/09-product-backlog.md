@@ -183,7 +183,7 @@ Como estudante que perdeu um objeto, quero dizer numa conversa o que perdi, onde
 - O assistente pergunta só o que falta: o objeto, o local (catálogo de espaços, US-30), a hora ou intervalo e os detalhes que o descrevem; uma frase pode preencher vários campos.
 - Os valores que o modelo extrai só são aceites se estiverem na mensagem da pessoa; antes de gravar, a pessoa vê e confirma o resumo do registo.
 - O assistente não tem acesso ao inventário e nunca diz se há correspondência.
-- Não pede detalhes privados nem dados pessoais, e a página avisa para não escrever números de documentos, de cartões nem dados de saúde.
+- Os detalhes que permitem reconhecer o objeto ficam como detalhes privados: servem para confirmar a posse no balcão, e a resposta nunca vai para o modelo (US-15). Não pede dados pessoais, e a página avisa para não escrever números de documentos, de cartões nem dados de saúde.
 - A conversa não é guardada; fica só o registo de perda. Ao gravar é publicado o evento `LostItemReported`.
 - Se o modelo estiver indisponível, o assistente continua com perguntas fixas e mostra que está sem IA.
 - O local pode ser incerto ou ter várias hipóteses («não sei bem onde», «na biblioteca ou na B201»), e fica registado como aproximado.
