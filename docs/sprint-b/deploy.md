@@ -116,18 +116,65 @@ sudo -u deploy sh /srv/lostfound/current/code/scripts/deploy/rollback.sh <commit
 
 O rollback usa as imagens já construídas, por isso demora segundos. Não desfaz migrações: dentro de um sprint, as migrações só acrescentam ([ADR-008](../adr/ADR-008-deployment-e-ci-cd.md)), e a versão anterior funciona com a base de dados atual. Se a versão já não estiver guardada, faz-se o deploy desse commit pelo workflow.
 
+Depois do rollback, confirmar que ficou bem:
+
+```sh
+tail -n 1 /srv/lostfound/releases.log                  # a última linha é o commit escolhido
+curl -s https://158-158-40-41.sslip.io/health          # {"status":"ok"}
+```
+
+e ver o estado dos serviços (ver [Operação](#operação)): todos `healthy`, menos os que terminam sozinhos (`migrate`, `migrate-worker`, `ollama-pull`).
+
 Depois do rollback, o próximo merge na `main` faz o deploy normal.
+
+**Ensaio do rollback:** por fazer. O rollback à mão ainda não foi corrido no servidor.
 
 ## Operação
 
-| Para… | Comando no servidor (como `deploy`, em `/srv/lostfound/current/code`) |
+Os comandos correm no servidor, na pasta da versão atual, como o utilizador `deploy`:
+
+```sh
+ssh azureuser@158.158.40.41
+cd /srv/lostfound/current/code
+alias dc='sudo -u deploy docker compose -f docker-compose.yml -f docker-compose.prod.yml'
+```
+
+No PC, na pasta `code/`, os mesmos comandos funcionam com `docker compose` no lugar de `dc`.
+
+| Para… | Comando |
 |---|---|
-| Ver o estado | `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` |
-| Ver os logs da api | `docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f api` |
+| Ver o estado | `dc ps` (cada serviço com healthcheck mostra `healthy` ou `unhealthy`) |
+| Ver os logs | `dc logs -f api worker` (ou outro serviço: `ollama`, `mailpit`, `rabbitmq`, `proxy`, `db-backup`) |
+| Seguir um pedido | `dc logs api worker \| grep <correlation ID>` |
 | Ver os emails enviados | `ssh -L 8025:localhost:8025 azureuser@158.158.40.41` e abrir http://localhost:8025 |
+| Ver as filas e as dead-letter queues | `ssh -L 15672:localhost:15672 azureuser@158.158.40.41` e abrir http://localhost:15672 |
 | Ver as versões | `cat /srv/lostfound/releases.log` |
+
+### Logs, métricas e dashboard
+
+| O quê | Onde | Detalhe |
+|---|---|---|
+| Logs | `dc logs <serviço>` | A api e o worker escrevem uma linha JSON por registo, com o `correlationId` ([observabilidade.md](observabilidade.md#logs)) |
+| Health checks | `curl -s localhost:3001/health` (api), `curl -s localhost:3002/health` (worker), https://158-158-40-41.sslip.io/health (web) | O Docker chama-os a cada 10 s; o `dc ps` mostra o resultado |
+| Métricas | `curl -s localhost:3001/metrics` (api), `curl -s localhost:3002/metrics` (worker) | Formato do Prometheus, só na própria máquina ([lista das métricas](observabilidade.md#métricas)) |
+| Dashboard | Ainda não existe | É a EN-10 (#69), no Sprint C. Até lá, as métricas leem-se com o `curl` |
+
+Para ver só uma métrica: `curl -s localhost:3001/metrics | grep event_broker_connected`.
+
+### Quando uma dependência falha
+
+O produto continua a funcionar sem o modelo, sem o email e sem o broker (NFR-03, [modo-degradado.md](modo-degradado.md)). O que se faz em cada caso:
+
+| Falha | Como se nota | O que o produto faz sozinho | O que o operador faz |
+|---|---|---|---|
+| **Modelo (Ollama)** | `curl -s localhost:3002/health` dá `"llm":"down"`. Métrica `llm_available` a 0 e `llm_requests_total` com `outcome="error"` ou `"timeout"`. No log do worker: `Extração sem modelo` ou `Pergunta dos detalhes sem modelo` | O assistente faz perguntas fixas e o registo chega ao fim. A correspondência pontua com regras e marca a sugestão como «sem IA». O worker continua `healthy` | `dc ps ollama` e `dc logs ollama`. Se estiver parado: `dc up -d ollama`. Se o modelo faltar (o `/health` continua `down` com o Ollama a correr): `dc run --rm ollama-pull`. Depois, aquecer o modelo (comando em [modo-degradado.md](modo-degradado.md#antes-de-começar)) |
+| **Email (Mailpit, SMTP)** | `dc ps mailpit` não mostra `healthy`. No log da api: `api.notifications: falhou SuggestionValidated …, vai para api.notifications.retry.N: MailError`. Métrica `events_consumed_total{queue="api.notifications",outcome="retry"}` a subir | O aviso fica na aplicação. O email volta a ser tentado depois de 5 s, 30 s e 2 min. Depois disso, o evento vai para a `api.notifications.dlq` | `dc logs mailpit` e `dc up -d mailpit`. Se `event_dead_letter_messages{queue="api.notifications"}` for maior que 0, esses emails já não saem sozinhos: ver o ponto em aberto 2 do [modo-degradado.md](modo-degradado.md#pontos-em-aberto) |
+| **Broker (RabbitMQ)** | `event_broker_connected` a 0 na api e no worker, e `outbox_pending_events` a subir na api. No log: `Sem ligação ao broker` e `Outbox: eventos em espera`. O `/health` da api continua `ok`, porque só depende da base de dados | A api continua a aceitar registos: os eventos ficam no outbox. A api e o worker tentam ligar-se outra vez (no máximo a cada 10 s). Quando o broker volta, o outbox publica o que ficou à espera (no log: `Outbox: a publicar outra vez`) | `dc ps rabbitmq` e `dc logs rabbitmq`. Se estiver parado: `dc up -d rabbitmq`. Confirmar que `event_broker_connected` volta a 1 e que `outbox_pending_events` desce para 0 |
+
+Para a base de dados, ver [backup.md](backup.md). Sem ela, o `/health` da api dá 503.
 
 ## Pontos em aberto
 
 1. O [diagrama de deployment](../diagrams/05-deployment.puml) ainda não mostra o proxy.
-2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](observabilidade.md) trata dos logs e das métricas).
+2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](observabilidade.md) trata dos logs e das métricas; o dashboard é a EN-10, #69).
+3. Ainda ninguém fez um deploy só com este guia, sem ajuda de quem o escreveu.
