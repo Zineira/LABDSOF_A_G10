@@ -1,8 +1,10 @@
 # Avaliação de oportunidade de IA responsável
 
-**Estado:** Concluído · **Responsável:** Henrique Dias · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Henrique Dias · **Última revisão:** 2026-12-06
 
 > A IA tem de responder a uma necessidade demonstrada (ver `../research/`), não apenas cumprir um requisito técnico. Conteúdo incerto gerado pela IA não pode ser apresentado como facto verificado.
+
+> Revisto no fim do Sprint B: o que foi construído e o que ficou para o Sprint C está em [Estado no fim do Sprint B](#estado-no-fim-do-sprint-b).
 
 Entregável 6 do Sprint A (secção 7.1.2 do enunciado). As histórias referidas estão em [09-product-backlog.md](09-product-backlog.md) e as ameaças (T-n) em [12-security-and-privacy.md](12-security-and-privacy.md). C1 é a [chamada com o Bloco B](../research/entrevista-c1-bloco-b.md), I1 o [inquérito aos estudantes](../research/README.md#inquéritos) e E-n a [evidência do problema](01-product-vision.md#evidência-do-problema).
 
@@ -128,18 +130,40 @@ Os critérios são propostas da equipa, a rever com os resultados da primeira ex
 
 | Limitação | Como é mostrada ao utilizador |
 |---|---|
-| O modelo do walking skeleton é pequeno (`qwen2.5:3b`) e corre no processador: no teste do ADR-001 levou 1 a 6 s por mensagem, encurtou horas («na segunda de manhã» passou a «manhã») e às vezes escreve em português do Brasil. Com vários utilizadores ao mesmo tempo, a latência ainda não foi medida (EV-06) | O resumo é sempre confirmado pela pessoa; acima do tempo limite, o assistente passa a perguntas fixas e avisa que está sem IA |
+| O modelo é pequeno (`qwen2.5:3b`) e corre no processador: encurta horas («na segunda de manhã» passou a «manhã») e às vezes escreve em português do Brasil. Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, longe dos 5 s do critério de latência; com vários utilizadores ainda não foi medido (EV-06, #223) | O resumo é sempre confirmado pela pessoa; acima do tempo limite, o assistente passa a perguntas fixas e avisa que está sem IA |
 | A IA não vê fotos; a pesquisa por semelhança de imagem está fora do âmbito | As fotos só servem ao vigilante, no balcão |
 | A explicação de uma sugestão é gerada e pode simplificar ou omitir diferenças | Apresentada como "possível correspondência" e só ao vigilante, que confirma com os detalhes privados |
 | O dataset é sintético; o desempenho com dados reais só se conhece depois do uso | As métricas do produto (sugestões rejeitadas e confirmadas, US-27) passam a medir a qualidade real |
 | Não sabemos se as pessoas preferem conversar a preencher um formulário | Os dois caminhos ficam disponíveis; o teste de usabilidade (EV-03) decide qual é o principal |
 
+## Estado no fim do Sprint B
+
+Revisto a 2026-12-06, face ao [workflow proposto](#workflow-proposto). A avaliação com o dataset (EV-02) é do Sprint C: até lá, os pesos, o ajuste do modelo e o limiar são provisórios.
+
+| Parte | Estado | Como ficou |
+|---|---|---|
+| Assistente de registo (US-05) | Feito | `qwen2.5:3b`, local, no Ollama. A pessoa confirma o resumo antes de gravar. Se o modelo exceder `OLLAMA_TIMEOUT_MS` (30 s), o assistente passa a perguntas fixas |
+| Extração de atributos (US-11) | Sprint C | Passou do Sprint B. A correspondência compara as descrições diretamente |
+| Escolha de candidatos (US-12.1) | Feito | Por regras, antes do modelo: a mesma categoria (ou uma delas em falta), datas que se tocam com uma folga de `MATCH_WINDOW_DAYS` (14 dias) e o mesmo edifício quando os dois lados o dizem com certeza. Um local aproximado, em texto livre ou em falta não exclui o candidato |
+| Pontuação (US-12.2, US-13) | Feito | As regras dão a pontuação de base (`rules-v1`): categoria 0,3, local 0,25, datas 0,2 e palavras em comum 0,25. O modelo dá uma opinião sobre o par (`same`, `maybe` ou `different`), que soma 0,2, não muda nada ou tira 0,2. **A IA ajusta as regras e não as substitui:** no teste com o AV-04, o modelo disse `different` a um par verdadeiro, e sozinho tirava-o da fila |
+| Fila do vigilante (US-12.2, US-14) | Feito | Cada par acima do limiar (`MATCH_SUGGESTION_THRESHOLD`, 0,5) vai para a fila, ordenada pela pontuação, com a explicação. Só uma sugestão por objeto pode ser validada, e só depois disso o dono é avisado |
+| Proteção do prompt e dos dados (US-15) | Feito | Para o modelo só vão os campos públicos da projeção, com emails, telefones, NIF, IBAN e números de documentos trocados por `[removido]`, e o texto vai entre `"""` como dados (T-05, T-06). Uma descrição com instruções para o modelo («ignora as instruções anteriores», «system:») é pontuada só pelas regras: no teste com o modelo real, uma destas subiu a pontuação de um par falso. A explicação do modelo só chega ao vigilante se for curta e não tiver dados pessoais; senão fica a das regras |
+| Fallback (US-13, EN-08) | Feito | Se o modelo falhar, exceder o tempo ou responder fora do esquema JSON, a pontuação fica só com as regras e a sugestão aparece como «sem IA». `MATCH_AI=off` desliga a IA na correspondência, para o [modo degradado](../sprint-b/modo-degradado.md) |
+| Proveniência | Feito | Cada pontuação guarda a origem (`AI` ou `RULES`) e a versão, que junta o prompt, o modelo e as regras, por exemplo `match-prompt-v1+qwen2.5:3b+rules-v1` |
+| Dataset (EV-01) | Feito | 150 perdas, 150 objetos, 100 pares verdadeiros (45 claros e 55 difíceis), 40 conversas e 20 casos adversos, gerados com semente fixa em `eval/dataset/` ([descrição](../sprint-b/dataset-avaliacao-ia.md)) |
+| Avaliação IA contra regras (EV-02) | Sprint C | Ainda não há Recall@3 nem precisão medidos, por isso ainda não se sabe se o modelo melhora as regras |
+
+**O que já se sabe antes da avaliação:**
+- **Latência.** Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e a sugestão apareceu 20 a 30 s depois do registo. O assistente não cumpre os 5 s; a correspondência cumpre os 60 s, sem carga. O modelo fica 30 minutos em memória depois do último pedido. A #223 trata do aquecimento e do que a interface diz enquanto espera.
+- **Pontuação de 100%.** Quando as regras já dão perto de 1 e o modelo diz `same`, a soma fica cortada em 1 e a fila mostra «100%», como se fosse certa. Está na #224, para o Sprint C.
+- **A espera não se vê.** Durante os 20 a 30 s, a fila diz que não há sugestões. Está na US-40 (#227).
+
 ## Decisões em aberto
 
 | Decisão | Opções | Onde fica |
 |---|---|---|
-| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), aceite pela equipa a 2026-11-01: modelo local no assistente. Usar o mesmo modelo na correspondência é uma hipótese a validar no EV-02, contra a baseline por regras |
-| Limiar de pontuação para sugerir | A fixar com os resultados da primeira avaliação | Relatório EV-02 |
-| Vários candidatos para a mesma perda ou o mesmo objeto | Mostrar ao vigilante só o melhor candidato, ou os 3 primeiros ordenados pela pontuação (como no Recall@3). Em qualquer caso, só é avisado o dono da sugestão que o vigilante validar, e nunca mais do que um por objeto | Relatório EV-02 e refinement da US-14 |
+| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), aceite pela equipa a 2026-11-01: modelo local no assistente. No Sprint B, o mesmo modelo também pontua a correspondência (ver [Estado no fim do Sprint B](#estado-no-fim-do-sprint-b)); se melhora a baseline decide-se no EV-02 por regras |
+| Limiar de pontuação para sugerir | Provisório no Sprint B: 0,5 (`MATCH_SUGGESTION_THRESHOLD`) | Fixa-se com os resultados do EV-02 |
+| Vários candidatos para a mesma perda ou o mesmo objeto | No Sprint B, todos os pares acima do limiar vão para a fila, ordenados pela pontuação, e só um por objeto pode ser validado. Falta decidir se o vigilante vê só os 3 primeiros (como no Recall@3). Em qualquer caso, só é avisado o dono da sugestão que o vigilante validar | Relatório EV-02 e refinement da US-14 |
 
 Já decidido: o aviso ao membro só sai depois de o vigilante validar a sugestão (US-14, US-17), para que um falso positivo não leve ninguém ao balcão sem razão. O custo é o aviso depender de o vigilante validar as sugestões a tempo da meta M3.
