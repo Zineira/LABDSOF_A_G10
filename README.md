@@ -4,7 +4,7 @@ Plataforma de achados e perdidos para o campus do ISEP: a IA sugere correspondê
 
 Projeto da UC **LABDSOF 2026/27** (Laboratório de Desenvolvimento de Software), ISEP · Turma A · Grupo 10
 
-> **Estado:** Sprint B, construir e operar o vertical slice do MVP (entrega a 6 de dezembro de 2026). O walking skeleton do Sprint A já liga web → API → base de dados e tem um assistente de conversa com um modelo de linguagem local.
+> **Estado:** fim do Sprint B (review a 6 de dezembro de 2026). A jornada principal corre de ponta a ponta: o membro regista a perda pelo assistente ou pelo formulário, o vigilante regista o objeto, a correspondência sugere o par (com IA ou por regras), o vigilante valida, o dono é avisado sem detalhes do objeto e a posse confirma-se no balcão antes da entrega. O que foi feito e o que passa para o Sprint C está no [backlog](docs/sprint-a/09-product-backlog.md); a correspondência com o enunciado está em [docs/](docs/README.md). Servidor de demonstração: <https://158-158-40-41.sslip.io>.
 
 ## Como correr
 
