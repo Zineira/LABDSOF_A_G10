@@ -38,7 +38,7 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | Integração externa | US-30 (e o fornecedor de email em US-17) |
 | Primeira versão da IA | US-05 (assistente), US-12 (pontuação com o modelo e explicação, US-12.2), US-15. A US-11 passa para o Sprint C |
 | Baseline ou fallback sem IA | US-13 (correspondência por regras) e perguntas fixas no assistente (US-05) |
-| Testes unitários, de integração e E2E | EV-10 e critérios de cada história (testes de integração e de contrato por história). A EN-09 (E2E da jornada) passa para o Sprint C, porque precisa do balcão completo |
+| Testes unitários, de integração e E2E | EV-10 e critérios de cada história (testes de integração e de contrato por história). A EN-09 (E2E da jornada) precisava do balcão completo e só entrou na `main` no dia da review (#241) |
 | CI/CD | EN-02, EN-03 |
 | Logs, health checks e métricas | EN-05, EN-06 |
 | Demonstração de uma falha | EN-08 |
