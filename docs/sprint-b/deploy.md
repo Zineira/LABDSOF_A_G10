@@ -11,7 +11,7 @@ Como a aplicação chega a um servidor acessível por HTTPS, como se configura e
 - **Servidor:** uma VM na Azure com o mesmo `docker compose` do desenvolvimento, mais o `docker-compose.prod.yml`.
 - **HTTPS (EN-03.2):** um proxy Caddy à frente da web. Pede o certificado à Let's Encrypt, renova-o e redireciona o HTTP para HTTPS. Com HTTPS, o cookie da sessão sai com `Secure` ([ADR-007](../adr/ADR-007-autenticacao.md)).
 - **Só o proxy fica exposto**, nas portas 80 e 443. A web, a api, o worker, a base de dados, o broker, o Mailpit e o Ollama só escutam na própria máquina. A firewall da Azure só deixa entrar as portas 22, 80 e 443.
-- **Deploy contínuo (EN-03.1):** quando o CI passa num push para a `main`, o workflow `Deploy` copia esse commit para o servidor, constrói as imagens, arranca tudo e faz um smoke test.
+- **Deploy contínuo (EN-03.1):** quando o CI passa num push para a `main`, o workflow `Deploy` copia esse commit para o servidor, constrói as imagens, arranca tudo e faz um smoke test. Um push só com documentação (`docs/`, ficheiros `.md` e modelos de issues) não corre o CI e, por isso, também não faz deploy.
 - **Imagens marcadas com o commit:** `lostfound-web:<commit>`, `lostfound-api:<commit>` e as outras. O servidor guarda as últimas 5 versões para o rollback.
 - **Volta sozinho atrás:** se a versão nova não ficar saudável, o script de deploy volta a pôr a anterior a correr e o workflow falha.
 - **Arranque automático:** os containers voltam a arrancar depois de uma falha ou de a VM reiniciar.
