@@ -7,7 +7,7 @@ Documentação do projeto Lost&Found (LABDSOF 2026/27).
 | Pasta | Conteúdo |
 |---|---|
 | [`sprint-a/`](sprint-a/) | Proposta de solução entregue no Sprint A: 01–10 seguem os itens pedidos no Moodle, 11–13 cobrem os restantes entregáveis do enunciado |
-| [`sprint-b/`](sprint-b/) | Documentos do Sprint B: reestimativa, base de dados, eventos, observabilidade, backup, desempenho, plano de testes e o funcionamento de cada fatia |
+| [`sprint-b/`](sprint-b/) | Trabalho de preparação do Sprint B, como a reestimativa dos itens |
 | [`governance/`](governance/) | Equipa, metodologia, DoR, DoD e convenções de Git |
 | [`research/`](research/) | Entrevistas, inquéritos, análise de concorrência e limitações |
 | [`adr/`](adr/) | Architecture Decision Records |
