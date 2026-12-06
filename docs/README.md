@@ -38,7 +38,7 @@ Estado a 2026-12-06, dia da review do Sprint B. O que ficou por fazer está no d
 | Entregável | Onde | Estado |
 |---|---|---|
 | 1. Functional client application | `code/apps/web` (Next.js); como correr em [getting-started.md](getting-started.md) | Feito |
-| 2. Authentication and authorization | Login simulado com papéis de membro, vigilante e administrador ([ADR-007](adr/ADR-007-autenticacao.md), US-01); todos os endpoints exigem sessão e os do vigilante exigem o papel. Riscos em [12](sprint-a/12-security-and-privacy.md) (T-11) | Feito; a revisão dos endpoints por papel (US-02) passa para o Sprint C |
+| 2. Authentication and authorization | Login simulado com papéis de membro, vigilante e administrador ([ADR-007](adr/ADR-007-autenticacao.md), US-01); todos os endpoints exigem sessão e os do vigilante exigem o papel. Riscos em [12](sprint-a/12-security-and-privacy.md) (T-11) | Feito; os testes de permissões por papel nos endpoints sensíveis correm no CI (US-02, #262) |
 | 3. Persistent data storage | PostgreSQL com o schema `cases` da api e o `matching` do worker, cada um com o seu utilizador ([ADR-004](adr/ADR-004-base-de-dados.md), [base-de-dados.md](sprint-b/base-de-dados.md)) | Feito |
 | 4. Documented API contracts | OpenAPI da api e do worker e JSON Schema dos eventos em [`code/contracts/`](../code/contracts/README.md), verificados por testes de contrato no CI | Feito |
 | 5. At least two backend components | api e worker ([05](sprint-a/05-architecture-and-technology.md), [ADR-002](adr/ADR-002-fronteiras-do-backend.md)) | Feito |
