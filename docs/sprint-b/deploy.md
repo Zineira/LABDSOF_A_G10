@@ -84,7 +84,7 @@ O `docker-compose.yml` é igual em todo o lado. O que muda está no `.env`:
 
 O `.env` do servidor está em `/srv/lostfound/shared/.env`, com permissões `600`. Não está no git, nem nos secrets do GitHub: o workflow não precisa de o ler.
 
-Quando um PR junta uma variável obrigatória ao `docker-compose.yml`, alguém com acesso ao servidor tem de a pôr neste `.env` antes do merge. Senão, o deploy dessa versão falha e o servidor fica na anterior. Aconteceu a 6/12 com o `MATCHING_DB_PASSWORD` (EN-14, #221).
+Quando um PR junta uma variável obrigatória ao `docker-compose.yml`, o autor pede ao Leonardo, que hoje é o único com acesso de administração ao servidor (utilizador `azureuser`), para a pôr neste `.env` antes do merge. O valor é gerado no servidor. Senão, o deploy dessa versão falha e o servidor fica na anterior. Aconteceu a 6/12 com o `MATCHING_DB_PASSWORD` (EN-14, #221).
 
 ### Segredos
 
