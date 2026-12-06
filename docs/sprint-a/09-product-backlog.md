@@ -1,6 +1,6 @@
 # Product backlog
 
-**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-04
+**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-06
 
 O backlog vivo está no GitHub Projects: [Backlog](https://github.com/users/Zineira/projects/3). Este documento resume os épicos, as histórias, a escala de estimativa e o plano de release. Cada história abaixo está escrita para poder ser copiada diretamente para uma issue.
 
@@ -172,6 +172,10 @@ Como membro da comunidade, quero ver e apagar os meus dados para controlar o que
 - Consigo exportar e apagar os meus registos que não estejam em confirmação no balcão.
 - Ao apagar, os dados pessoais são removidos ou anonimizados; os dados estatísticos mantêm-se.
 
+**US-39 · O vigilante entra diretamente na portaria · — · Should · C · F2** ([#232](https://github.com/Zineira/LABDSOF_A_G10/issues/232))
+Como vigilante, quero ir diretamente para o inventário ou para as sugestões quando entro, para não passar pela página de quem perdeu um objeto.
+- Depois do login, o vigilante e o administrador vão para a portaria e o membro para a página inicial; o logótipo leva cada papel à sua página inicial.
+
 ### EP-02 Registo de perdas
 
 **US-05 · Descrever ao assistente o que perdi · 5 · Must · B · F1**
@@ -200,6 +204,15 @@ Como quem perdeu um objeto e não quer ou não consegue usar o assistente, quero
 - Os mesmos campos e validações do registo pelo assistente, no cliente e na API, com mensagens acessíveis.
 - É a alternativa indicada quando o assistente está em baixo.
 - A hora e o local podem ser aproximados: aceita um intervalo («ontem à tarde») e um local incerto («não sei bem onde»).
+
+**US-35 · Abrir um registo de perda a partir de «As minhas perdas» · — · Should · C · F1** ([#228](https://github.com/Zineira/LABDSOF_A_G10/issues/228))
+Como quem perdeu um objeto, quero abrir cada registo da lista e registar outra perda a partir dela, para ver o que registei sem voltar ao início.
+- Cada registo abre a sua página, sem o identificador interno; a lista tem um botão para registar outra perda.
+
+**US-38 · Usar o site no telemóvel · — · Must · C · F1** ([#231](https://github.com/Zineira/LABDSOF_A_G10/issues/231))
+Como membro da comunidade, quero registar e acompanhar uma perda no telemóvel, porque é onde estou quando dou pela falta do objeto.
+- As páginas do membro funcionam a 375 px sem scroll horizontal, o cabeçalho cabe numa linha ou num menu e na página inicial vê-se logo que há assistente e formulário.
+- O NFR-05 passa a incluir ecrãs a partir de 375 px, e a EV-03 testa pelo menos uma tarefa no telemóvel.
 
 ### EP-03 Objetos encontrados e custódia
 
@@ -276,6 +289,11 @@ Como vigilante, quando uma descrição é demasiado vaga para distinguir objetos
 - Risco que fica: quem recebe o pedido pode deduzir que há algo parecido em custódia (T-19). Para o pedido não ser um sinal fiável, o vigilante também o pode enviar para registos vagos sem nenhuma correspondência.
 - Limite de pedidos por registo de perda; cada pedido fica registado na auditoria (US-03).
 
+**US-40 · Saber que as sugestões ainda estão a ser calculadas · — · Should · C · F4** ([#227](https://github.com/Zineira/LABDSOF_A_G10/issues/227))
+Como vigilante, quero saber que as sugestões de um objeto que acabei de registar ainda estão a ser calculadas, para não concluir que não há correspondência.
+- A página do objeto diz que a correspondência está a correr; a fila atualiza-se ou tem um botão para atualizar, e diz quando foi atualizada.
+- Sem worker, a página diz que as sugestões vão chegar mais tarde (modo degradado).
+
 ### EP-05 Notificações
 
 **US-17 · Notificar por email uma possível correspondência · 5 · Must · B · F5**
@@ -283,7 +301,7 @@ Como quem perdeu um objeto, quero ser avisado por email quando houver uma possí
 - Disparado de forma assíncrona pelo evento `SuggestionValidated`, depois de o vigilante validar a sugestão (US-14), nunca diretamente pelo `MatchSuggested`.
 - Retries com backoff; ao falhar sempre, a mensagem vai para uma dead-letter queue e fica visível nos logs.
 - Não envia duas vezes a mesma notificação (idempotência).
-- O email não contém detalhes do objeto: diz só que pode haver correspondência, onde e quando ir ao balcão, e tem um link para a aplicação. Inclui o código do caso, que a pessoa mostra no balcão (US-20). Avisa que a plataforma nunca pede passwords nem pagamentos.
+- O email não contém detalhes do objeto encontrado: diz que pode haver correspondência para a perda que a pessoa registou (a descrição dela numa linha, US-36), onde e quando ir ao balcão, e tem um link para essa perda. Inclui o código do caso, que a pessoa mostra no balcão (US-20). Avisa que a plataforma nunca pede passwords nem pagamentos.
 
 **US-18 · Centro de notificações na aplicação · 3 · Should · ~~C~~ B · F5**
 > Antecipada: feita no Sprint B pelo F5, com a US-17.
@@ -294,6 +312,12 @@ Como membro, quero ver as notificações na aplicação para não depender do em
 > Antecipada: feita no Sprint B pelo F5.
 
 Como membro, quero escolher como e quando sou notificado para não receber mensagens a mais.
+
+**US-36 · Saber a que perda se refere o aviso · — · Should · B · F5** ([#229](https://github.com/Zineira/LABDSOF_A_G10/issues/229))
+Como quem perdeu mais do que um objeto, quero que o aviso diga a que perda se refere, para saber o que ir buscar ao balcão.
+- O email e a notificação dizem a descrição da perda que a própria pessoa registou, numa linha até 80 caracteres, e nunca nada do objeto encontrado (NFR-02).
+- O link do email abre o registo dessa perda.
+> Feita no Sprint B (#233), depois do teste de integração de 2026-12-04.
 
 ### EP-06 Confirmação de posse no balcão
 
@@ -346,6 +370,10 @@ Como responsável da segurança do ISEP, quero ver a taxa de devolução e o tem
 **US-34 · Lembrete para completar o registo de um objeto · 2 · Could · C · F2**
 Como vigilante, quero ser avisado dos objetos em custódia a que falta o local ou os detalhes privados, para que todos possam ser confirmados no balcão.
 - Lista no inventário (US-26) os registos incompletos, com o que falta em cada um.
+
+**US-37 · Ver no inventário que o dono já foi avisado · — · Should · C · F2** ([#230](https://github.com/Zineira/LABDSOF_A_G10/issues/230))
+Como vigilante, quero ver no inventário que um objeto já tem uma sugestão validada e um dono avisado, para saber o que dizer se alguém vier perguntar por ele.
+- O inventário e a página do objeto mostram o dono avisado e o código do caso, com filtro; os dados vêm da F4 por API ou evento (regra 4 das fatias).
 
 ### EP-09 Participação e reconhecimento
 
@@ -428,36 +456,34 @@ Os números reais estão na secção seguinte. Depois da reestimativa, o Sprint 
 
 ## Resultado do Sprint B
 
-Estado no board a **2026-12-05**, véspera da review. Os itens em review têm PR aberto e devem fechar até dia 6; a tabela final fica fechada na review (SB-01).
+Estado no board a **2026-12-06**, dia da review. A tabela fica fechada na review (SB-01).
 
 | | Pontos | % dos 149 |
 |---|---|---|
-| Feito (Done) | 118 | 79% |
-| Em review (PR aberto) | 7 | 5% |
-| Por fechar até dia 6 (US-02, EN-12, EN-16) | 9 | 6% |
+| Feito (Done) | 128 | 86% |
+| Por fazer (US-02, EN-12) | 6 | 4% |
 | Passou para o Sprint C (US-11, US-08.2, EN-09, RS-01) | 15 | 10% |
 | **Planeado** | **149** | |
 | Antecipado do Sprint C e feito (US-18, US-19, EN-11) | 7 | |
 
-O plano reestimado tinha 145 pontos; os 4 a mais são os bugs encontrados ao testar a `main` a 2026-12-04 e corrigidos no sprint (#226, #234, #236). A EN-21 e a US-36 estão em review mas ainda não têm estimativa.
+O plano reestimado tinha 145 pontos; os 4 a mais são os bugs encontrados ao testar a `main` a 2026-12-04 e corrigidos no sprint (#226 no #238, #234 no #235, #236 no #237). A EN-21 e a US-36 também foram feitas no sprint, mas não têm estimativa e não contam nos pontos.
 
-**Velocidade:** 125 pontos feitos (118 do plano e 7 antecipados), 132 se os PRs em review entrarem até dia 6. É mais do que a hipótese de 102 do Sprint A, mas o plano reestimado não coube. Quase tudo entrou na `main` entre 1 e 5 de dezembro: o balcão (F3) dependia do trabalho das outras fatias e só pôde integrar no fim, e as outras fatias também abriram os PRs tarde. Por isso a velocidade é um teto e não um ritmo: o Sprint C planeia-se abaixo dela e com integração a meio do sprint.
+**Velocidade:** 135 pontos feitos (128 do plano e 7 antecipados). É mais do que a hipótese de 102 do Sprint A, mas o plano reestimado não coube. Quase tudo entrou na `main` entre 1 e 6 de dezembro: o balcão (F3) dependia do trabalho das outras fatias e só pôde integrar no fim, e as outras fatias também abriram os PRs tarde. Por isso a velocidade é um teto e não um ritmo: o Sprint C planeia-se abaixo dela e com integração a meio do sprint.
 
-**O que não fica feito no Sprint B.** Os itens marcados «Sprint C» já passaram para a iteração do Sprint C no board (2026-12-05); os outros fecham-se até dia 6 ou passam na review:
+**O que não fica feito no Sprint B.** Os itens marcados «Sprint C (passou)» já estão na iteração do Sprint C no board; os outros decidem-se na review:
 
 | Item | Pontos | Fatia | Proposta | Motivo |
 |---|---|---|---|---|
 | US-11 Extrair atributos | 5 | F4 | Sprint C (passou) | `Should`; o plano de release diz que sai primeiro. A correspondência não precisa dela |
 | US-08.2 Fotos do objeto | 3 | F2 | Sprint C (passou) | O inventário e o balcão funcionam sem fotos; o vigilante identifica o objeto pelo código de custódia |
-| EN-09 Testes E2E da jornada | 5 | F1 | Sprint C (passou) | Precisa do balcão (US-20, US-21, US-24), que só entra na `main` no fim do sprint. Passa a fazer parte da EV-12 |
-| US-02 Permissões por papel | 5 | F2 | Fechar até dia 6 ou Sprint C | O guard e o `@Roles` já existem e protegem os endpoints do vigilante; falta rever os endpoints sensíveis um a um e os testes por papel que a issue pede |
-| EN-12 Seed dos locais e categorias | 1 | F2 | Fechar até dia 6 | Os locais e as categorias já entram por uma migração da api, que corre ao arrancar; falta fechar a issue |
-| EN-16 Seed da jornada | 3 | F5 | Fechar até dia 6 | É preciso para a demo da review |
+| EN-09 Testes E2E da jornada | 5 | F1 | Sprint C (passou) | Precisava do balcão (US-20, US-21, US-24), que só entrou na `main` no fim do sprint. O teste da jornada completa está em review (#241) e passa a fazer parte da EV-12 |
+| US-02 Permissões por papel | 5 | F2 | Sprint C | O guard e o `@Roles` já existem e protegem os endpoints do vigilante; falta rever os endpoints sensíveis um a um e os testes por papel que a issue pede |
+| EN-12 Seed dos locais e categorias | 1 | F2 | Fechar na review | Os locais e as categorias já entram por uma migração da api, que corre ao arrancar; falta fechar a issue |
 | RS-01 2.ª chamada aos balcões | 2 | F1 | Sprint C (passou) | Depende da disponibilidade dos balcões; o resultado entra no FB-03 |
 
 Os itens sem pontos (SB-01 a SB-04) são as tarefas de fecho do sprint e fecham na review e na retrospetiva.
 
-**Impacto no Sprint C.** O Sprint C tem 103 pontos no Project (2026-12-05), dos quais 7 já estão feitos e 15 vieram do Sprint B. Com o que ainda pode passar (US-02, EN-12, EN-16: 9 pontos) e os bugs e histórias novos por estimar (#223 a #232), fica acima do que a equipa entregou no Sprint B com integração a tempo. Se não couber, saem primeiro as `Could` (US-10, US-16, US-29, US-34: 10 pontos) e depois as `Should` sem ligação à avaliação final (US-09, US-04).
+**Impacto no Sprint C.** O Sprint C tem 103 pontos no Project (2026-12-06), dos quais 7 já estão feitos e 15 vieram do Sprint B. Com o que ainda pode passar (US-02: 5 pontos), os bugs por estimar (#223 a #225) e as histórias novas US-35, US-37 a US-40 (#227, #228, #230 a #232), fica acima do que a equipa entregou no Sprint B com integração a tempo. Se não couber, saem primeiro as `Could` (US-10, US-16, US-29, US-34: 10 pontos) e depois as `Should` sem ligação à avaliação final (US-09, US-04).
 
 ## Critério de priorização
 

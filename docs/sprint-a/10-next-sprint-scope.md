@@ -1,8 +1,8 @@
 # Âmbito do Sprint B (1.º de desenvolvimento; Sprint 2 no enunciado)
 
-**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-04
+**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-06
 
-> **Fecho (2026-12-04).** Este é o plano feito no Sprint A. Na reestimativa de 2026-12-01 o sprint passou a 145 pontos ([estimativas.md](../sprint-b/estimativas.md)), com novos itens de integração (EN-12 a EN-16). O que foi feito, a velocidade e o que passa para o Sprint C estão em [Resultado do Sprint B](09-product-backlog.md#resultado-do-sprint-b).
+> **Fecho (2026-12-06).** Este é o plano feito no Sprint A. Na reestimativa de 2026-12-01 o sprint passou a 145 pontos ([estimativas.md](../sprint-b/estimativas.md)), com novos itens de integração (EN-12 a EN-16). O que foi feito, a velocidade e o que passa para o Sprint C estão em [Resultado do Sprint B](09-product-backlog.md#resultado-do-sprint-b).
 
 ## Objetivo do sprint
 
@@ -59,7 +59,7 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | **Pergunta a responder** | A pergunta da review do Sprint B (secção 7.2 do enunciado): o produto já entrega valor observável aos utilizadores, e a equipa consegue fazer o deploy, monitorizá-lo e operá-lo? A demo mostra o valor; os logs, as métricas (EN-05, EN-06) e a demo de falha (EN-08) mostram a operação |
 | **Demo** | A jornada principal de ponta a ponta no ambiente em produção: registar a perda pelo assistente, registar o objeto, validar a sugestão, receber o aviso, confirmar a posse e entregar. Depois, a mesma jornada com o modelo em baixo (EN-08), a correr por regras |
 | **Quem apresenta** | Cada responsável apresenta a sua fatia, pela ordem da jornada (F1, F2, F4, F5, F3). O Product Owner abre com o objetivo do sprint e fecha com o que passa para o Sprint C |
-| **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 145 planeados depois da reestimativa (velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
+| **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 149 planeados (145 da reestimativa e 4 dos bugs da integração; velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
 | **O que sai da review** | Backlog e âmbito do Sprint C revistos, e o feedback dos docentes registado em [investor-feedback.md](../feedback/investor-feedback.md) |
 
 ## Riscos

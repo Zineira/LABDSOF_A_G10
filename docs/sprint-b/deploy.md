@@ -77,7 +77,7 @@ O `docker-compose.yml` é igual em todo o lado. O que muda está no `.env`:
 |---|---|---|
 | `SITE_ADDRESS` | não existe | `158-158-40-41.sslip.io` (o nome do certificado) |
 | `APP_URL` | `http://localhost:3000` | `https://158-158-40-41.sslip.io` |
-| `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD`, `AUTH_SECRET` | os do `.env.example` | gerados no servidor com `openssl rand` |
+| `POSTGRES_PASSWORD`, `MATCHING_DB_PASSWORD`, `RABBITMQ_PASSWORD`, `AUTH_SECRET` | os do `.env.example` | gerados no servidor com `openssl rand` |
 | `BACKUP_DIR` | volume `db-backups` | `/srv/lostfound/backups` (só o root lê) |
 | `MOCK_LOGIN_ENABLED` | `true` | `true` (ver abaixo) |
 

@@ -1,6 +1,6 @@
 # ADR-008: Docker Compose e GitHub Actions
 
-**Estado:** Aceite (CI feito; deploy contínuo em review no fim do Sprint B, EN-03) · **Data:** 2026-10-31 · **Decidido por:** Equipa (walking skeleton, 30/10; estado fechado a 2026-11-01)
+**Estado:** Aceite (implementado no Sprint B: CI EN-02, deploy contínuo EN-03) · **Data:** 2026-10-31 · **Decidido por:** Equipa (walking skeleton, 30/10; estado fechado a 2026-11-01)
 
 ## Contexto
 

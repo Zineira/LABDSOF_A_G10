@@ -1,8 +1,8 @@
 # Arquitetura e tecnologia
 
-**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-04
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-06
 
-> Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. Revisto no fim do Sprint B (SB-02): o que já está na `main` deixou de ter a marca **Sprint B**; o que tem PR aberto a 2026-12-05 está marcado como **em review**, e o que fica para depois como **Sprint C**. O que mudou face ao desenho do Sprint A está em [O que mudou no Sprint B](#o-que-mudou-no-sprint-b).
+> Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. Revisto no fim do Sprint B (SB-02): o que já está na `main` deixou de ter a marca **Sprint B**; o que fica para depois está marcado como **Sprint C**. A 2026-12-06 já não há nada do Sprint B em review: os PRs do sprint entraram todos na `main`. O que mudou face ao desenho do Sprint A está em [O que mudou no Sprint B](#o-que-mudou-no-sprint-b).
 
 ## Contexto do sistema
 
@@ -25,7 +25,7 @@ flowchart LR
     system -- "identifica o utilizador e o papel" --> login
     system -- "obtém edifícios e salas" --> spaces
     system -- "conversa do assistente e comparação de descrições" --> llm
-    system -- "envia avisos sem detalhes do objeto" --> email
+    system -- "envia avisos sem detalhes do objeto encontrado" --> email
 ```
 
 | Elemento | Tipo | Papel |
@@ -35,7 +35,7 @@ flowchart LR
 | Administrador | Pessoa | Gere papéis, prazos de retenção e categorias. Consulta a auditoria |
 | Login simulado | Simulado | Identifica o utilizador e o papel, preparado para trocar pelo SSO do ISEP ([ADR-007](../adr/ADR-007-autenticacao.md)) |
 | Catálogo de espaços | Simulado | Lista de edifícios e salas, para normalizar o local. É a integração externa pedida em 6.5 ([ADR-006](../adr/ADR-006-integracao-externa.md)) |
-| Serviço de email | SMTP. Em desenvolvimento, no CI e na demo é o Mailpit (EN-15); em produção, um fornecedor real (referência nos [custos](07-operating-costs.md): Brevo, plano gratuito) | Envia os avisos ao membro, sem detalhes do objeto (US-17) |
+| Serviço de email | SMTP. Em desenvolvimento, no CI e na demo é o Mailpit (EN-15); em produção, um fornecedor real (referência nos [custos](07-operating-costs.md): Brevo, plano gratuito) | Envia os avisos ao membro, sem detalhes do objeto encontrado; o aviso diz a que perda se refere, numa linha até 80 caracteres (US-17, US-36) |
 | Modelo de linguagem | Local (container) | Corre na própria máquina, por isso nenhum texto sai do sistema ([ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md)) |
 
 Fonte em PlantUML: [`05-system-context.puml`](../diagrams/05-system-context.puml).
@@ -76,7 +76,7 @@ Fonte em PlantUML: [`05-containers.puml`](../diagrams/05-containers.puml).
 |---|---|---|---|
 | web | Páginas do membro (assistente, formulário, estado do registo), do vigilante (objetos, sugestões, confirmação no balcão) e do admin. Só o servidor Next.js chama a API; o browser nunca fala com ela | Nenhuns (o cookie de sessão é `HttpOnly`) | api |
 | api | Regras de negócio dos casos: registos de perda, objetos encontrados, pedidos de detalhes, confirmações no balcão e entregas, notificações, auditoria, login simulado e autorização por papel | Schema `cases`: utilizadores, perdas, objetos (com os detalhes privados), confirmações, notificações, auditoria | web, worker, PostgreSQL, RabbitMQ, catálogo de espaços |
-| worker | Conduz a conversa do assistente. Quando chega uma perda ou um objeto, atualiza a projeção, escolhe candidatos por regras, pontua-os com o modelo (ou só por regras, se o modelo falhar) e publica `MatchSuggested` | Schema `matching`: projeção só com os campos públicos (categoria, descrição, local, data), os candidatos e os eventos já processados. Liga-se com o utilizador `matching_worker`, que não tem acesso a `cases` (EN-14, em review). As sugestões publicadas ficam na api, onde o vigilante as valida | api, Ollama, RabbitMQ, PostgreSQL (só `matching`) |
+| worker | Conduz a conversa do assistente. Quando chega uma perda ou um objeto, atualiza a projeção, escolhe candidatos por regras, pontua-os com o modelo (ou só por regras, se o modelo falhar) e publica `MatchSuggested` | Schema `matching`: projeção só com os campos públicos (categoria, descrição, local, data), os candidatos e os eventos já processados. Liga-se com o utilizador `matching_worker`, que não tem acesso a `cases` (EN-14). As sugestões publicadas ficam na api, onde o vigilante as valida | api, Ollama, RabbitMQ, PostgreSQL (só `matching`) |
 | ollama | Corre o modelo de linguagem localmente | O modelo descarregado | worker |
 | PostgreSQL | Persistência, um schema por componente ([ADR-004](../adr/ADR-004-base-de-dados.md)) | | api, worker |
 | RabbitMQ | Entrega dos eventos entre a api e o worker ([ADR-005](../adr/ADR-005-comunicacao-assincrona.md)) | Filas e dead-letter | api, worker |
@@ -113,7 +113,7 @@ Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes
 
 O contrato completo, com os pedidos, as respostas e os erros de cada operação, está em [`code/contracts/openapi/api.yaml`](../../code/contracts/openapi/api.yaml) (EN-07). Esta tabela é o resumo.
 
-O que já está na `main` está marcado com ✓. O que tem PR aberto a 2026-12-05 diz «em review»; o resto é para o Sprint C.
+O que já está na `main` está marcado com ✓; o resto é para o Sprint C.
 
 | Método | Endpoint | Componente | Descrição | Quem pode chamar |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@ O que já está na `main` está marcado com ✓. O que tem PR aberto a 2026-12-0
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33, Sprint C) | Vigilante |
 | `POST` | `/desk-confirmations` ✓ | api | Regista a decisão sobre a posse: aprovada, com a forma como se confirmou a identidade, ou rejeitada, com motivo. As respostas às perguntas não se guardam. Com aviso, pelo código do caso; sem aviso, pelo objeto do inventário (US-21, [balcão](../sprint-b/balcao.md)) | Vigilante |
 | `POST` | `/desk-confirmations/:id/handover` ✓ | api | Regista a entrega da posse aprovada: quem entregou e quando. Na mesma transação, o objeto passa a «Entregue» e fecham-se as sugestões e a perda, pelos serviços das fatias donas (US-24, [balcão](../sprint-b/balcao.md)) | Vigilante |
-| `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email e sem detalhes do objeto (US-18) | Membro |
+| `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email: a perda a que se refere e nenhum detalhe do objeto encontrado (US-18, US-36) | Membro |
 | `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |
 | `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 403 se for de outra pessoa (US-18) | Dono do aviso |
 | `GET` | `/me/notification-preferences` ✓ | api | Como o próprio quer ser avisado: `{ email: true }` por email e na aplicação, `false` só na aplicação (US-19) | Membro |
@@ -207,15 +207,18 @@ flowchart LR
         mail["mailpit"]
         backup["db-backup"]
         migrate["migrate (corre e termina)"]
+        migrateWorker["migrate-worker (corre e termina)"]
         pull["ollama-pull (corre e termina)"]
     end
     web --> api --> db
     api --> worker --> ollama
+    worker -->|"só schema matching"| db
     api --> mq --> worker
     api --> spaces
     api --> mail
     backup -.-> db
     migrate -.-> db
+    migrateWorker -.-> db
     pull -.-> ollama
 ```
 
@@ -227,9 +230,9 @@ Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são ace
 |---|---|---|---|
 | web | Construída de `code/apps/web` | Compose (local e CI) | URL da API; corre como `node` |
 | api | Construída de `code/apps/api` | Compose (local e CI) | `DATABASE_URL`, `WORKER_URL`, `RABBITMQ_URL`, `SMTP_URL`, `SPACES_URL`; `MOCK_LOGIN_ENABLED` só em demonstração |
-| worker | Construída de `code/apps/worker` | Compose (local e CI, sem Ollama no CI) | `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_MS`, `RABBITMQ_URL`; `DATABASE_URL` com o utilizador `matching_worker` (EN-14, em review) |
+| worker | Construída de `code/apps/worker` | Compose (local e CI, sem Ollama no CI) | `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_MS`, `RABBITMQ_URL`; `DATABASE_URL` com o utilizador `matching_worker` (EN-14) |
 | migrate | Fase de build da imagem da api | Compose | `DATABASE_URL`; aplica as migrações de `cases` e termina |
-| migrate-worker | Fase de build da imagem do worker (EN-14, em review) | Compose | Aplica as migrações de `matching`, cria ou atualiza o utilizador `matching_worker` com `MATCHING_DB_PASSWORD` e termina |
+| migrate-worker | Fase de build da imagem do worker (EN-14) | Compose | Aplica as migrações de `matching`, cria ou atualiza o utilizador `matching_worker` com `MATCHING_DB_PASSWORD` e termina |
 | db | `postgres:18-alpine` | Compose | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` no `.env` (fora do git) |
 | ollama, ollama-pull | `ollama/ollama:0.40.12` | Compose (só local) | `OLLAMA_MODEL` |
 | rabbitmq | `rabbitmq:4.3.8-management-alpine` | Compose | Credenciais no `.env` |
@@ -260,5 +263,5 @@ A demonstração reproduzível destas falhas é a EN-08 (`docs/sprint-b/modo-deg
 | O email passa pelo Mailpit fora de produção | Testar e demonstrar avisos sem enviar emails reais, e desligá-lo na demo de falha | EN-15 |
 | Backup da base de dados no Compose | Antecipado do Sprint C, com reposição testada | EN-11 |
 | Contratos validados no CI: o OpenAPI com `x-status` por operação e testes que garantem que o que está implementado é o que está no contrato | As outras fatias integram contra o contrato; o CI falha se uma operação marcada como implementada não tiver teste ou não existir | EN-07 |
-| O balcão usa o dono e o estado da perda através de interfaces da F1 | O F3 não acede às tabelas do F1 (regra 4 das fatias) | EN-21, em review |
+| O balcão usa o dono e o estado da perda através de interfaces da F1 | O F3 não acede às tabelas do F1 (regra 4 das fatias) | EN-21 |
 

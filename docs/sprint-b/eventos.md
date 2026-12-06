@@ -1,6 +1,6 @@
 # Como publicar e consumir eventos
 
-**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-04
+**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-06
 
 Guia para as fatias que publicam ou consomem eventos. A decisão está no [ADR-005](../adr/ADR-005-comunicacao-assincrona.md); este documento diz como se usa o que foi construído na EN-04 (#63). Os campos de cada evento são definidos pela fatia que o publica (regra 2 das fatias, [backlog](../sprint-a/09-product-backlog.md)) e estão nos [contratos dos eventos](../../code/contracts/events/) (EN-07).
 

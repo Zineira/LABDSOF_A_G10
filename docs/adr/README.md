@@ -11,7 +11,7 @@ Cada decisão de arquitetura ou tecnologia importante fica registada num ficheir
 | [ADR-005](ADR-005-comunicacao-assincrona.md) | Eventos em RabbitMQ, com outbox e consumidores idempotentes | Aceite (implementado no Sprint B, EN-04) | 2026-10-31 |
 | [ADR-006](ADR-006-integracao-externa.md) | Simulador do catálogo de espaços do ISEP | Aceite (implementado no Sprint B, US-30) | 2026-10-31 |
 | [ADR-007](ADR-007-autenticacao.md) | Login simulado preparado para o SSO do ISEP | Aceite (implementado no Sprint B, US-01) | 2026-10-31 |
-| [ADR-008](ADR-008-deployment-e-ci-cd.md) | Docker Compose e GitHub Actions | Aceite (deploy contínuo em review, EN-03) | 2026-10-31 |
+| [ADR-008](ADR-008-deployment-e-ci-cd.md) | Docker Compose e GitHub Actions | Aceite (implementado no Sprint B: CI EN-02, deploy contínuo EN-03) | 2026-10-31 |
 | [ADR-009](ADR-009-sem-catalogo-e-confirmacao-no-balcao.md) | Membros sem acesso a objetos encontrados e confirmação no balcão (FB-01) | Aceite | 2026-10-31 |
 
 ## Decisões a registar no Sprint A

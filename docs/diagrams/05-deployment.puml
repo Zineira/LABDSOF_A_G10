@@ -15,6 +15,7 @@ node "Servidor (Docker Compose)" {
   component "mailpit" as mail
   component "db-backup" as backup
   component "migrate\n(corre e termina)" as migrate
+  component "migrate-worker\n(corre e termina)" as migrateWorker
   component "ollama-pull\n(corre e termina)" as pull
 }
 
@@ -23,11 +24,13 @@ web --> api
 api --> db
 api --> worker
 worker --> ollama
+worker --> db : só schema matching
 api --> mq
 mq --> worker
 api --> spaces
 api --> mail
 backup ..> db
 migrate ..> db
+migrateWorker ..> db
 pull ..> ollama
 @enduml
