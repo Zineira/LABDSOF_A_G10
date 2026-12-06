@@ -1,9 +1,19 @@
 name: CI
 
+# Só corre quando muda algo que afeta a aplicação: um PR ou push só com documentação não faz
+# build nem testes, e por isso também não faz deploy (o Deploy só arranca depois do CI na main).
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
 
 concurrency:
   group: ci-${{ github.ref }}
