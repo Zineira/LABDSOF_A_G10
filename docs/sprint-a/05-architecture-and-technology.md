@@ -104,10 +104,10 @@ Porque assim:
 | `FoundItemRegistered` | api | worker | Assíncrono, RabbitMQ |
 | `MatchSuggested` | worker | api (fila do vigilante) | Assíncrono, RabbitMQ |
 | `SuggestionValidated` (com o código do caso e o local de entrega) | api (F4, quando o vigilante valida) | api (F5: aviso na aplicação e email ao dono) | Assíncrono, RabbitMQ |
-| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria, Sprint C). As sugestões fecham-se na própria entrega, na mesma transação ([balcão](../sprint-b/balcao.md)) | Assíncrono, RabbitMQ |
+| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria, Sprint C). As sugestões fecham-se na própria entrega, na mesma transação ([balcão](../sprint-b/06-balcao-confirmar-posse-e-entregar.md)) | Assíncrono, RabbitMQ |
 | Edifícios e salas | catálogo de espaços | api | Síncrono, HTTP, com cache |
 
-Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes privados. Os esquemas JSON de cada evento estão em [`code/contracts/events`](../../code/contracts/events) e o formato comum em [eventos.md](../sprint-b/eventos.md).
+Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes privados. Os esquemas JSON de cada evento estão em [`code/contracts/events`](../../code/contracts/events) e o formato comum em [02-publicar-e-consumir-eventos.md](../sprint-b/02-publicar-e-consumir-eventos.md).
 
 ## API (esboço)
 
@@ -134,8 +134,8 @@ O que já está na `main` está marcado com ✓; o resto é para o Sprint C.
 | `GET` | `/cases/:caseCode` ✓ | api | Abre o caso no balcão a partir do código que vem no aviso (US-20) | Vigilante |
 | `GET` | `/cases/without-notice/:foundItemId` ✓ | api | Abre o caso sem aviso, a partir de um objeto do inventário (US-20) | Vigilante |
 | `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33, Sprint C) | Vigilante |
-| `POST` | `/desk-confirmations` ✓ | api | Regista a decisão sobre a posse: aprovada, com a forma como se confirmou a identidade, ou rejeitada, com motivo. As respostas às perguntas não se guardam. Com aviso, pelo código do caso; sem aviso, pelo objeto do inventário (US-21, [balcão](../sprint-b/balcao.md)) | Vigilante |
-| `POST` | `/desk-confirmations/:id/handover` ✓ | api | Regista a entrega da posse aprovada: quem entregou e quando. Na mesma transação, o objeto passa a «Entregue» e fecham-se as sugestões e a perda, pelos serviços das fatias donas (US-24, [balcão](../sprint-b/balcao.md)) | Vigilante |
+| `POST` | `/desk-confirmations` ✓ | api | Regista a decisão sobre a posse: aprovada, com a forma como se confirmou a identidade, ou rejeitada, com motivo. As respostas às perguntas não se guardam. Com aviso, pelo código do caso; sem aviso, pelo objeto do inventário (US-21, [balcão](../sprint-b/06-balcao-confirmar-posse-e-entregar.md)) | Vigilante |
+| `POST` | `/desk-confirmations/:id/handover` ✓ | api | Regista a entrega da posse aprovada: quem entregou e quando. Na mesma transação, o objeto passa a «Entregue» e fecham-se as sugestões e a perda, pelos serviços das fatias donas (US-24, [balcão](../sprint-b/06-balcao-confirmar-posse-e-entregar.md)) | Vigilante |
 | `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email: a perda a que se refere e nenhum detalhe do objeto encontrado (US-18, US-36) | Membro |
 | `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |
 | `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 403 se for de outra pessoa (US-18) | Dono do aviso |
@@ -146,7 +146,7 @@ O que já está na `main` está marcado com ✓; o resto é para o Sprint C.
 | `GET` | `/audit` | api | Registo de auditoria (Sprint C) | Administrador |
 | `GET` | `/auth/me` ✓ | api | Quem tem a sessão e com que papel | Autenticado |
 | `GET` | `/health` ✓ | api, worker | Health check | Infraestrutura |
-| `GET` | `/metrics` ✓ | api, worker | Métricas Prometheus (EN-06, [observabilidade.md](../sprint-b/observabilidade.md)) | Infraestrutura |
+| `GET` | `/metrics` ✓ | api, worker | Métricas Prometheus (EN-06, [10-logs-health-checks-e-metricas.md](../sprint-b/10-logs-health-checks-e-metricas.md)) | Infraestrutura |
 
 ## Workflow assíncrono
 
@@ -224,7 +224,7 @@ flowchart LR
 
 Fonte em PlantUML: [`05-deployment.puml`](../diagrams/05-deployment.puml).
 
-Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. Em local e no CI, a web é servida em HTTP na porta 3000. No servidor de demo fica atrás de um proxy reverso com TLS, o Caddy (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), com deploy automático da `main` (EN-03); o proxy ainda não aparece no diagrama ([deploy](../sprint-b/deploy.md)).
+Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. Em local e no CI, a web é servida em HTTP na porta 3000. No servidor de demo fica atrás de um proxy reverso com TLS, o Caddy (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), com deploy automático da `main` (EN-03); o proxy ainda não aparece no diagrama ([deploy](../sprint-b/11-deploy-no-servidor-de-demo.md)).
 
 | Container | Imagem / origem | Ambiente | Configuração e segredos |
 |---|---|---|---|
@@ -236,9 +236,9 @@ Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são ace
 | db | `postgres:18-alpine` | Compose | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` no `.env` (fora do git) |
 | ollama, ollama-pull | `ollama/ollama:0.40.12` | Compose (só local) | `OLLAMA_MODEL` |
 | rabbitmq | `rabbitmq:4.3.8-management-alpine` | Compose | Credenciais no `.env` |
-| spaces-sim | `node:24-alpine` com o simulador do repositório | Compose | Ficheiro de dados das salas ([espacos.md](../sprint-b/espacos.md)) |
+| spaces-sim | `node:24-alpine` com o simulador do repositório | Compose | Ficheiro de dados das salas ([05-integracao-catalogo-de-espacos.md](../sprint-b/05-integracao-catalogo-de-espacos.md)) |
 | mailpit | `axllent/mailpit` | Compose (local, CI e demo) | Recebe o SMTP da api; interface em `:8025` só na própria máquina |
-| db-backup | `postgres:18-alpine` | Compose | Backup periódico da base de dados para um volume ([backup.md](../sprint-b/backup.md)) |
+| db-backup | `postgres:18-alpine` | Compose | Backup periódico da base de dados para um volume ([12-backup-e-reposicao-da-bd.md](../sprint-b/12-backup-e-reposicao-da-bd.md)) |
 
 ## Modo degradado
 
@@ -251,13 +251,13 @@ Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são ace
 | Base de dados em baixo | Nada que grave dados | `GET /health` responde 503 e a web mostra uma página de erro |
 | Servidor de email em baixo | Tudo. O aviso fica na aplicação (US-18) e o email volta a ser tentado | O membro vê o aviso na aplicação; o email chega mais tarde |
 
-A demonstração reproduzível destas falhas é a EN-08 (`docs/sprint-b/modo-degradado.md`); a do Sprint C, com mais falhas, é a EN-19.
+A demonstração reproduzível destas falhas é a EN-08 (`docs/sprint-b/13-app-sem-ia.md`); a do Sprint C, com mais falhas, é a EN-19.
 
 ## O que mudou no Sprint B
 
 | Mudança | Porquê | Onde |
 |---|---|---|
-| O worker passou a ter base de dados própria (schema `matching`, utilizador `matching_worker`) | O desenho já o previa, mas no skeleton o worker não tinha base de dados e a projeção ficava em memória, perdida a cada reinício | EN-14, [ADR-004](../adr/ADR-004-base-de-dados.md), [base-de-dados.md](../sprint-b/base-de-dados.md#base-de-dados-do-worker) |
+| O worker passou a ter base de dados própria (schema `matching`, utilizador `matching_worker`) | O desenho já o previa, mas no skeleton o worker não tinha base de dados e a projeção ficava em memória, perdida a cada reinício | EN-14, [ADR-004](../adr/ADR-004-base-de-dados.md), [03-convencoes-da-base-de-dados.md](../sprint-b/03-convencoes-da-base-de-dados.md#base-de-dados-do-worker) |
 | O evento `SuggestionValidated`, que estava no plano das fatias mas faltava neste documento, é consumido pelas notificações (F5) e não pelo worker | O aviso ao dono só pode sair depois de o vigilante validar (FB-01); assim a F4 e a F5 não dependem uma da outra | US-14, US-17 |
 | Uma só sugestão validada por objeto encontrado, garantida por um índice único parcial na base de dados | Dois vigilantes podiam validar ao mesmo tempo e chamar duas pessoas ao balcão pelo mesmo objeto | US-14 |
 | O email passa pelo Mailpit fora de produção | Testar e demonstrar avisos sem enviar emails reais, e desligá-lo na demo de falha | EN-15 |

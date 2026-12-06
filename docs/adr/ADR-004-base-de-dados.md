@@ -33,10 +33,10 @@ A decisão mantém-se. A implementação ficou assim:
 | Parte da decisão | Estado |
 |---|---|
 | PostgreSQL 18 e Prisma 7 | Feito |
-| Schema `cases` da api, com migrações em `code/apps/api/prisma/migrations` aplicadas pelo `migrate` | Feito. Cada fatia tem o seu ficheiro de esquema e as suas tabelas ([base-de-dados.md](../sprint-b/base-de-dados.md), EN-13) |
+| Schema `cases` da api, com migrações em `code/apps/api/prisma/migrations` aplicadas pelo `migrate` | Feito. Cada fatia tem o seu ficheiro de esquema e as suas tabelas ([03-convencoes-da-base-de-dados.md](../sprint-b/03-convencoes-da-base-de-dados.md), EN-13) |
 | Schema `matching` do worker, com migrações próprias em `code/apps/worker/prisma/migrations` aplicadas pelo `migrate-worker` | Feito (EN-14). O histórico de migrações do worker fica em `matching._prisma_migrations`, separado do da api |
 | Utilizador do worker só com permissões em `matching` | Feito (EN-14): `matching_worker`, com `USAGE` no schema e DML nas tabelas, sem acesso a `cases` nem permissão para criar tabelas. Um teste e2e confirma que não lê `cases` |
 | Utilizador da api só com permissões em `cases` | **Sprint C.** A api ainda usa o utilizador administrador do PostgreSQL, que também corre as migrações. Separar os dois exige um utilizador para migrar e outro para a aplicação |
-| Um só ponto de backup | Feito (EN-11, antecipada): o `db-backup` faz o backup da instância toda; a reposição testada verifica `cases` e, com a EN-14, também `matching` ([backup.md](../sprint-b/backup.md)) |
+| Um só ponto de backup | Feito (EN-11, antecipada): o `db-backup` faz o backup da instância toda; a reposição testada verifica `cases` e, com a EN-14, também `matching` ([12-backup-e-reposicao-da-bd.md](../sprint-b/12-backup-e-reposicao-da-bd.md)) |
 
 Até a parte da api estar feita, o isolamento entre componentes vale num só sentido: o worker não lê os dados da api, mas a api ainda podia ler os do worker. A api não tem código que o faça.

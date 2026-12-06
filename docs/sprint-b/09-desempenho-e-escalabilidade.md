@@ -11,7 +11,7 @@ Como se mede o desempenho do produto com carga (EV-06, #76), contra o [NFR-04](.
   2. regista uma perda pelo formulário e lê o registo;
   3. descreve a perda ao assistente em duas mensagens, com pausas como as de uma pessoa a escrever;
   4. vê o contador de notificações por ler, abre a página das notificações e a lista (US-18).
-- Recolha das métricas durante o teste em [`perf/metrics.mjs`](../../perf/metrics.mjs): corre o k6 e lê o `/metrics` da api e do worker (EN-06, [observabilidade](observabilidade.md)) a cada 5 s. No fim mostra, por serviço:
+- Recolha das métricas durante o teste em [`perf/metrics.mjs`](../../perf/metrics.mjs): corre o k6 e lê o `/metrics` da api e do worker (EN-06, [observabilidade](10-logs-health-checks-e-metricas.md)) a cada 5 s. No fim mostra, por serviço:
   - o CPU, a memória e o atraso do event loop;
   - as filas, a dead-letter queue e o outbox;
   - as chamadas ao modelo;

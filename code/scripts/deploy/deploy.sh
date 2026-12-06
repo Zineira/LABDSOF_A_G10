@@ -1,5 +1,5 @@
 #!/bin/sh
-# Deploy de uma versão no servidor (EN-03.1, ver docs/sprint-b/deploy.md).
+# Deploy de uma versão no servidor (EN-03.1, ver docs/sprint-b/11-deploy-no-servidor-de-demo.md).
 #
 #   deploy.sh <versão>
 #

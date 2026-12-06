@@ -69,7 +69,7 @@ Regras:
 - Estima a equipa toda (planning poker); o PO explica, não estima.
 - O que tem 13 ou mais volta a *Refinement* e é dividido em sub-issues.
 - A velocidade do Sprint B foi medida: ver [Resultado do Sprint B](#resultado-do-sprint-b). O Sprint C planeia-se com esse número e não com a hipótese de 102 pontos.
-- Os pontos de cada história neste documento são os do Sprint A. No início do Sprint B a equipa reestimou o sprint ([estimativas.md](../sprint-b/estimativas.md)); o valor em vigor é sempre o do campo **Estimate** no Project.
+- Os pontos de cada história neste documento são os do Sprint A. No início do Sprint B a equipa reestimou o sprint ([01-reestimativa-do-sprint.md](../sprint-b/01-reestimativa-do-sprint.md)); o valor em vigor é sempre o do campo **Estimate** no Project.
 
 ## Divisão por fatias verticais
 
@@ -409,9 +409,9 @@ Como membro, quero escolher o edifício e a sala de uma lista para que a corresp
 | EN-08 | Demonstração de modo degradado | Guião reproduzível: IA desligada → fallback por regras; email em baixo → notificações em fila | 2 | Must | B | F4 |
 | EN-09 | Testes E2E da jornada principal | Da perda à entrega, a correr no CI | 3 | Must | B | F1 |
 | EN-10 | Dashboard operacional | SLIs do produto (taxa de erro, latência, tamanho da fila, disponibilidade da IA) | 3 | Must | C | F2 |
-| EN-11 | Backup e recuperação | Backup da base de dados e procedimento de reposição testado ([backup.md](../sprint-b/backup.md)) | 2 | Should | ~~C~~ B (antecipada) | F5 |
+| EN-11 | Backup e recuperação | Backup da base de dados e procedimento de reposição testado ([12-backup-e-reposicao-da-bd.md](../sprint-b/12-backup-e-reposicao-da-bd.md)) | 2 | Should | ~~C~~ B (antecipada) | F5 |
 | EN-12 | Seed dos locais de entrega e das categorias | Bloco B e Portaria H, com horários, e as categorias, na base de dados | 1 | Must | B | F2 |
-| EN-13 | Modelo de dados do Sprint B | Convenções para cada fatia criar as suas tabelas sem esperar pelas outras ([base-de-dados.md](../sprint-b/base-de-dados.md)) | 3 | Must | B | F2 |
+| EN-13 | Modelo de dados do Sprint B | Convenções para cada fatia criar as suas tabelas sem esperar pelas outras ([03-convencoes-da-base-de-dados.md](../sprint-b/03-convencoes-da-base-de-dados.md)) | 3 | Must | B | F2 |
 | EN-14 | Base de dados do worker | Projeção e candidatos no schema `matching`, com utilizador próprio que não acede a `cases` | 3 | Must | B | F4 |
 | EN-15 | Simulador de email | Mailpit no Compose, para ver os avisos sem emails reais e desligá-lo na demo de falha | 2 | Must | B | F5 |
 | EN-16 | Seed da jornada | Pôr a jornada em qualquer ponto, para desenvolvimento e para a demo | 3 | Must | B | F5 |

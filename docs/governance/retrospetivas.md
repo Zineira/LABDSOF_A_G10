@@ -32,7 +32,7 @@ Registo da SA-19 (#249). A equipa confirma o que manter e as ações na retrospe
 | PRs com merge | 31, todos entre 28/10 e 1/11, 23 deles no último dia |
 | Commits na `main` | 107 dos 109 na última semana (26/10 a 1/11) |
 | Revisão dos PRs | 26 dos 31 PRs aprovados por outro membro, 10 deles com comentário na aprovação |
-| Pontos | 40 estimados e cerca de 92 na realidade ([estimativas.md](../sprint-b/estimativas.md#o-que-o-sprint-a-nos-ensinou)) |
+| Pontos | 40 estimados e cerca de 92 na realidade ([01-reestimativa-do-sprint.md](../sprint-b/01-reestimativa-do-sprint.md#o-que-o-sprint-a-nos-ensinou)) |
 | Feedback dos docentes | FB-01 (12/10, segurança do fluxo) e FB-02 (review: as issues foram o ponto mais criticado), em [investor-feedback.md](../feedback/investor-feedback.md) |
 
 ### O que correu bem
@@ -64,7 +64,7 @@ Pressuposto a confirmar pela equipa: achámos que o trabalho de descoberta e des
 | Reestruturar o board: épicos com responsável e «Pronto quando», pontos só nas folhas, um responsável por issue e dependências como *Blocked by* | SB-06, #143 | Henrique Dias | Sim, a 1/12 |
 | Escrever as regras novas na DoR, na DoD, na metodologia e no git-workflow | SB-07, #151 | Henrique Dias | Sim, a 2/12 |
 | Cada história traz os seus testes, na DoD | SB-05, #141 | Leonardo Gomes | Sim, a 3/12 |
-| Reestimar o Sprint B com a equipa | [estimativas.md](../sprint-b/estimativas.md) | Henrique Dias | Sim, a 1/12 |
+| Reestimar o Sprint B com a equipa | [01-reestimativa-do-sprint.md](../sprint-b/01-reestimativa-do-sprint.md) | Henrique Dias | Sim, a 1/12 |
 | O Scrum Master revê o board à segunda e à quinta | [Metodologia](methodology.md#eventos) | Leonardo Gomes | A verificar na retrospetiva do Sprint B |
 
 ## Sprint B (2026-11-02 a 2026-12-06)

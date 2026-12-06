@@ -3,7 +3,7 @@
 // verdadeiros, conversas com o assistente e casos adversos.
 // Determinístico: com a mesma semente, os ficheiros saem sempre iguais.
 // Uso: node eval/dataset/generate.mjs
-// Documentação: docs/sprint-b/dataset-avaliacao-ia.md
+// Documentação: docs/sprint-b/08-dataset-de-avaliacao-da-ia.md
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

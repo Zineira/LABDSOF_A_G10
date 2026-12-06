@@ -1,6 +1,6 @@
 name: Deploy
 
-# Deploy contínuo (EN-03.1, ver docs/sprint-b/deploy.md): quando o CI passa num push para a
+# Deploy contínuo (EN-03.1, ver docs/sprint-b/11-deploy-no-servidor-de-demo.md): quando o CI passa num push para a
 # main, este commit vai para o servidor de demonstração. Também se pode correr à mão, no
 # separador Actions, para um branch ou para voltar a fazer o deploy da main.
 on:
@@ -66,4 +66,4 @@ jobs:
 
       - name: Em caso de falha
         if: failure()
-        run: echo "::error::O deploy de $RELEASE falhou. O deploy.sh volta sozinho à versão anterior se a nova não arrancar; se o smoke test falhou, ver o rollback em docs/sprint-b/deploy.md."
+        run: echo "::error::O deploy de $RELEASE falhou. O deploy.sh volta sozinho à versão anterior se a nova não arrancar; se o smoke test falhou, ver o rollback em docs/sprint-b/11-deploy-no-servidor-de-demo.md."

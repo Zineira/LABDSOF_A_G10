@@ -20,7 +20,7 @@ O enunciado (8.4, 8.5) pede containers, builds reproduzíveis, configuração po
 - **Containers:** Docker Compose em `code/docker-compose.yml`, com a web, a API, o worker, o PostgreSQL, o Ollama e os serviços de arranque (`migrate`, `ollama-pull`). Só a web fica exposta; o resto só na máquina ou na rede interna.
 - **CI** (já existe): em cada PR e push para a `main`, lint, build, testes unitários e de integração, construção das imagens e smoke test com Docker Compose (sem o Ollama).
 - **Sprint B:** verificação de dependências (EN-02) e deploy automático da `main` num ambiente acessível (EN-03), com as imagens marcadas com o commit.
-- **Alojamento:** um único servidor virtual com 8 GB de RAM (referência: Hetzner CX33, cerca de 9 € por mês, ver [custos de operação](../sprint-a/07-operating-costs.md)), com todos os containers. A demonstração do Sprint B corre numa VM da Azure for Students com 8 GB, paga pelo crédito de estudante, com um proxy Caddy para o HTTPS ([deploy](../sprint-b/deploy.md)).
+- **Alojamento:** um único servidor virtual com 8 GB de RAM (referência: Hetzner CX33, cerca de 9 € por mês, ver [custos de operação](../sprint-a/07-operating-costs.md)), com todos os containers. A demonstração do Sprint B corre numa VM da Azure for Students com 8 GB, paga pelo crédito de estudante, com um proxy Caddy para o HTTPS ([deploy](../sprint-b/11-deploy-no-servidor-de-demo.md)).
 - **Configuração** por variáveis de ambiente; segredos no `.env`, fora do git.
 - **Rollback:** voltar à imagem do commit anterior e reiniciar o serviço; migrações só aditivas dentro de um sprint.
 

@@ -17,7 +17,7 @@ O schema do Prisma está dividido em ficheiros, em `code/apps/api/prisma/schema/
 | `f4-correspondencia.prisma` | Sugestões validadas e código do caso | F4 (Henrique) |
 | `f5-plataforma.prisma` | Outbox, eventos tratados e notificações | F5 (Francisco) |
 
-Quem ainda não tem ficheiro cria-o com o nome da tabela acima. Cada fatia só escreve nas suas tabelas; o que precisa de outra fatia pede-o ao serviço dela, como em [balcao.md](balcao.md#o-que-a-f3-precisa-das-outras-fatias).
+Quem ainda não tem ficheiro cria-o com o nome da tabela acima. Cada fatia só escreve nas suas tabelas; o que precisa de outra fatia pede-o ao serviço dela, como em [06-balcao-confirmar-posse-e-entregar.md](06-balcao-confirmar-posse-e-entregar.md#o-que-a-f3-precisa-das-outras-fatias).
 
 ## Nomes
 

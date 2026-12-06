@@ -8,7 +8,7 @@
 // Para ver onde está o gargalo, correr através do perf/metrics.mjs (ver o doc).
 //
 // Os limites do NFR-04 são thresholds: o k6 termina com erro se algum falhar.
-// O resumo fica em perf/results/ (ver docs/sprint-b/desempenho.md).
+// O resumo fica em perf/results/ (ver docs/sprint-b/09-desempenho-e-escalabilidade.md).
 
 import { check, group, sleep } from 'k6';
 import http from 'k6/http';

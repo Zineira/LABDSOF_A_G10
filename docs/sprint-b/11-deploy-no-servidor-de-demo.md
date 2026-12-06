@@ -66,7 +66,7 @@ No servidor:
   releases/<commit>/  o código de cada versão guardada
   current →           a versão que está a correr
   releases.log        quando cada versão entrou
-  backups/            backups da base de dados (EN-11, ver backup.md)
+  backups/            backups da base de dados (EN-11, ver 12-backup-e-reposicao-da-bd.md)
 ```
 
 ## Configuração por ambiente
@@ -130,4 +130,4 @@ Depois do rollback, o próximo merge na `main` faz o deploy normal.
 ## Pontos em aberto
 
 1. O [diagrama de deployment](../diagrams/05-deployment.puml) ainda não mostra o proxy.
-2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](observabilidade.md) trata dos logs e das métricas).
+2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](10-logs-health-checks-e-metricas.md) trata dos logs e das métricas).
