@@ -1,0 +1,149 @@
+{
+  "startedAt": "2026-12-06T17:08:23.909Z",
+  "seconds": 150,
+  "services": {
+    "api": {
+      "cpuCores": 0.15,
+      "maxMemoryMb": 328,
+      "maxEventLoopP99Ms": 23,
+      "maxQueuedEvents": 8,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": 4,
+      "llm": null,
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 156,
+          "errors5xx": 0,
+          "avgMs": 4823,
+          "p95Ms": 30000,
+          "busySeconds": 752.3
+        },
+        {
+          "route": "GET /match-suggestions",
+          "requests": 456,
+          "errors5xx": 0,
+          "avgMs": 22,
+          "p95Ms": 50,
+          "busySeconds": 10.1
+        },
+        {
+          "route": "POST /found-items",
+          "requests": 82,
+          "errors5xx": 0,
+          "avgMs": 15,
+          "p95Ms": 50,
+          "busySeconds": 1.2
+        },
+        {
+          "route": "POST /match-suggestions/:id/validate",
+          "requests": 78,
+          "errors5xx": 0,
+          "avgMs": 15,
+          "p95Ms": 50,
+          "busySeconds": 1.2
+        },
+        {
+          "route": "POST /lost-items",
+          "requests": 82,
+          "errors5xx": 0,
+          "avgMs": 13,
+          "p95Ms": 50,
+          "busySeconds": 1.1
+        },
+        {
+          "route": "GET /me/notifications",
+          "requests": 152,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0.5
+        },
+        {
+          "route": "GET /found-items",
+          "requests": 82,
+          "errors5xx": 0,
+          "avgMs": 5,
+          "p95Ms": 50,
+          "busySeconds": 0.4
+        },
+        {
+          "route": "GET /lost-items/:id",
+          "requests": 82,
+          "errors5xx": 0,
+          "avgMs": 2,
+          "p95Ms": 50,
+          "busySeconds": 0.2
+        },
+        {
+          "route": "GET /me/notifications/unread-count",
+          "requests": 76,
+          "errors5xx": 0,
+          "avgMs": 2,
+          "p95Ms": 50,
+          "busySeconds": 0.2
+        },
+        {
+          "route": "GET /me/notification-preferences",
+          "requests": 76,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0.2
+        },
+        {
+          "route": "POST /auth/mock-login",
+          "requests": 2,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0
+        },
+        {
+          "route": "GET /spaces",
+          "requests": 82,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0
+        }
+      ]
+    },
+    "worker": {
+      "cpuCores": 0.07,
+      "maxMemoryMb": 274,
+      "maxEventLoopP99Ms": 15,
+      "maxQueuedEvents": 10,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": null,
+      "llm": {
+        "calls": 3292,
+        "errors": 3292,
+        "p95Ms": 20000,
+        "available": 0
+      },
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 156,
+          "errors5xx": 0,
+          "avgMs": 4818,
+          "p95Ms": 30000,
+          "busySeconds": 751.7
+        }
+      ]
+    }
+  },
+  "scrapes": {
+    "api": {
+      "total": 32,
+      "failed": 0,
+      "firstError": null
+    },
+    "worker": {
+      "total": 32,
+      "failed": 0,
+      "firstError": null
+    }
+  }
+}
