@@ -1,6 +1,6 @@
 # Equipa e responsabilidades
 
-**Estado:** Aceite · **Última revisão:** 2026-12-01
+**Estado:** Aceite · **Última revisão:** 2026-12-06
 
 ## Papéis
 
@@ -52,7 +52,7 @@ Cada pessoa tem um revisor fixo, escolhido por quem consome o seu trabalho. Pede
 |---|---|
 | Daily | Assíncrona no Discord, sem hora fixa: cada um escreve o que fez, o que vai fazer e o que o bloqueia. Um bloqueio é falado no próprio dia |
 | Sprint review | Na última semana de cada sprint, antes da entrega, com os docentes; plano no [âmbito do sprint](../sprint-a/10-next-sprint-scope.md#plano-de-review) |
-| Retrospetiva | Depois de cada review, no Discord, conduzida pelo Scrum Master: o que correu bem, o que mudar e se a DoR e a DoD continuam a servir |
+| Retrospetiva | Logo a seguir a cada review, no Discord, conduzida pelo Scrum Master, como está na [metodologia](methodology.md#eventos). O registo fica em [retrospetivas.md](retrospetivas.md) |
 | Canal de comunicação | Discord |
 | Revisão de pull requests | 1 aprovação do revisor fixo (ver [Revisores](#revisores)) antes do merge; regras em [Convenções de Git](git-workflow.md) |
 | Board | O cartão anda com o trabalho: In progress ao criar a branch, no máximo 2 por pessoa. O Scrum Master revê o board à segunda e à quinta |

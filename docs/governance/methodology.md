@@ -1,6 +1,6 @@
 # Metodologia de trabalho
 
-**Estado:** Aceite · **Última revisão:** 2026-12-01
+**Estado:** Aceite · **Última revisão:** 2026-12-06
 
 ## Framework
 
@@ -25,7 +25,7 @@ Cada sprint corresponde a uma iteração com o mesmo nome no campo **Iteration**
 | Revisão do board | À segunda e à quinta | O Scrum Master vê se os cartões refletem o trabalho e pergunta pelos que estão parados há mais de 2 dias |
 | Ponto a meio | A meio de cada sprint | *Status update* do Project: on track, at risk ou off track, com os pontos já em Done |
 | Review | Na última semana de cada sprint, antes da entrega | Demonstração do que ficou pronto |
-| Retrospetiva | Logo a seguir à review | O que manter, o que mudar e uma ação concreta |
+| Retrospetiva | Último evento do sprint, logo a seguir à review, com 3 horas no máximo | A equipa inspeciona as pessoas, as interações, os processos, as ferramentas, a DoR e a DoD. Responde ao que correu bem, aos problemas que teve e ao que se compromete a melhorar, e as melhorias com mais impacto entram como issues no sprint seguinte ([retrospetivas](retrospetivas.md)) |
 
 ## Adaptação a imprevistos
 
@@ -35,11 +35,12 @@ Cada sprint corresponde a uma iteração com o mesmo nome no campo **Iteration**
 
 ## Avaliação da metodologia
 
-Em cada retrospetiva, a equipa vê o que correu bem, o que mudar e se a [Definition of Ready](definition-of-ready.md) e a [Definition of Done](definition-of-done.md) continuam a servir. O que se decide mudar fica registado neste documento e nos da governança, com a data da revisão, e é verificado na retrospetiva seguinte.
+Em cada retrospetiva, a equipa vê o que correu bem, o que mudar e se a [Definition of Ready](definition-of-ready.md) e a [Definition of Done](definition-of-done.md) continuam a servir. O que se decide mudar fica registado neste documento e nos da governança, com a data da revisão, e é verificado na retrospetiva seguinte. O registo de cada retrospetiva está em [retrospetivas.md](retrospetivas.md).
 
 | Data | Alteração | Porquê |
 |---|---|---|
 | 2026-12-01 | Revisão do board pelo Scrum Master, *status updates*, no máximo 2 issues In progress por pessoa, épicos com responsável e "Pronto quando", pontos só nas folhas, datas e dependências nos campos do Project | O board foi preenchido em lote no fim do Sprint A e ficou parado no Sprint B; os docentes criticaram as issues na review do Sprint A ([FB-02](../feedback/investor-feedback.md)) |
+| 2026-12-06 | A retrospetiva segue o Scrum Guide: o que se inspeciona, as três perguntas e as melhorias como issues do sprint seguinte, com registo em [retrospetivas.md](retrospetivas.md) | Seguir o mesmo formato em todas as retrospetivas, a começar pela do Sprint A (SA-19, #249) |
 
 ## Ferramentas
 

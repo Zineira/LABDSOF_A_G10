@@ -68,6 +68,7 @@ Toda a documentação está em [`docs/`](docs/README.md).
 
 - [Equipa e responsabilidades](docs/governance/team.md)
 - [Metodologia de trabalho](docs/governance/methodology.md)
+- [Retrospetivas](docs/governance/retrospetivas.md)
 - [Definition of Ready](docs/governance/definition-of-ready.md)
 - [Definition of Done](docs/governance/definition-of-done.md)
 - [Convenções de Git](docs/governance/git-workflow.md)
