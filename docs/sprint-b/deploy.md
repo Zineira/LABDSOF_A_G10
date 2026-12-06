@@ -120,16 +120,16 @@ Depois do rollback, o próximo merge na `main` faz o deploy normal.
 
 ### Não voltar a antes da 42268a6
 
-O merge 42268a6 (#205) passou o RabbitMQ da 4.3.8 para a 4.4.0. A 4.4 muda o formato das filas clássicas no volume `rabbitmq-data`, e a 4.3 não arranca com esse volume. Por isso, o rollback não pode voltar a uma versão anterior à 42268a6: o broker deixa de arrancar.
+O merge 42268a6 (#205) passou o RabbitMQ da 4.3.8 para a 4.4.0. A 4.4 muda o formato das filas clássicas no volume `rabbitmq-data` e, segundo a review da #205, a 4.3 não arranca com esse volume. Por isso, o rollback não pode voltar a uma versão anterior à 42268a6: o broker deixa de arrancar.
 
 Se for mesmo preciso voltar a essa versão (no servidor, como `deploy`, em `/srv/lostfound/current/code`):
 
 | Passo | O que se faz |
 |---|---|
-| 1. Backup | Faz-se um backup da base de dados ([backup.md](backup.md)) |
+| 1. Backup | `docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm db-backup --once` ([backup antes de mudar de versão](#backup-antes-de-mudar-de-versão)) |
 | 2. Parar e remover o broker | `docker compose -f docker-compose.yml -f docker-compose.prod.yml rm -sf rabbitmq` |
 | 3. Apagar o volume | `docker volume rm lost-and-found_rabbitmq-data` |
-| 4. Rollback | `rollback.sh <commit>`; a 4.3 cria um volume novo |
+| 4. Rollback | `sh scripts/deploy/rollback.sh <commit>`; a 4.3 cria um volume novo. Só funciona se a versão estiver entre as 5 guardadas; senão, faz-se o deploy desse commit pelo workflow |
 
 Os eventos por publicar não se perdem: estão no outbox, que está na base de dados ([eventos.md](eventos.md)), e a api publica-os quando o broker voltar. Perdem-se as mensagens que já tinham saído do outbox e ainda estavam nas filas, por consumir.
 
