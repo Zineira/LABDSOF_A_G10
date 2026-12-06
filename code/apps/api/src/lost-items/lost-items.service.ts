@@ -12,15 +12,8 @@ import type { LostReportStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { redactPersonalData } from '../privacy/personal-data.js';
 import { CreateLostItemDto } from './dto/create-lost-item.dto.js';
+import type { SuggestionValidated } from '../notifications/suggestion-validated.js';
 import type { LostItemReported } from './lost-item-reported.js';
-
-/** O que o assistente recolhe, em texto (walking skeleton). Muda com a US-05. */
-export type ChatLostItem = {
-  description: string;
-  location?: string;
-  timeDescription?: string;
-  details?: string;
-};
 
 const ROW = {
   id: true,
@@ -73,6 +66,60 @@ function toView(row: Row): LostItemView {
   };
 }
 
+const MINE = {
+  id: true,
+  status: true,
+  description: true,
+  locations: true,
+  approximateLocation: true,
+  caseCode: true,
+  dropOffPointName: true,
+  dropOffPointHours: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.LostItemReportSelect;
+
+type MineRow = Prisma.LostItemReportGetPayload<{ select: typeof MINE }>;
+
+/**
+ * O que o dono vê das suas perdas (US-06). Segue o esquema `MyLostReport` do contrato.
+ * Com uma possível correspondência, diz só onde e quando ir ao balcão, e o código do
+ * caso: nada do objeto encontrado (FB-01).
+ */
+export type MyLostReport = {
+  id: string;
+  status: LostReportStatus;
+  description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  caseCode: string | null;
+  dropOffPoint: { name: string; openingHours: string } | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+function toMine(row: MineRow): MyLostReport {
+  const possibleMatch = row.status === 'POSSIBLE_MATCH';
+  return {
+    id: row.id,
+    status: row.status,
+    description: row.description,
+    locations: row.locations,
+    approximateLocation: row.approximateLocation,
+    caseCode: possibleMatch ? row.caseCode : null,
+    dropOffPoint:
+      possibleMatch && row.dropOffPointName && row.dropOffPointHours
+        ? { name: row.dropOffPointName, openingHours: row.dropOffPointHours }
+        : null,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+/** Máximo de perdas na lista do dono (US-06). */
+export const MY_REPORTS_LIMIT = 100;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Uma sala do catálogo (B201). Só o edifício (B) ou texto livre não são. */
 const ROOM_CODE = /^[A-Z]\d{3}$/;
 
@@ -107,12 +154,16 @@ export class LostItemsService {
   ) {}
 
   /**
-   * Perda registada pelo formulário (US-31): grava-a, em nome de quem tem a sessão, e
+   * Perda registada pelo formulário (US-31) ou pelo assistente (US-05): grava-a, em nome de quem tem a sessão, e
    * publica `LostItemReported` na mesma transação (outbox), para a correspondência.
    * O evento não leva o dono, e o texto vai sem os dados pessoais que se reconhecem
    * (emails, telefones, IBAN), como no worker (T-13, NFR-02).
    */
-  async create(dto: CreateLostItemDto, owner: AuthUser): Promise<LostItemView> {
+  async create(
+    dto: CreateLostItemDto,
+    owner: AuthUser,
+    said: { location?: string; timeDescription?: string } = {},
+  ): Promise<LostItemView> {
     const lostFrom = new Date(dto.lostFrom);
     const lostTo = new Date(dto.lostTo);
     if (lostFrom.getTime() > lostTo.getTime()) {
@@ -139,6 +190,9 @@ export class LostItemsService {
           lostFrom,
           lostTo,
           details: dto.details,
+          // Pelo assistente, também o local e a hora como a pessoa os disse (US-05).
+          location: said.location,
+          timeDescription: said.timeDescription,
         },
         select: ROW,
       });
@@ -166,21 +220,6 @@ export class LostItemsService {
     return report;
   }
 
-  /**
-   * Perda registada pelo assistente (walking skeleton): local e hora em texto, por isso
-   * ainda não vai para a correspondência. A US-05 passa-a a usar o `create`.
-   */
-  async createFromChat(
-    data: ChatLostItem,
-    owner: AuthUser,
-  ): Promise<LostItemView> {
-    const created = await this.prisma.lostItemReport.create({
-      data: { ...data, ownerId: owner.id },
-      select: ROW,
-    });
-    return toView(created);
-  }
-
   /** Um registo, para quem o pode ver: o dono, o vigilante e o administrador. */
   async findFor(id: string, user: AuthUser): Promise<LostItemView> {
     const row = await this.prisma.lostItemReport.findUnique({
@@ -194,21 +233,67 @@ export class LostItemsService {
     return toView(row);
   }
 
+  /** As perdas de quem tem a sessão, as mais recentes primeiro (US-06). */
+  async listMine(owner: AuthUser): Promise<MyLostReport[]> {
+    const rows = await this.prisma.lostItemReport.findMany({
+      where: { ownerId: owner.id },
+      orderBy: { createdAt: 'desc' },
+      take: MY_REPORTS_LIMIT,
+      select: MINE,
+    });
+    return rows.map(toMine);
+  }
+
   /**
-   * Quem registou a perda, para o aviso (F5) e para o balcão (F3). `null` se a perda não
-   * existir ou não tiver dono (registos de antes do login).
+   * O vigilante validou uma sugestão para esta perda (US-14): passa a «Possível
+   * correspondência», com o código do caso e o balcão (US-06). Só muda uma perda
+   * aberta; uma segunda validação, ou uma perda já entregue ou cancelada, fica como está.
    */
-  async ownerOf(lostReportId: string): Promise<LostReportOwner | null> {
+  async markPossibleMatch(event: SuggestionValidated): Promise<boolean> {
+    if (!UUID.test(event.lostReportId)) {
+      this.logger.warn(
+        `Sugestão ${event.suggestionId}: a perda ${event.lostReportId} não é um ID válido`,
+      );
+      return false;
+    }
+    const { count } = await this.prisma.lostItemReport.updateMany({
+      where: { id: event.lostReportId, status: 'OPEN' },
+      data: {
+        status: 'POSSIBLE_MATCH',
+        caseCode: event.caseCode,
+        dropOffPointName: event.dropOffPoint.name,
+        dropOffPointHours: event.dropOffPoint.openingHours,
+      },
+    });
+    if (count === 0) {
+      this.logger.log(
+        `Sugestão ${event.suggestionId}: a perda ${event.lostReportId} não existe ou não está aberta`,
+      );
+      return false;
+    }
+    this.logger.log(`Perda ${event.lostReportId} com possível correspondência`);
+    return true;
+  }
+
+  /**
+   * Quem registou a perda, para o aviso (F5) e para o balcão (F3), com a descrição da
+   * perda, lida na mesma consulta (US-36). `null` se a perda não existir ou não tiver
+   * dono (registos de antes do login); nunca lança, para o aviso não ir para a DLQ.
+   */
+  async ownerOf(
+    lostReportId: string,
+  ): Promise<(LostReportOwner & { description: string }) | null> {
     if (!isUUID(lostReportId)) return null;
     const report = await this.prisma.lostItemReport.findUnique({
       where: { id: lostReportId },
-      select: { ownerId: true },
+      select: { ownerId: true, description: true },
     });
     if (!report?.ownerId) return null;
-    return this.prisma.user.findUnique({
+    const owner = await this.prisma.user.findUnique({
       where: { id: report.ownerId },
       select: { id: true, name: true, email: true },
     });
+    return owner && { ...owner, description: report.description };
   }
 
   /**

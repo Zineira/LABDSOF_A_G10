@@ -17,6 +17,8 @@ export const FIELDS = [
   'timeDescription',
   'details',
 ] as const;
+/** Um campo, ou a confirmação do resumo antes de gravar (US-05). */
+export const ASKING = [...FIELDS, 'confirm'] as const;
 
 export class ChatDraftDto {
   @IsOptional()
@@ -48,8 +50,8 @@ export class ChatDraftDto {
   details?: string;
 
   @IsOptional()
-  @IsIn(FIELDS)
-  asking?: (typeof FIELDS)[number];
+  @IsIn(ASKING)
+  asking?: (typeof ASKING)[number];
 }
 
 export class ChatMessageDto {

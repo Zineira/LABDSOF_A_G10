@@ -1,6 +1,10 @@
 import { OllamaService } from '../ollama/ollama.service.js';
 import { ChatService } from './chat.service.js';
 import { Draft } from './draft.js';
+import { CORRECTION_HELP, TIME_AGAIN } from './texts.js';
+
+// Sexta-feira, 4 de dezembro de 2026, 16:50 em Lisboa.
+const NOW = new Date('2026-12-04T16:50:00.000Z');
 
 function serviceWith(generateJson: ReturnType<typeof vi.fn>) {
   return new ChatService({ generateJson } as unknown as OllamaService);
@@ -47,6 +51,7 @@ describe('ChatService', () => {
       'bar do F',
       'hoje às 10h',
       'três chaves',
+      'sim',
     ]) {
       expect(turn.complete).toBe(false);
       expect(turn.usedAi).toBe(false);
@@ -78,8 +83,11 @@ describe('ChatService', () => {
     );
 
     expect(generateJson).not.toHaveBeenCalled();
-    expect(turn.complete).toBe(true);
-    expect(turn.draft.details).toBe('preto, com auriculares no bolso');
+    expect(turn.complete).toBe(false);
+    expect(turn.draft).toMatchObject({
+      details: 'preto, com auriculares no bolso',
+      asking: 'confirm',
+    });
   });
 
   it('asks again when the answer fits another field instead of the one asked', async () => {
@@ -98,6 +106,114 @@ describe('ChatService', () => {
     expect(turn.draft.location).toBeUndefined();
     expect(turn.draft.asking).toBe('location');
     expect(turn.reply).toMatch(/^Não percebi bem\. Em que sala/);
+  });
+});
+
+describe('ChatService: the same fields as the form (US-05)', () => {
+  const down = () => serviceWith(vi.fn().mockRejectedValue(new Error('down')));
+  const ready: Draft = {
+    kind: 'lost',
+    description: 'mochila azul',
+    location: 'na sala B201',
+    timeDescription: 'ontem à tarde',
+    details: 'tem um autocolante',
+  };
+
+  it('shows a summary with the room codes and the interval before saving', async () => {
+    const turn = await down().reply(
+      { ...ready, details: undefined, asking: 'details' },
+      'tem um autocolante',
+      NOW,
+    );
+
+    expect(turn.complete).toBe(false);
+    expect(turn.draft.asking).toBe('confirm');
+    expect(turn.reply).toContain('Local: B201');
+    expect(turn.reply).toContain('Quando: 03/12/2026, entre as 12:00 e as 18:59');
+    expect(turn.reply).toContain('«sim»');
+  });
+
+  it('saves only after a yes, with the same fields as the form', async () => {
+    const turn = await down().reply({ ...ready, asking: 'confirm' }, 'Sim', NOW);
+
+    expect(turn.complete).toBe(true);
+    expect(turn.draft.asking).toBeUndefined();
+    expect(turn.report).toEqual({
+      locations: ['B201'],
+      approximateLocation: false,
+      lostFrom: '2026-12-03T12:00:00.000Z',
+      lostTo: '2026-12-03T18:59:00.000Z',
+    });
+  });
+
+  it('takes a correction of the room without the model and shows the summary again', async () => {
+    const service = down();
+    let turn = await service.reply(
+      { ...ready, asking: 'confirm' },
+      'não, foi na B202 e na B203',
+      NOW,
+    );
+    expect(turn.complete).toBe(false);
+    expect(turn.reply).toContain('Local: B202, B203 (aproximado)');
+
+    turn = await service.reply(turn.draft, 'sim', NOW);
+    expect(turn.report).toMatchObject({
+      locations: ['B202', 'B203'],
+      approximateLocation: true,
+    });
+  });
+
+  it('asks what to change when the answer to the summary is not a yes or a change', async () => {
+    const draft: Draft = { ...ready, asking: 'confirm' };
+    const turn = await down().reply(draft, 'não', NOW);
+
+    expect(turn).toMatchObject({ reply: CORRECTION_HELP, draft, complete: false });
+  });
+
+  it('asks for the time again, with examples, when it cannot be understood', async () => {
+    const turn = await down().reply(
+      { kind: 'lost', description: 'casaco', location: 'B201', asking: 'timeDescription' },
+      'quando calhou',
+      NOW,
+    );
+
+    expect(turn.reply).toBe(TIME_AGAIN);
+    expect(turn.draft.timeDescription).toBeUndefined();
+    expect(turn.draft.asking).toBe('timeDescription');
+  });
+
+  it('does not take a time in the future from the model', async () => {
+    const generateJson = vi
+      .fn()
+      .mockResolvedValueOnce({
+        kind: 'lost',
+        item: 'casaco',
+        location: 'B201',
+        time: 'amanhã',
+      })
+      .mockRejectedValue(new Error('down'));
+
+    const turn = await serviceWith(generateJson).reply(
+      {},
+      'Perdi o casaco na B201 amanhã',
+      NOW,
+    );
+
+    expect(turn.draft.timeDescription).toBeUndefined();
+    expect(turn.reply).toBe(TIME_AGAIN);
+  });
+
+  it('keeps a lost report with a place outside the catalogue as free text', async () => {
+    const turn = await down().reply(
+      { ...ready, location: 'bar do parque', asking: 'confirm' },
+      'sim',
+      NOW,
+    );
+
+    expect(turn.report).toMatchObject({
+      locations: ['bar do parque'],
+      approximateLocation: true,
+    });
   });
 });
 

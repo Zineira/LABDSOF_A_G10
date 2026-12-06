@@ -1,0 +1,65 @@
+# Produção (EN-03, ver docs/sprint-b/deploy.md). Junta-se ao docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# - Só o proxy fica exposto, nas portas 80 e 443, com HTTPS (EN-03.2). A web passa a
+#   escutar só na própria máquina.
+# - As imagens ficam marcadas com o commit (RELEASE), para o rollback voltar à anterior.
+# - Os serviços voltam a arrancar sozinhos depois de uma falha ou de a VM reiniciar.
+# - A configuração e os segredos vêm do .env do servidor, que não está no git.
+
+services:
+  # Proxy reverso com TLS: o Caddy pede e renova o certificado à Let's Encrypt.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?definir SITE_ADDRESS no .env do servidor}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+  web:
+    image: lostfound-web:${RELEASE:-local}
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:3000:3000"
+
+  api:
+    image: lostfound-api:${RELEASE:-local}
+
+  migrate:
+    image: lostfound-migrate:${RELEASE:-local}
+
+  worker:
+    image: lostfound-worker:${RELEASE:-local}
+
+  db:
+    restart: unless-stopped
+
+  rabbitmq:
+    restart: unless-stopped
+
+  mailpit:
+    restart: unless-stopped
+
+  ollama:
+    restart: unless-stopped
+    environment:
+      # Mantém o modelo na memória. Sem GPU, voltar a carregá-lo passa os 30 s do worker,
+      # e a primeira pergunta depois de 5 minutos parado caía nas perguntas fixas.
+      OLLAMA_KEEP_ALIVE: 24h
+
+  db-backup:
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

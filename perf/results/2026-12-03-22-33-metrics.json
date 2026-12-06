@@ -1,0 +1,89 @@
+{
+  "startedAt": "2026-12-03T22:30:06.736Z",
+  "seconds": 222,
+  "services": {
+    "api": {
+      "cpuCores": 0.04,
+      "maxMemoryMb": 196,
+      "maxEventLoopP99Ms": 12,
+      "maxQueuedEvents": 0,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": 0,
+      "llm": null,
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 1406,
+          "errors5xx": 0,
+          "avgMs": 129,
+          "p95Ms": 1000,
+          "busySeconds": 181.5
+        },
+        {
+          "route": "POST /lost-items",
+          "requests": 703,
+          "errors5xx": 0,
+          "avgMs": 9,
+          "p95Ms": 50,
+          "busySeconds": 6.3
+        },
+        {
+          "route": "GET /me/notifications",
+          "requests": 1406,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 1.5
+        },
+        {
+          "route": "GET /me/notifications/unread-count",
+          "requests": 703,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0.9
+        },
+        {
+          "route": "GET /lost-items/:id",
+          "requests": 703,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0.7
+        },
+        {
+          "route": "POST /auth/mock-login",
+          "requests": 1,
+          "errors5xx": 0,
+          "avgMs": 2,
+          "p95Ms": 50,
+          "busySeconds": 0
+        }
+      ]
+    },
+    "worker": {
+      "cpuCores": 0.02,
+      "maxMemoryMb": 166,
+      "maxEventLoopP99Ms": 12,
+      "maxQueuedEvents": null,
+      "maxDeadLetterEvents": null,
+      "maxOutboxPending": null,
+      "llm": {
+        "calls": 1406,
+        "errors": 1406,
+        "p95Ms": 1000,
+        "available": 0
+      },
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 1406,
+          "errors5xx": 0,
+          "avgMs": 127,
+          "p95Ms": 1000,
+          "busySeconds": 178.9
+        }
+      ]
+    }
+  }
+}

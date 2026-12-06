@@ -24,7 +24,9 @@ export interface ProjectionStore {
   markProcessed(eventId: string): Promise<void>;
   upsert(entry: ProjectionEntry): Promise<void>;
   listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]>;
-  /** Devolve só os candidatos que ainda não existiam. */
+  /** Os candidatos que ainda não existem, sem os gravar. */
+  filterNew(candidates: Candidate[]): Promise<Candidate[]>;
+  /** Grava os candidatos; devolve só os que ainda não existiam. */
   addCandidates(candidates: Candidate[]): Promise<Candidate[]>;
 }
 
@@ -36,7 +38,9 @@ export function toEntry(event: MatchingEvent): ProjectionEntry {
       side: 'lost',
       id: event.lostReportId,
       category: event.category,
-      description: event.description,
+      description: [event.description, event.additionalDescription]
+        .filter(Boolean)
+        .join(' '),
       locations: event.locations,
       approximateLocation: event.approximateLocation,
       dates: event.lostBetween,
@@ -73,6 +77,13 @@ export class InMemoryProjectionStore implements ProjectionStore {
 
   async listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]> {
     return [...this.entries.values()].filter((entry) => entry.side === side);
+  }
+
+  async filterNew(candidates: Candidate[]): Promise<Candidate[]> {
+    return candidates.filter(
+      ({ lostReportId, foundItemId }) =>
+        !this.candidates.has(`${lostReportId}:${foundItemId}`),
+    );
   }
 
   async addCandidates(candidates: Candidate[]): Promise<Candidate[]> {

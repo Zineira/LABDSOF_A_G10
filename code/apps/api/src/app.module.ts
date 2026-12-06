@@ -12,6 +12,7 @@ import { MetricsController } from './metrics/metrics.controller.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SpacesModule } from './spaces/spaces.module.js';
+import { SuggestionsModule } from './suggestions/suggestions.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { SpacesModule } from './spaces/spaces.module.js';
     ChatModule,
     NotificationsModule,
     SpacesModule,
+    SuggestionsModule,
   ],
   controllers: [HealthController, MetricsController],
   providers: [

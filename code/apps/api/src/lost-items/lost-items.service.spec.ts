@@ -55,7 +55,12 @@ function setup() {
   };
   const prisma = {
     $transaction: vi.fn((work: (t: typeof tx) => Promise<unknown>) => work(tx)),
-    lostItemReport: { findUnique: vi.fn(), create: tx.lostItemReport.create },
+    lostItemReport: {
+      findUnique: vi.fn(),
+      findMany: vi.fn(),
+      updateMany: vi.fn(),
+      create: tx.lostItemReport.create,
+    },
     user: { findUnique: vi.fn() },
   };
   const outbox = {
@@ -223,25 +228,25 @@ describe('LostItemsService', () => {
     });
   });
 
-  describe('createFromChat', () => {
-    it('stores the report for the member without publishing an event', async () => {
-      const { service, prisma, outbox } = setup();
+  describe('create from the assistant (US-05)', () => {
+    it('also keeps the place and the time as the person said them, and publishes the event', async () => {
+      const { service, tx, outbox } = setup();
 
-      await service.createFromChat(
-        {
-          description: 'casaco',
-          location: 'biblioteca',
-          timeDescription: 'ontem',
-        },
-        member,
-      );
+      await service.create(form(), member, {
+        location: 'na sala B201',
+        timeDescription: 'ontem à tarde',
+      });
 
-      expect(prisma.lostItemReport.create).toHaveBeenCalledWith(
+      expect(tx.lostItemReport.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ ownerId: member.id }),
+          data: expect.objectContaining({
+            ownerId: member.id,
+            location: 'na sala B201',
+            timeDescription: 'ontem à tarde',
+          }),
         }),
       );
-      expect(outbox.add).not.toHaveBeenCalled();
+      expect(outbox.add).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -289,6 +294,7 @@ describe('LostItemsService', () => {
       const { service, prisma } = setup();
       prisma.lostItemReport.findUnique.mockResolvedValue({
         ownerId: member.id,
+        description: 'Garrafa azul',
       });
       prisma.user.findUnique.mockResolvedValue({
         id: member.id,
@@ -300,7 +306,9 @@ describe('LostItemsService', () => {
         id: member.id,
         name: member.name,
         email: 'membro@lostfound.local',
+        description: 'Garrafa azul',
       });
+      expect(prisma.lostItemReport.findUnique).toHaveBeenCalledTimes(1);
       expect(prisma.user.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: member.id } }),
       );
@@ -314,11 +322,113 @@ describe('LostItemsService', () => {
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
 
+    it('has no owner when the owner no longer exists, without throwing', async () => {
+      const { service, prisma } = setup();
+      prisma.lostItemReport.findUnique.mockResolvedValue({
+        ownerId: member.id,
+        description: 'Garrafa azul',
+      });
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.ownerOf(REPORT_ID)).resolves.toBeNull();
+    });
+
     it('has no owner for an id that is not a UUID, without asking the database', async () => {
       const { service, prisma } = setup();
 
       await expect(service.ownerOf('lost-1')).resolves.toBeNull();
       expect(prisma.lostItemReport.findUnique).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listMine', () => {
+    it('lists only my reports, newest first', async () => {
+      const { service, prisma } = setup();
+      prisma.lostItemReport.findMany.mockResolvedValue([row()]);
+
+      await service.listMine(member);
+
+      expect(prisma.lostItemReport.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { ownerId: member.id },
+          orderBy: { createdAt: 'desc' },
+        }),
+      );
+    });
+
+    it('shows the case code and the desk only while there is a possible match', async () => {
+      const { service, prisma } = setup();
+      const desk = {
+        caseCode: 'CASO-K7Q4MZ',
+        dropOffPointName: 'Portaria H',
+        dropOffPointHours: 'Todos os dias, 24 horas',
+      };
+      prisma.lostItemReport.findMany.mockResolvedValue([
+        row({ status: 'POSSIBLE_MATCH', ...desk }),
+        row({ status: 'RESOLVED', ...desk }),
+      ]);
+
+      const [possibleMatch, resolved] = await service.listMine(member);
+
+      expect(possibleMatch).toMatchObject({
+        caseCode: 'CASO-K7Q4MZ',
+        dropOffPoint: {
+          name: 'Portaria H',
+          openingHours: 'Todos os dias, 24 horas',
+        },
+      });
+      expect(resolved).toMatchObject({ caseCode: null, dropOffPoint: null });
+      expect(possibleMatch).not.toHaveProperty('ownerId');
+      expect(possibleMatch).not.toHaveProperty('details');
+    });
+  });
+
+  describe('markPossibleMatch', () => {
+    const validated = {
+      type: 'SuggestionValidated' as const,
+      eventId: '7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b',
+      occurredAt: '2026-12-04T09:15:00.000Z',
+      suggestionId: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
+      lostReportId: REPORT_ID,
+      foundItemId: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+      caseCode: 'CASO-K7Q4MZ',
+      dropOffPoint: {
+        name: 'Portaria H',
+        openingHours: 'Todos os dias, 24 horas',
+      },
+    };
+
+    it('moves an open report to POSSIBLE_MATCH with the case code and the desk', async () => {
+      const { service, prisma } = setup();
+      prisma.lostItemReport.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(service.markPossibleMatch(validated)).resolves.toBe(true);
+
+      expect(prisma.lostItemReport.updateMany).toHaveBeenCalledWith({
+        where: { id: REPORT_ID, status: 'OPEN' },
+        data: {
+          status: 'POSSIBLE_MATCH',
+          caseCode: 'CASO-K7Q4MZ',
+          dropOffPointName: 'Portaria H',
+          dropOffPointHours: 'Todos os dias, 24 horas',
+        },
+      });
+    });
+
+    it('leaves a report that is not open as it is', async () => {
+      const { service, prisma } = setup();
+      prisma.lostItemReport.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.markPossibleMatch(validated)).resolves.toBe(false);
+    });
+
+    it('ignores a lost report id that is not a UUID, without asking the database', async () => {
+      const { service, prisma } = setup();
+
+      await expect(
+        service.markPossibleMatch({ ...validated, lostReportId: 'lost-1' }),
+      ).resolves.toBe(false);
+      expect(prisma.lostItemReport.updateMany).not.toHaveBeenCalled();
     });
   });
 

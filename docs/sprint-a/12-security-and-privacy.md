@@ -1,6 +1,6 @@
 # Avaliação de segurança e privacidade
 
-**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-12-05
 
 Entregável 9 do Sprint A (secção 7.1.2 do enunciado). Avalia o desenho proposto para o MVP: modelo de ameaças inicial, dados sensíveis, requisitos de controlo de acessos, medidas de minimização de dados e considerações de retenção.
 
@@ -90,7 +90,7 @@ flowchart LR
 | T-15 | **T** · Injeção de SQL ou dados malformados nos pedidos à API | api, BD | Alto | Baixa | Queries parametrizadas pelo Prisma; todos os DTOs são validados (`class-validator` com `whitelist`) e os campos desconhecidos são rejeitados | EN-01 |
 | T-16 | **I** · Segredos (password da BD e credenciais do email) no repositório, nas imagens ou nos logs | Repositório, CI, containers | Alto | Média | `.env` fora do git, com `.env.example` sem valores reais; containers com utilizador não-root; segredos do deploy fora do repositório | EN-01, EN-03 |
 | T-17 | **T** · Dependência maliciosa ou comprometida (supply chain) | Build, CI | Alto | Baixa | Lockfiles; o npm só corre os install scripts aprovados (`allowScripts`); verificação de dependências no CI | EN-01, EN-02 |
-| T-18 | **S** · Phishing: emails falsos que imitam os avisos da plataforma para roubar credenciais | Notificações | Médio | Baixa | Os emails não têm detalhes do objeto, só o balcão, o código do caso e um link para a aplicação, e avisam que a plataforma nunca pede passwords nem pagamentos | US-17 |
+| T-18 | **S** · Phishing: emails falsos que imitam os avisos da plataforma para roubar credenciais | Notificações | Médio | Baixa | Os emails não têm detalhes do objeto encontrado, só a descrição da perda numa linha, o balcão, o código do caso e um link para a aplicação, e avisam que a plataforma nunca pede passwords nem pagamentos | US-17 |
 | T-19 | **I** · (FB-01) Sondagem pelo assistente: um bot ou uma conta cria muitos registos de perda com descrições diferentes e usa os avisos de correspondência para descobrir que objetos estão em custódia | Assistente, notificações | Médio | Média | O assistente nunca diz durante a conversa se há correspondência; o aviso só sai depois de o vigilante validar a sugestão (US-14), o que trava a sondagem em massa; o aviso não tem detalhes do objeto; limite de registos de perda abertos por utilizador ; limites por utilizador e por IP; saber que um objeto existe não chega, porque a entrega exige os detalhes privados e a identidade no balcão | US-05, US-14, US-17, US-21, US-23, US-24 |
 | T-20 | **I** · Quem guarda os objetos vê descrições de perdas de outras pessoas ao validar sugestões | Fila de sugestões | Médio | Média | Vê só a descrição, a categoria, o local e a data, sem nome nem email (US-12), e, a partir do Sprint C, cada consulta fica na auditoria (US-03) | US-03, US-12, US-14 |
 
@@ -107,7 +107,7 @@ flowchart LR
 | Código do caso e registo da entrega: quem levantou, quando, que vigilante, como confirmou a identidade (US-21, US-24) | BD | Fechar o caso e resolver disputas | O membro (só o código), o vigilante e o administrador (auditoria) | Média |
 | Correspondências sugeridas (US-12) | BD: as pontuações no schema `matching` (worker) e as sugestões publicadas no schema `cases` (api) | Preparar a confirmação no balcão; avaliar a IA | Só o vigilante. O dono recebe só o aviso, sem detalhes do objeto | Média |
 | Auditoria (US-03) e logs com correlation ID (EN-05) | BD e logs | Investigar abusos; diagnóstico | O administrador; a equipa de operação | Média |
-| Notificações e preferências (US-17 a US-19) | BD; fornecedor de email | Avisar o dono | O próprio | Baixa |
+| Notificações e preferências (US-17 a US-19) | BD; fornecedor de email: o email do dono e a descrição da perda numa linha, até 80 caracteres (US-36) | Avisar o dono e dizer-lhe a que perda se refere o aviso | O próprio | Média: a descrição é texto livre escrito pelo dono e pode ter dados pessoais; por isso vai cortada |
 | Texto enviado ao LLM: conversa do assistente e descrições para a correspondência (US-11, US-12) | Modelo local, só em memória (ADR-001) | Conduzir a conversa, extrair atributos e comparar descrições | Só o modelo local | Média: sem identidade nem os detalhes privados do objeto encontrado (US-15). Na conversa, a resposta sobre os detalhes não vai para o modelo; na correspondência, faz parte da descrição da perda |
 | Dead-letter queue (EN-04) e backups (EN-11) | Broker; armazenamento dos backups | Recuperar falhas | A equipa de operação | A dos dados que contêm |
 
@@ -141,7 +141,7 @@ Princípios:
 - **Os detalhes privados do objeto encontrado nunca são mostrados a membros, nem pedidos pelo assistente, nem enviados ao LLM** (US-15). É o vigilante que os pergunta no balcão .
 - **A conversa com o assistente não é guardada depois de criado o registo de perda**; fica só o registo estruturado .
 - **Só o email institucional que vem do login.** Não pedimos telefone, morada, n.º de identificação nem assinatura; o regulamento de perdidos e achados da FCTUC recolhe estes dados em papel sem referir o RGPD [R5]. Na entrega, o vigilante confirma a identidade presencialmente e regista apenas que a confirmou e como, sem copiar o número do documento.
-- **Os emails não têm detalhes do objeto**, só o balcão, o código do caso e um link para a aplicação (US-17).
+- **Os emails não têm detalhes do objeto encontrado**, só a descrição da perda numa linha (até 80 caracteres, como o próprio dono a escreveu), o balcão, o código do caso e um link para a aplicação (US-17, US-36).
 - **Não há chat entre pessoas nem troca de contactos.** O assistente só recolhe a descrição; o vigilante faz a mediação (fora do âmbito no backlog).
 - **Os agradecimentos são anónimos nos dois sentidos** (US-28). O histórico de contribuições é opt-in, visível só para o próprio e sem rankings públicos (US-29).
 - **Os eventos levam IDs e campos públicos, sem identidade nem detalhes privados.** Os logs não guardam o conteúdo dos registos, só IDs e o correlation ID (EN-05).

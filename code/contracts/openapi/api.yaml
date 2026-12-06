@@ -135,12 +135,12 @@ components:
         status: { $ref: '#/components/schemas/LostReportStatus' }
         description: { type: string }
         locations:
-          description: Vazio nos registos do assistente, até à US-05.
+          description: Vazio só nos registos antigos do assistente, de antes da US-05.
           type: array
           items: { type: string }
         approximateLocation: { type: boolean }
         lostBetween:
-          description: Vazio nos registos do assistente, até à US-05.
+          description: Vazio só nos registos antigos do assistente, de antes da US-05.
           oneOf:
             - type: 'null'
             - type: object
@@ -150,10 +150,10 @@ components:
                 to: { type: string, format: date-time }
               additionalProperties: false
         location:
-          description: Local em texto, só nos registos do assistente, até à US-05.
+          description: O local como a pessoa o disse ao assistente. Vazio no formulário.
           type: [string, 'null']
         timeDescription:
-          description: Hora em texto, só nos registos do assistente, até à US-05.
+          description: A hora como a pessoa a disse ao assistente. Vazio no formulário.
           type: [string, 'null']
         details: { type: [string, 'null'] }
         createdAt: { type: string, format: date-time }
@@ -163,21 +163,38 @@ components:
       description: Estados do doc 04. «Possível correspondência» só depois de o vigilante validar (US-14).
       enum: [OPEN, POSSIBLE_MATCH, RESOLVED, CANCELLED, EXPIRED]
     MyLostReport:
-      description: O que o dono vê da sua perda (US-06). Nunca mostra o objeto encontrado.
+      description: |
+        O que o dono vê da sua perda (US-06). Nunca mostra o objeto encontrado. Com uma
+        possível correspondência, diz só o código do caso e onde e quando ir ao balcão.
       type: object
-      required: [id, description, locations, approximateLocation, status, createdAt]
+      required: [id, status, description, locations, approximateLocation, caseCode, dropOffPoint, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/LostReportStatus' }
         description: { type: string }
         locations:
           type: array
           items: { $ref: '#/components/schemas/Space' }
         approximateLocation: { type: boolean }
-        status: { $ref: '#/components/schemas/LostReportStatus' }
         caseCode:
-          description: Só depois de a sugestão ser validada.
+          description: Só com o estado `POSSIBLE_MATCH`, depois de o vigilante validar a sugestão.
           type: [string, 'null']
+        dropOffPoint:
+          description: Onde e quando ir buscar o objeto. Só com o estado `POSSIBLE_MATCH`.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [name, openingHours]
+              properties:
+                name: { type: string }
+                openingHours: { type: string }
+              additionalProperties: false
         createdAt: { type: string, format: date-time }
+        updatedAt:
+          description: A última alteração, por exemplo a passagem a «Possível correspondência».
+          type: string
+          format: date-time
+      additionalProperties: false
     # --- Assistente (F1, conversa no worker) ---
     ChatDraft:
       description: O que já se sabe do objeto. Viaja entre a web, a api e o worker a cada mensagem.
@@ -188,7 +205,9 @@ components:
         location: { type: string, minLength: 1 }
         timeDescription: { type: string, minLength: 1 }
         details: { type: string, minLength: 1 }
-        asking: { enum: [kind, description, location, timeDescription, details] }
+        asking:
+          description: A última pergunta do assistente; `confirm` é o resumo antes de gravar (US-05).
+          enum: [kind, description, location, timeDescription, details, confirm]
       additionalProperties: false
     ChatMessage:
       type: object
@@ -286,7 +305,18 @@ components:
               type: array
               items: { $ref: '#/components/schemas/Space' }
             approximateLocation: { type: boolean }
+            lostBetween:
+              description: Intervalo em que a pessoa diz ter perdido o objeto, se o indicou.
+              type: object
+              required: [from, to]
+              properties:
+                from: { type: string, format: date-time }
+                to: { type: string, format: date-time }
+              additionalProperties: false
           additionalProperties: false
+        withoutAi:
+          description: Pontuada só pelas regras, porque a IA falhou ou está desligada (US-13).
+          type: boolean
         foundItem: { $ref: '#/components/schemas/FoundItem' }
         createdAt: { type: string, format: date-time }
     Validation:
@@ -430,8 +460,9 @@ paths:
       tags: [Perdas]
       operationId: listMyLostItems
       summary: As perdas do próprio, com o estado (US-06)
+      description: As mais recentes primeiro, até 100.
       x-slice: F1
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       responses:
         '200':
@@ -567,7 +598,7 @@ paths:
       operationId: listMatchSuggestions
       summary: Sugestões por rever, com a explicação (US-12.2)
       x-slice: F4
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       responses:
         '200':
@@ -585,7 +616,7 @@ paths:
       summary: Valida a sugestão e gera o código do caso (US-14)
       description: A perda passa a «Possível correspondência» e é publicado `SuggestionValidated`, que dispara o aviso (US-17).
       x-slice: F4
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       parameters:
         - $ref: '#/components/parameters/Id'
@@ -604,7 +635,7 @@ paths:
       operationId: rejectMatchSuggestion
       summary: Rejeita a sugestão, com motivo (US-14)
       x-slice: F4
-      x-status: planned
+      x-status: implemented
       security: [{ session: [] }]
       parameters:
         - $ref: '#/components/parameters/Id'

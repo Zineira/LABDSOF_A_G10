@@ -41,6 +41,30 @@ export type LostItemReport = {
   updatedAt: string;
 };
 
+/** O que o dono vê das suas perdas (US-06). Nunca nada do objeto encontrado. */
+export type MyLostReport = {
+  id: string;
+  status: LostReportStatus;
+  description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  /** Só com uma possível correspondência. */
+  caseCode: string | null;
+  /** Onde e quando ir ao balcão, só com uma possível correspondência. */
+  dropOffPoint: { name: string; openingHours: string } | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** As perdas de quem tem a sessão, as mais recentes primeiro (US-06). */
+export async function listMyLostItems(): Promise<MyLostReport[]> {
+  const res = await apiFetch("/me/lost-items", { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
 /** O que o assistente já sabe do objeto. A web guarda-o e devolve-o a cada mensagem. */
 export type ChatDraft = {
   kind?: "lost" | "found";
@@ -321,6 +345,9 @@ export async function listFoundItems(
 export type DeskLostReport = {
   id: string;
   description: string;
+  locations: string[];
+  approximateLocation: boolean;
+  lostBetween: { from: string; to: string } | null;
   location: string | null;
   timeDescription: string | null;
   details: string | null;
@@ -506,4 +533,71 @@ export async function getSpaces(): Promise<Space[] | null> {
   } catch {
     return null;
   }
+}
+
+/** Uma sugestão na fila do vigilante (US-12.2). Sem a identidade do dono nem os detalhes privados. */
+export type MatchSuggestion = {
+  id: string;
+  score: { value: number; origin: string; version: string; explanation: string };
+  /** Pontuada só pelas regras, porque a IA falhou ou está desligada (US-13). */
+  withoutAi: boolean;
+  createdAt: string;
+  lostReport: {
+    id: string;
+    description: string;
+    additionalDescription?: string;
+    locations: string[];
+    approximateLocation: boolean;
+    lostBetween?: { from: string; to: string };
+  };
+  foundItem: {
+    id: string;
+    custodyCode: string;
+    category: string;
+    description: string;
+    location: string | null;
+    foundAt: string;
+    dropOffPoint: { id: string; name: string; openingHours: string };
+  };
+};
+
+/** A fila de sugestões, ou `null` se a pessoa não for vigilante (403). */
+export async function listMatchSuggestions(): Promise<MatchSuggestion[] | null> {
+  const res = await apiFetch("/match-suggestions", { cache: "no-store" });
+  if (res.status === 403) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+export type SuggestionDecision =
+  | { id: string; status: "VALIDATED" | "REJECTED"; caseCode?: string }
+  | { error: string };
+
+/** Valida ou rejeita uma sugestão (US-14). Um 409 quer dizer que já foi decidida. */
+export async function decideMatchSuggestion(
+  id: string,
+  decision: "validate" | "reject",
+  reason?: string,
+): Promise<SuggestionDecision> {
+  const res = await apiFetch(
+    `/match-suggestions/${encodeURIComponent(id)}/${decision}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(reason ? { reason } : {}),
+    },
+  );
+  if (res.status === 409 || res.status === 404) {
+    const body = await res.json().catch(() => ({}));
+    return { error: body.message ?? "Esta sugestão já foi decidida." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  // A rejeição responde 204, sem corpo.
+  return decision === "reject" ? { id, status: "REJECTED" } : res.json();
 }

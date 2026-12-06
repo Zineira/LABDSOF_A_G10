@@ -8,7 +8,8 @@ import {
   ValidatedSuggestions,
 } from '../src/cases/validated-suggestions.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { asUser } from './support/auth.js';
+import { asUser, TEST_USERS } from './support/auth.js';
+import { newCaseCode } from './support/case-code.js';
 
 // As sugestões validadas são da F4 (US-14), que ainda não existe: um stub aponta um
 // código do caso para uma perda e um objeto reais. O resto corre contra a base de dados.
@@ -16,7 +17,7 @@ describe('Cases at the desk (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const suggestions = new Map<string, ValidatedSuggestion>();
-  const caseCode = `TST-${randomUUID().slice(0, 6).toUpperCase()}`;
+  const caseCode = newCaseCode();
   let foundItemId: string;
   let lostReportId: string;
 
@@ -53,8 +54,10 @@ describe('Cases at the desk (e2e)', () => {
       .set(asUser(app, 'member'))
       .send({
         description: 'Carregador de portátil',
-        location: 'B201',
         details: 'Tem um autocolante',
+        locations: ['B201'],
+        lostFrom: '2026-12-01T08:00:00.000Z',
+        lostTo: '2026-12-01T10:00:00.000Z',
       })
       .expect(201);
     lostReportId = report.body.id;
@@ -87,7 +90,14 @@ describe('Cases at the desk (e2e)', () => {
         id: lostReportId,
         description: 'Carregador de portátil',
         details: 'Tem um autocolante',
-        owner: null,
+        locations: ['B201'],
+        approximateLocation: false,
+        lostBetween: {
+          from: '2026-12-01T08:00:00.000Z',
+          to: '2026-12-01T10:00:00.000Z',
+        },
+        // O nome de quem registou a perda (EN-21), para confirmar a identidade.
+        owner: { name: TEST_USERS.member.name },
       },
       foundItem: {
         id: foundItemId,
@@ -123,7 +133,7 @@ describe('Cases at the desk (e2e)', () => {
   });
 
   it('answers 404 for a case code or an item that does not exist', async () => {
-    await get('/cases/NOPE-000').expect(404);
+    await get(`/cases/${newCaseCode()}`).expect(404);
     await get(`/cases/without-notice/${randomUUID()}`).expect(404);
   });
 

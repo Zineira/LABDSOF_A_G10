@@ -10,6 +10,9 @@ import { AppModule } from '../src/app.module.js';
 import { WorkerClient } from '../src/chat/worker.client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { SpacesClient } from '../src/spaces/spaces.client.js';
+import { createEvent } from '../src/events/event.js';
+import type { MatchSuggested } from '../src/suggestions/match-suggested.js';
+import { SuggestionsService } from '../src/suggestions/suggestions.service.js';
 import { setupHttp } from '../src/setup-http.js';
 import { asUser } from './support/auth.js';
 
@@ -132,6 +135,46 @@ describe('api contract (e2e)', () => {
     expectSchema(anonymous.body, 'Error');
   });
 
+  it('GET /me/lost-items returns my reports as MyLostReport, also with a possible match', async () => {
+    op('GET', '/me/lost-items');
+
+    const created = await request(app.getHttpServer())
+      .post('/lost-items')
+      .set(asUser(app, 'member'))
+      .send({
+        description: 'garrafa metálica',
+        locations: ['B'],
+        approximateLocation: true,
+        lostFrom: '2026-12-03T13:00:00.000Z',
+        lostTo: '2026-12-03T17:00:00.000Z',
+      })
+      .expect(201);
+    createdIds.push(created.body.id);
+    await app.get(PrismaService).lostItemReport.update({
+      where: { id: created.body.id },
+      data: {
+        status: 'POSSIBLE_MATCH',
+        caseCode: 'CASO-K7Q4MZ',
+        dropOffPointName: 'Portaria H',
+        dropOffPointHours: 'Todos os dias, 24 horas',
+      },
+    });
+
+    const mine = await request(app.getHttpServer())
+      .get('/me/lost-items')
+      .set(asUser(app, 'member'))
+      .expect(200);
+    expectResponse(mine.body, '/me/lost-items', 'get');
+    expect(mine.body).toContainEqual(
+      expect.objectContaining({ id: created.body.id, caseCode: 'CASO-K7Q4MZ' }),
+    );
+
+    const anonymous = await request(app.getHttpServer())
+      .get('/me/lost-items')
+      .expect(401);
+    expectSchema(anonymous.body, 'Error');
+  });
+
   it('POST /chat returns a ChatReply during and at the end of the conversation', async () => {
     op('POST', '/chat');
 
@@ -159,11 +202,17 @@ describe('api contract (e2e)', () => {
       },
       complete: true,
       usedAi: false,
+      report: {
+        locations: ['biblioteca'],
+        approximateLocation: true,
+        lostFrom: '2026-12-03T00:00:00.000Z',
+        lostTo: '2026-12-03T23:59:00.000Z',
+      },
     });
     const last = await request(app.getHttpServer())
       .post('/chat')
       .set(asUser(app, 'member'))
-      .send({ message: 'preto' })
+      .send({ message: 'sim' })
       .expect(200);
     createdIds.push(last.body.saved.id);
     expectSchema(last.body, 'ChatReply');
@@ -191,6 +240,106 @@ describe('api contract (e2e)', () => {
       .get('/metrics')
       .expect(200)
       .expect('Content-Type', /^text\/plain/);
+  });
+
+  it('the guard queue, validation and rejection follow the F4 contract', async () => {
+    op('GET', '/match-suggestions');
+    op('POST', '/match-suggestions/{id}/validate');
+    op('POST', '/match-suggestions/{id}/reject');
+    const prisma = app.get(PrismaService);
+    const server = app.getHttpServer();
+    const lost = async (description: string) => {
+      const res = await request(server)
+        .post('/lost-items')
+        .set(asUser(app, 'member'))
+        .send({
+          description,
+          locations: ['B201'],
+          lostFrom: '2026-12-01T08:00:00.000Z',
+          lostTo: '2026-12-01T12:00:00.000Z',
+        })
+        .expect(201);
+      createdIds.push(res.body.id);
+      return res.body.id as string;
+    };
+    const found = async () =>
+      (
+        await request(server)
+          .post('/found-items')
+          .set(asUser(app, 'guard'))
+          .send({
+            category: 'carregadores',
+            description: 'Carregador branco',
+            location: 'B201',
+            foundAt: '2026-12-01T10:30:00.000Z',
+            dropOffPointId: 'bloco-b',
+          })
+          .expect(201)
+      ).body.id as string;
+    const pairs = [
+      [await lost('carregador branco'), await found()],
+      [await lost('garrafa azul'), await found()],
+    ];
+    const suggestions = app.get(SuggestionsService);
+    for (const [lostReportId, foundItemId] of pairs)
+      await suggestions.record(
+        createEvent<MatchSuggested>({
+          type: 'MatchSuggested',
+          lostReportId,
+          foundItemId,
+          score: {
+            value: 0.8,
+            origin: 'RULES',
+            version: 'rules-v1',
+            explanation: 'mesma categoria; mesma sala',
+          },
+        }),
+      );
+
+    try {
+      const queue = await request(server)
+        .get('/match-suggestions')
+        .set(asUser(app, 'guard'))
+        .expect(200);
+      expectResponse(queue.body, '/match-suggestions', 'get');
+      const [first, second] = pairs.map(
+        ([lostReportId]) =>
+          queue.body.find(
+            (s: { lostReport: { id: string } }) =>
+              s.lostReport.id === lostReportId,
+          ).id as string,
+      );
+
+      const validated = await request(server)
+        .post(`/match-suggestions/${first}/validate`)
+        .set(asUser(app, 'guard'))
+        .expect(200);
+      expectResponse(
+        validated.body,
+        '/match-suggestions/{id}/validate',
+        'post',
+      );
+
+      await request(server)
+        .post(`/match-suggestions/${second}/reject`)
+        .set(asUser(app, 'guard'))
+        .send({ reason: 'cor diferente' })
+        .expect(204);
+      const invalid = await request(server)
+        .post(`/match-suggestions/${second}/reject`)
+        .set(asUser(app, 'guard'))
+        .send({})
+        .expect(400);
+      expectSchema(invalid.body, 'Error');
+    } finally {
+      const foundItemIds = pairs.map(([, foundItemId]) => foundItemId);
+      await prisma.matchSuggestion.deleteMany({
+        where: { foundItemId: { in: foundItemIds } },
+      });
+      await prisma.foundItem.deleteMany({
+        where: { id: { in: foundItemIds } },
+      });
+    }
   });
 
   it('every implemented operation in the contract is covered by this test', () => {

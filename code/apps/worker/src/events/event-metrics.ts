@@ -78,7 +78,10 @@ new Gauge({
 });
 
 // Os tamanhos leem-se uma vez por leitura do /metrics: a fila principal pede-os
-// ao broker e a dead-letter queue usa a mesma resposta.
+// ao broker e a dead-letter queue usa a mesma resposta. Isto depende da ordem: o
+// prom-client começa os collect pela ordem em que os gauges foram registados, e o da
+// fila principal guarda a leitura antes do primeiro await. Por isso tem de ficar
+// antes do da dead-letter queue.
 let reading: Promise<QueueSize[]> = Promise.resolve([]);
 
 new Gauge({
