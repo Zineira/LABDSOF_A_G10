@@ -1,16 +1,20 @@
 # Desempenho e escalabilidade
 
-**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-05
+**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-06
 
 Como se mede o desempenho do produto com carga (EV-06, #76), contra o [NFR-04](../sprint-a/08-nfrs.md): p95 dos endpoints síncronos ≤ 500 ms com 20 utilizadores em simultâneo, p95 da resposta do assistente ≤ 5 s e p95 entre o registo e a sugestão gravada ≤ 60 s.
 
 ## O que está feito
 
-- Guião de carga em [`perf/journey.js`](../../perf/journey.js), para o [k6](https://k6.io). Antes da carga, entra com o login simulado como o membro de teste (US-01), e todos os utilizadores virtuais usam essa sessão. Cada utilizador virtual faz a jornada que já existe:
+- Guião de carga em [`perf/journey.js`](../../perf/journey.js), para o [k6](https://k6.io). Antes da carga, entra com o login simulado como o membro e como o vigilante de teste (US-01), e todos os utilizadores virtuais usam essas duas sessões. Cada utilizador virtual faz a jornada principal, do lado do membro e do lado da portaria:
   1. abre a página inicial;
-  2. regista uma perda pelo formulário e lê o registo;
-  3. descreve a perda ao assistente em duas mensagens, com pausas como as de uma pessoa a escrever;
-  4. vê o contador de notificações por ler, abre a página das notificações e a lista (US-18).
+  2. regista uma perda pelo formulário, com o objeto, a sala e o intervalo de tempo (US-31), e lê o registo;
+  3. como vigilante, regista o mesmo objeto, encontrado na mesma sala (US-08), e abre o inventário (US-26);
+  4. como vigilante, vê a fila das sugestões a cada 2 s até aparecer a sugestão deste par (US-12, US-13), e valida-a (US-14);
+  5. descreve a perda ao assistente em duas mensagens, com pausas como as de uma pessoa a escrever;
+  6. vê o contador de notificações por ler, abre a página das notificações e a lista (US-17, US-18).
+- Tempo do registo até à sugestão gravada: conta desde o pedido que regista o objeto até a sugestão aparecer na fila do vigilante. Fica na métrica `match_suggestion_duration`, com o limite do NFR-04 (p95 ≤ 60 s). Se a sugestão não aparecer em 120 s (`SUGGESTION_TIMEOUT_S`), conta os 120 s e a verificação "sugestão na fila" falha. Como a fila se vê a cada 2 s, o tempo medido pode ter até 2 s a mais.
+- A perda e o objeto de cada utilizador virtual levam uma marca só deles (por exemplo `ref3x12`), para a sugestão certa ser a mais provável da fila. A fila só mostra as 100 sugestões mais prováveis.
 - Recolha das métricas durante o teste em [`perf/metrics.mjs`](../../perf/metrics.mjs): corre o k6 e lê o `/metrics` da api e do worker (EN-06, [observabilidade](observabilidade.md)) a cada 5 s. No fim mostra, por serviço:
   - o CPU, a memória e o atraso do event loop;
   - as filas, a dead-letter queue e o outbox;
@@ -24,7 +28,7 @@ Como se mede o desempenho do produto com carga (EV-06, #76), contra o [NFR-04](.
 - Dois cenários:
   - `nfr` (o padrão): 20 utilizadores durante 2 minutos, o que o NFR-04 pede;
   - `capacity`: sobe até 20, 50 e 100 utilizadores, para o relatório dizer até onde o ambiente aguenta.
-- Só dados sintéticos: as perdas criadas acabam em "(teste de carga)", para se poderem apagar depois.
+- Só dados sintéticos: as perdas criadas acabam em "(teste de carga)" e os objetos têm "teste de carga" nos detalhes privados, para se poderem apagar depois.
 
 ## Como correr
 
@@ -40,24 +44,56 @@ O `k6 run` também corre sozinho, sem as métricas dos serviços. Fora do Docker
 
 O resumo completo do k6 fica em `perf/results/<data>-<cenário>.json` e o das métricas em `perf/results/<data>-metrics.json`. No ecrã aparece o p95 de cada tipo de pedido, com OK ou FALHA, e o resumo de cada serviço.
 
-Para apagar as perdas criadas pelo teste:
+Para apagar o que o teste criou (avisos, sugestões, objetos e perdas, por esta ordem):
 
 ```sql
+DELETE FROM cases.notifications WHERE dedup_key IN (
+  SELECT 'MATCH_FOUND:' || s.id FROM cases.match_suggestions s
+  JOIN cases.lost_item_reports l ON l.id = s.lost_report_id
+  WHERE l.description LIKE '%(teste de carga)');
+DELETE FROM cases.match_suggestions WHERE lost_report_id IN (
+  SELECT id FROM cases.lost_item_reports WHERE description LIKE '%(teste de carga)')
+  OR found_item_id IN (SELECT id FROM cases.found_items WHERE private_marks = 'teste de carga');
+DELETE FROM cases.found_items WHERE private_marks = 'teste de carga';
 DELETE FROM cases.lost_item_reports WHERE description LIKE '%(teste de carga)';
 ```
+
+A projeção do worker (schema `matching`) fica com os registos apagados. Por isso, o melhor é correr o teste num ambiente que se possa deitar fora, e não no de produção com dados reais.
 
 ## O que falta
 
 | Falta | Porquê | Depende de |
 |---|---|---|
-| Medir o p95 entre o registo e a sugestão gravada (≤ 60 s) com carga | A US-12 e a US-14 já estão na `main`. Num teste manual levou 20 a 30 s (ver "Medições manuais"), mas falta medi-lo com 20 utilizadores | Juntar ao guião a espera pela sugestão |
-| Juntar o balcão à jornada | O endpoint ainda não está na `main` | US-20 (#50) |
+| Medir o p95 entre o registo e a sugestão gravada (≤ 60 s) com o modelo e em produção | O guião já o mede (ver "Ensaio local, 2026-12-06"), mas só correu num portátil e sem o modelo: as sugestões saíram pelas regras, depois de a IA falhar | Modelo no ambiente onde se corre o teste; correr em produção (linha de baixo) |
+| Juntar o balcão à jornada | O guião ainda não abre o caso no balcão nem confirma a posse e a entrega (US-20, US-21) | — |
 | Medir o assistente com o modelo a responder, com carga | Nos ensaios com carga o worker estava sem modelo (modo degradado). Num teste manual, com o modelo, uma resposta já passou muito dos 5 s (ver "Medições manuais") | Modelo no ambiente onde se corre o teste; aquecimento do modelo (#223) |
 | Correr no ambiente de produção, guardar os resultados aqui e dizer até quantos utilizadores aguenta | O deploy contínuo (EN-03) já está na `main`, mas o teste ainda não correu lá | — |
 
 ## Resultados
 
 Ainda sem resultados no ambiente de produção.
+
+### Ensaio local, 2026-12-06: jornada com a portaria
+
+Num portátil de desenvolvimento (AMD Ryzen 7 7840HS, 16 núcleos, 30 GB), com o `docker compose` da `main` num projeto à parte (api, worker, web, PostgreSQL, RabbitMQ, Mailpit e o simulador dos espaços), sem o Ollama e com a base de dados vazia no início. No mesmo portátil corria outro `docker compose`, com o Ollama. O cenário `capacity` correu logo a seguir ao `nfr`, com os dados que este deixou.
+
+Sem o Ollama, o worker estava em modo degradado: todas as chamadas ao modelo falharam, o assistente respondeu com perguntas fixas e as sugestões saíram pelas regras (US-13). **Nem o tempo do assistente nem o do registo até à sugestão contam para o NFR-04 com o modelo.** Servem para confirmar o guião e ver como se porta o sistema com a jornada toda.
+
+| Cenário | Utilizadores | p95 síncronos | p95 assistente | p95 registo até à sugestão | Sugestões a tempo | Erros | Pedidos/s | Resultados |
+|---|---|---|---|---|---|---|---|---|
+| `nfr` | 20 durante 2 min | 39 ms | 10 435 ms (sem modelo) | 18,3 s (máx. 30,4 s) | 78 de 78 | 0 % | 8,9 | [k6](../../perf/results/2026-12-06-17-10-nfr.json), [métricas](../../perf/results/2026-12-06-17-10-metrics.json) |
+| `capacity` | até 100 | 42 ms | 10 471 ms (sem modelo) | 58,5 s (máx. 121,8 s) | 140 de 145 | 0 % | 20,9 | [k6](../../perf/results/2026-12-06-17-15-capacity.json), [métricas](../../perf/results/2026-12-06-17-15-metrics.json) |
+
+"Sugestões a tempo" conta só os objetos cuja espera acabou antes do fim do teste. No `nfr` foram registados 82 objetos e no `capacity` 197: os restantes ainda esperavam quando o teste acabou e não entram no p95. No `capacity`, 5 sugestões não apareceram em 120 s.
+
+O que se viu:
+- os endpoints síncronos, já com o registo do objeto, o inventário, a fila das sugestões e a validação, ficaram com o p95 ≤ 50 ms na api, e o NFR-04 pede ≤ 500 ms;
+- com 20 utilizadores, o p95 do registo até à sugestão (18,3 s) ficou abaixo dos 60 s; com até 100, ficou nos 58,5 s, no limite;
+- o worker fez 3292 chamadas ao modelo no `nfr` e 21 074 no `capacity`, todas falhadas, e o p95 de cada chamada ficou entre 10 e 20 s (o histograma só diz o bucket). São muitas mais do que as mensagens ao assistente: a correspondência pede ao modelo uma pontuação por cada par candidato, e os pares crescem com as perdas e os objetos em aberto;
+- no `capacity`, a fila de eventos do worker chegou a 98 eventos à espera (0 na dead-letter), e no fim havia 13 857 sugestões gravadas para 281 objetos;
+- no `capacity`, a api usou em média 0,34 núcleos e no máximo 346 MB, e o worker 0,12 núcleos e 423 MB; o atraso do event loop não passou de 28 ms.
+
+**Onde está o gargalo:** continua a ser o modelo, agora também na correspondência. Sem modelo, cada chamada falha, mas com esta carga só ao fim de 10 a 20 s no p95, e o assistente e a correspondência esperam por isso. Sem carga, uma ligação ao Ollama em falta falha logo. O porquê ainda não se sabe (suposição: as tentativas de ligação ficam em fila no worker). Com o modelo, cada par candidato é uma chamada que, nas medições manuais, leva vários segundos. Suposição, ainda por medir: com o modelo, o tempo do registo até à sugestão sobe com o número de pares, e é aí que os 60 s do NFR-04 ficam em risco. Falta medi-lo com o modelo e em produção (ver "O que falta").
 
 ### Ensaio local, 2026-12-03
 
