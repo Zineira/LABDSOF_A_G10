@@ -50,7 +50,7 @@ Estado a 2026-12-06, dia da review do Sprint B. O que ficou por fazer está no d
 | 11. CI/CD pipeline | [`ci.yml`](../.github/workflows/ci.yml) (audit, lint, build, testes, imagens) e [`deploy.yml`](../.github/workflows/deploy.yml) (deploy automático com smoke test e rollback): [deploy.md](sprint-b/deploy.md), [ADR-008](adr/ADR-008-deployment-e-ci-cd.md) | Feito |
 | 12. Structured logging, health checks, and initial metrics | Logs em JSON com correlation ID, `/health` e `/metrics` na api e no worker ([observabilidade.md](sprint-b/observabilidade.md)) | Feito; sem dashboard (Sprint C) |
 | 13. Demonstration of at least one failure condition | Modelo em baixo e email em baixo ([modo-degradado.md](sprint-b/modo-degradado.md)); catálogo de espaços em baixo, com o simulador ([espacos.md](sprint-b/espacos.md)); backups com reposição testada ([backup.md](sprint-b/backup.md)) | Feito |
-| 14. Updated backlog and architecture documentation | [09](sprint-a/09-product-backlog.md) (secção «Resultado do Sprint B»), [05](sprint-a/05-architecture-and-technology.md) (secção «O que mudou no Sprint B») e os [ADRs](adr/README.md) | Em review (SB-02, #222) |
+| 14. Updated backlog and architecture documentation | [09](sprint-a/09-product-backlog.md) (secção «Resultado do Sprint B»), [05](sprint-a/05-architecture-and-technology.md) (secção «O que mudou no Sprint B») e os [ADRs](adr/README.md) | Feito (SB-02, #222) |
 
 ## Regras
 
