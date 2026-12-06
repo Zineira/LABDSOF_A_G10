@@ -120,10 +120,13 @@ Depois do rollback, confirmar que ficou bem:
 
 ```sh
 tail -n 1 /srv/lostfound/releases.log                  # a última linha é o commit escolhido
-curl -s https://158-158-40-41.sslip.io/health          # {"status":"ok"}
+dc images api web worker                               # a coluna TAG é o commit escolhido
+curl -s localhost:3001/health                          # {"status":"ok","database":"up"}
 ```
 
-e ver o estado dos serviços (ver [Operação](#operação)): todos `healthy`, menos os que terminam sozinhos (`migrate`, `migrate-worker`, `ollama-pull`).
+O `dc` é o atalho da [Operação](#operação). O `releases.log` só mostra o que o script escreveu; a tag das imagens mostra o que está mesmo a correr. O `/health` da web não serve para isto: responde sempre `ok`, seja qual for a versão.
+
+Ver também o estado com `dc ps`: todos os serviços com healthcheck em `healthy`. O `proxy` não tem healthcheck e aparece só `Up`. Os que terminam sozinhos (`migrate`, `migrate-worker`, `ollama-pull`) só aparecem com `dc ps -a`, como `Exited (0)`.
 
 Depois do rollback, o próximo merge na `main` faz o deploy normal.
 
@@ -139,11 +142,13 @@ cd /srv/lostfound/current/code
 alias dc='sudo -u deploy docker compose -f docker-compose.yml -f docker-compose.prod.yml'
 ```
 
+O `dc` não define a versão (`RELEASE`). Serve para ver o estado, ler logs e arrancar as dependências (`ollama`, `mailpit`, `rabbitmq`). Para arrancar a api, a web ou o worker, usar o `deploy.sh` ou o `rollback.sh`, não o `dc up`: sem `RELEASE`, o Compose procura as imagens `:local`.
+
 No PC, na pasta `code/`, os mesmos comandos funcionam com `docker compose` no lugar de `dc`.
 
 | Para… | Comando |
 |---|---|
-| Ver o estado | `dc ps` (cada serviço com healthcheck mostra `healthy` ou `unhealthy`) |
+| Ver o estado | `dc ps` (cada serviço com healthcheck mostra `healthy` ou `unhealthy`); `dc ps -a` mostra também os parados |
 | Ver os logs | `dc logs -f api worker` (ou outro serviço: `ollama`, `mailpit`, `rabbitmq`, `proxy`, `db-backup`) |
 | Seguir um pedido | `dc logs api worker \| grep <correlation ID>` |
 | Ver os emails enviados | `ssh -L 8025:localhost:8025 azureuser@158.158.40.41` e abrir http://localhost:8025 |
@@ -167,9 +172,9 @@ O produto continua a funcionar sem o modelo, sem o email e sem o broker (NFR-03,
 
 | Falha | Como se nota | O que o produto faz sozinho | O que o operador faz |
 |---|---|---|---|
-| **Modelo (Ollama)** | `curl -s localhost:3002/health` dá `"llm":"down"`. Métrica `llm_available` a 0 e `llm_requests_total` com `outcome="error"` ou `"timeout"`. No log do worker: `Extração sem modelo` ou `Pergunta dos detalhes sem modelo` | O assistente faz perguntas fixas e o registo chega ao fim. A correspondência pontua com regras e marca a sugestão como «sem IA». O worker continua `healthy` | `dc ps ollama` e `dc logs ollama`. Se estiver parado: `dc up -d ollama`. Se o modelo faltar (o `/health` continua `down` com o Ollama a correr): `dc run --rm ollama-pull`. Depois, aquecer o modelo (comando em [modo-degradado.md](modo-degradado.md#antes-de-começar)) |
-| **Email (Mailpit, SMTP)** | `dc ps mailpit` não mostra `healthy`. No log da api: `api.notifications: falhou SuggestionValidated …, vai para api.notifications.retry.N: MailError`. Métrica `events_consumed_total{queue="api.notifications",outcome="retry"}` a subir | O aviso fica na aplicação. O email volta a ser tentado depois de 5 s, 30 s e 2 min. Depois disso, o evento vai para a `api.notifications.dlq` | `dc logs mailpit` e `dc up -d mailpit`. Se `event_dead_letter_messages{queue="api.notifications"}` for maior que 0, esses emails já não saem sozinhos: ver o ponto em aberto 2 do [modo-degradado.md](modo-degradado.md#pontos-em-aberto) |
-| **Broker (RabbitMQ)** | `event_broker_connected` a 0 na api e no worker, e `outbox_pending_events` a subir na api. No log: `Sem ligação ao broker` e `Outbox: eventos em espera`. O `/health` da api continua `ok`, porque só depende da base de dados | A api continua a aceitar registos: os eventos ficam no outbox. A api e o worker tentam ligar-se outra vez (no máximo a cada 10 s). Quando o broker volta, o outbox publica o que ficou à espera (no log: `Outbox: a publicar outra vez`) | `dc ps rabbitmq` e `dc logs rabbitmq`. Se estiver parado: `dc up -d rabbitmq`. Confirmar que `event_broker_connected` volta a 1 e que `outbox_pending_events` desce para 0 |
+| **Modelo (Ollama)** | `curl -s localhost:3002/health` dá `"llm":"down"`. Métrica `llm_available` a 0 e `llm_requests_total` com `outcome="error"` ou `"timeout"`. No log do worker: `Extração sem modelo` ou `Pergunta dos detalhes sem modelo` | O assistente faz perguntas fixas e o registo chega ao fim. A correspondência pontua com regras e marca a sugestão como «sem IA». O worker continua `healthy` | `dc ps -a ollama` e `dc logs ollama`. Se estiver parado: `dc up -d ollama`. Se o modelo faltar (o `/health` continua `down` com o Ollama a correr): `dc run --rm ollama-pull`. Depois, aquecer o modelo (comando em [modo-degradado.md](modo-degradado.md#antes-de-começar)) |
+| **Email (Mailpit, SMTP)** | `dc ps -a mailpit` mostra `unhealthy` ou `Exited`. No log da api: `api.notifications: falhou SuggestionValidated …, vai para api.notifications.retry.N: MailError`. Métrica `events_consumed_total{queue="api.notifications",outcome="retry"}` a subir | O aviso fica na aplicação. O email volta a ser tentado depois de 5 s, 30 s e 2 min. Depois disso, o evento vai para a `api.notifications.dlq` | `dc logs mailpit` e `dc up -d mailpit`. Se `event_dead_letter_messages{queue="api.notifications"}` for maior que 0, esses emails já não saem sozinhos: ver o ponto em aberto 2 do [modo-degradado.md](modo-degradado.md#pontos-em-aberto) |
+| **Broker (RabbitMQ)** | `event_broker_connected` a 0 na api e no worker, e `outbox_pending_events` a subir na api. No log: `Sem ligação ao broker` e `Outbox: eventos em espera`. O `/health` da api continua `ok`, porque só depende da base de dados | A api continua a aceitar registos: os eventos ficam no outbox. A api e o worker tentam ligar-se outra vez (no máximo a cada 10 s). Quando o broker volta, o outbox publica o que ficou à espera (no log: `Outbox: a publicar outra vez`) | `dc ps -a rabbitmq` e `dc logs rabbitmq`. Se estiver parado: `dc up -d rabbitmq`. Confirmar que `event_broker_connected` volta a 1 e que `outbox_pending_events` desce para 0 |
 
 Para a base de dados, ver [backup.md](backup.md). Sem ela, o `/health` da api dá 503.
 
