@@ -68,6 +68,19 @@ describe('Main journey, from the lost report to the handover (e2e, EN-09)', () =
   });
 
   afterAll(async () => {
+    // Os eventos que a jornada pôs no outbox, para não se acumularem entre execuções.
+    await prisma.outboxEvent.deleteMany({
+      where: {
+        OR: [
+          ...lostIds.map((id) => ({
+            payload: { path: ['lostReportId'], equals: id },
+          })),
+          ...foundIds.map((id) => ({
+            payload: { path: ['foundItemId'], equals: id },
+          })),
+        ],
+      },
+    });
     await prisma.notification.deleteMany({
       where: {
         dedupKey: { in: suggestionIds.map((id) => `MATCH_FOUND:${id}`) },
