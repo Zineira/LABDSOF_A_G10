@@ -5,10 +5,10 @@ INSERT INTO "cases"."match_suggestions"
    "explanation", "status", "case_code", "decided_by_id", "decided_at")
 VALUES
   ('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000101',
-   '00000000-0000-4000-8000-000000000201', 0.86, 'seed', 'seed-1',
+   '00000000-0000-4000-8000-000000000201', 0.86, 'RULES', 'rules-v1',
    'Mesma categoria, cor e local (B201), no mesmo dia', 'PROPOSED', NULL, NULL, NULL),
   ('00000000-0000-4000-8000-000000000302', '00000000-0000-4000-8000-000000000102',
-   '00000000-0000-4000-8000-000000000202', 0.78, 'seed', 'seed-1',
+   '00000000-0000-4000-8000-000000000202', 0.78, 'RULES', 'rules-v1',
    'Chaves com porta-chaves vermelho, no Bloco B, no dia seguinte', 'VALIDATED', 'CASO-DEMQ7K',
    '00000000-0000-4000-8000-000000000011', now())
 ON CONFLICT ("id") DO NOTHING;
