@@ -69,6 +69,6 @@ Escolhas conscientes, com o risco que aceitamos e como o reduzimos:
 3. **Testes do web.** Se o web ganhar lógica própria (por exemplo, validações que não existem na api), essa lógica passa a precisar de testes unitários, e a regra da DoD muda.
 4. **Alertas médios e baixos de dependências.** O CI corre `pnpm audit --audit-level high` e só falha com vulnerabilidades altas ou críticas; os alertas médios e baixos do Dependabot passam. Proposta, a confirmar pela equipa:
    - Cada alerta médio ou baixo aberto passa a uma issue, com o alerta, a dependência que o traz e a versão corrigida.
-   - Médio: corrige-se no sprint em que aparece. Baixo: corrige-se quando houver uma versão corrigida que não parta o build nem os testes; até lá, a issue diz porque se aceita e quando se revê.
+   - Médio: corrige-se no sprint em que aparece. Baixo: corrige-se quando houver uma versão corrigida que não parta o build nem os testes; até lá, a issue diz por que razão se aceita e quando se revê.
    - Se a dependência que o traz fixa a versão vulnerável, usa-se um `override` no `code/pnpm-workspace.yaml`, com um comentário que diz quando tirá-lo (como no `effect` e no `minimatch`, #258).
-   - Os alertas abertos revêem-se na revisão do sprint.
+   - Os alertas abertos reveem-se na revisão do sprint.
