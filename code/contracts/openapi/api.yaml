@@ -284,7 +284,7 @@ components:
       required: [id, status, score, lostReport, foundItem, createdAt]
       properties:
         id: { type: string, format: uuid }
-        status: { enum: [PROPOSED, VALIDATED, REJECTED, OBSOLETE] }
+        status: { enum: [PROPOSED, VALIDATED, REJECTED, OBSOLETE, CONFIRMED] }
         score:
           type: object
           required: [value, origin, version, explanation]
