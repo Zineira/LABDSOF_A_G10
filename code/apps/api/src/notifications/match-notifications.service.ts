@@ -62,7 +62,7 @@ export class MatchNotificationsService implements OnModuleInit {
           recipientId: recipient.userId,
           type: MATCH_FOUND,
           dedupKey,
-          ...matchNotice(event, this.appUrl),
+          ...matchNotice(event, this.appUrl, recipient.lostItem),
         },
       ],
       skipDuplicates: true,

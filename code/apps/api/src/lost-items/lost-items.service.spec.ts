@@ -294,6 +294,7 @@ describe('LostItemsService', () => {
       const { service, prisma } = setup();
       prisma.lostItemReport.findUnique.mockResolvedValue({
         ownerId: member.id,
+        description: 'Garrafa azul',
       });
       prisma.user.findUnique.mockResolvedValue({
         id: member.id,
@@ -305,7 +306,9 @@ describe('LostItemsService', () => {
         id: member.id,
         name: member.name,
         email: 'membro@lostfound.local',
+        description: 'Garrafa azul',
       });
+      expect(prisma.lostItemReport.findUnique).toHaveBeenCalledTimes(1);
       expect(prisma.user.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: member.id } }),
       );
@@ -317,6 +320,17 @@ describe('LostItemsService', () => {
 
       await expect(service.ownerOf(REPORT_ID)).resolves.toBeNull();
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    });
+
+    it('has no owner when the owner no longer exists, without throwing', async () => {
+      const { service, prisma } = setup();
+      prisma.lostItemReport.findUnique.mockResolvedValue({
+        ownerId: member.id,
+        description: 'Garrafa azul',
+      });
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.ownerOf(REPORT_ID)).resolves.toBeNull();
     });
 
     it('has no owner for an id that is not a UUID, without asking the database', async () => {

@@ -4,6 +4,9 @@
 //   k6 run -e SCENARIO=capacity perf/journey.js     # sobe até 100, para ver onde parte
 //   k6 run -e API_URL=https://... -e WEB_URL=https://... perf/journey.js
 //
+// Entra com o login simulado (MOCK_LOGIN_ENABLED=true na api), como o membro de teste.
+// Para ver onde está o gargalo, correr através do perf/metrics.mjs (ver o doc).
+//
 // Os limites do NFR-04 são thresholds: o k6 termina com erro se algum falhar.
 // O resumo fica em perf/results/ (ver docs/sprint-b/desempenho.md).
 
@@ -47,8 +50,30 @@ export const options = {
   summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
 };
 
-const json = { headers: { 'Content-Type': 'application/json' } };
-const sync = (name) => ({ tags: { kind: 'sync', name } });
+// O membro de teste da migração dos utilizadores (US-01).
+const MEMBER_ID = __ENV.MEMBER_ID || '00000000-0000-4000-8000-000000000001';
+
+// Cookie da sessão na web (lib/session.ts).
+const SESSION_COOKIE = 'lf_session';
+
+/** Entra uma vez, antes da carga: todos os utilizadores virtuais usam a mesma sessão. */
+export function setup() {
+  const res = http.post(
+    `${API_URL}/auth/mock-login`,
+    JSON.stringify({ userId: MEMBER_ID }),
+    { headers: { 'Content-Type': 'application/json' } },
+  );
+  if (res.status !== 200) {
+    throw new Error(
+      `O login simulado respondeu ${res.status}: a api precisa de MOCK_LOGIN_ENABLED=true`,
+    );
+  }
+  return { token: res.json('token') };
+}
+
+let headers;
+let json;
+const sync = (name) => ({ headers, tags: { kind: 'sync', name } });
 
 // Dados sintéticos, sem dados pessoais (como o dataset do EV-01).
 const OBJECTS = [
@@ -59,17 +84,26 @@ const OBJECTS = [
   'Calculadora científica',
 ];
 
-export default function () {
+export default function ({ token }) {
+  if (!headers) {
+    headers = { Authorization: `Bearer ${token}` };
+    json = { headers: { ...headers, 'Content-Type': 'application/json' } };
+  }
+  // As páginas da web leem a sessão do cookie, como no browser. O k6 limpa os cookies
+  // a cada iteração, por isso volta a pô-lo sempre.
+  http.cookieJar().set(WEB_URL, SESSION_COOKIE, token);
   const object = OBJECTS[Math.floor(Math.random() * OBJECTS.length)];
 
   group('formulário', () => {
     const home = http.get(`${WEB_URL}/`, sync('GET /'));
-    check(home, { 'página inicial 200': (r) => r.status === 200 });
+    check(home, {
+      'página inicial 200': (r) => r.status === 200 && !r.url.endsWith('/login'),
+    });
 
     const created = http.post(
       `${API_URL}/lost-items`,
       JSON.stringify({ description: `${object} (teste de carga)` }),
-      { ...json, ...sync('POST /lost-items') },
+      { ...json, tags: sync('POST /lost-items').tags },
     );
     check(created, { 'perda gravada 201': (r) => r.status === 201 });
     if (created.status === 201) {
@@ -100,9 +134,30 @@ export default function () {
   });
 
   sleep(1 + Math.random() * 2);
+
+  group('notificações', () => {
+    // O contador do cabeçalho é pedido em cada página; a lista quando a pessoa a abre.
+    const count = http.get(
+      `${API_URL}/me/notifications/unread-count`,
+      sync('GET /me/notifications/unread-count'),
+    );
+    check(count, { 'contador 200': (r) => r.status === 200 });
+
+    const page = http.get(`${WEB_URL}/notifications`, sync('GET /notifications'));
+    check(page, {
+      'página das notificações 200': (r) => r.status === 200 && !r.url.endsWith('/login'),
+    });
+
+    const list = http.get(`${API_URL}/me/notifications`, sync('GET /me/notifications'));
+    check(list, { 'notificações 200': (r) => r.status === 200 });
+  });
+
+  sleep(1 + Math.random() * 2);
 }
 
 export function handleSummary(data) {
+  // Sem o token da sessão, que vem do setup().
+  delete data.setup_data;
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
   const file = `perf/results/${stamp}-${SCENARIO}.json`;
   return {
