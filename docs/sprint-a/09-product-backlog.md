@@ -458,17 +458,17 @@ Os números reais estão na secção seguinte. Depois da reestimativa, o Sprint 
 
 Estado no board a **2026-12-06**, dia da review. A tabela fica fechada na review (SB-01).
 
-| | Pontos | % dos 149 |
+| | Pontos | % dos 150 |
 |---|---|---|
-| Feito (Done) | 133 | 89% |
+| Feito (Done) | 134 | 89% |
 | Por fazer (US-02, EN-12) | 6 | 4% |
 | Passou para o Sprint C (US-11, US-08.2, RS-01) | 10 | 7% |
-| **Planeado** | **149** | |
+| **Planeado** | **150** | |
 | Antecipado do Sprint C e feito (US-18, US-19, EN-11) | 7 | |
 
-O plano reestimado tinha 145 pontos; os 4 a mais são os bugs encontrados ao testar a `main` a 2026-12-04 e corrigidos no sprint (#226 no #238, #234 no #235, #236 no #237). A EN-21 e a US-36 também foram feitas no sprint, mas não têm estimativa e não contam nos pontos. A EN-09 (testes E2E da jornada, 5 pontos) chegou a passar para o Sprint C, mas o teste da jornada completa entrou na `main` no dia da review (#241) e conta como feita no Sprint B.
+O plano reestimado tinha 145 pontos. Os 5 a mais são os bugs encontrados ao testar a `main` a 2026-12-04 e corrigidos no sprint (#226 no #238, #234 no #235, #236 no #237) e a #247 (1 ponto), aberta a 2026-12-06 porque o `deploy.md` não dizia que o servidor precisava do `MATCHING_DB_PASSWORD`. A EN-21 e a US-36 também foram feitas no sprint, mas não têm estimativa e não contam nos pontos. A EN-09 (testes E2E da jornada, 5 pontos) chegou a passar para o Sprint C, mas o teste da jornada completa entrou na `main` no dia da review (#241) e conta como feita no Sprint B.
 
-**Velocidade:** 140 pontos feitos (133 do plano e 7 antecipados). É mais do que a hipótese de 102 do Sprint A, mas o plano reestimado não coube. Quase tudo entrou na `main` entre 1 e 6 de dezembro: o balcão (F3) dependia do trabalho das outras fatias e só pôde integrar no fim, e as outras fatias também abriram os PRs tarde. Por isso a velocidade é um teto e não um ritmo: o Sprint C planeia-se abaixo dela e com integração a meio do sprint.
+**Velocidade:** 141 pontos feitos (134 do plano e 7 antecipados). É mais do que a hipótese de 102 do Sprint A, mas o plano reestimado não coube. Quase tudo entrou na `main` entre 1 e 6 de dezembro: o balcão (F3) dependia do trabalho das outras fatias e só pôde integrar no fim, e as outras fatias também abriram os PRs tarde. Por isso a velocidade é um teto e não um ritmo: o Sprint C planeia-se abaixo dela e com integração a meio do sprint.
 
 **O que não fica feito no Sprint B.** Os itens marcados «Sprint C (passou)» já estão na iteração do Sprint C no board; os outros decidem-se na review:
 

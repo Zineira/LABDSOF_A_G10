@@ -59,7 +59,7 @@ Cobertura dos entregáveis do Sprint 2 no enunciado (7.2.2):
 | **Pergunta a responder** | A pergunta da review do Sprint B (secção 7.2 do enunciado): o produto já entrega valor observável aos utilizadores, e a equipa consegue fazer o deploy, monitorizá-lo e operá-lo? A demo mostra o valor; os logs, as métricas (EN-05, EN-06) e a demo de falha (EN-08) mostram a operação |
 | **Demo** | A jornada principal de ponta a ponta no ambiente em produção: registar a perda pelo assistente, registar o objeto, validar a sugestão, receber o aviso, confirmar a posse e entregar. Depois, a mesma jornada com o modelo em baixo (EN-08), a correr por regras |
 | **Quem apresenta** | Cada responsável apresenta a sua fatia, pela ordem da jornada (F1, F2, F4, F5, F3). O Product Owner abre com o objetivo do sprint e fecha com o que passa para o Sprint C |
-| **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 149 planeados (145 da reestimativa e 4 dos bugs da integração; velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
+| **Como avaliamos o resultado** | Objetivo do sprint cumprido ou não; pontos entregues face aos 150 planeados (145 da reestimativa, 4 dos bugs da integração e 1 da #247; velocidade); histórias que não cumprem a [Definition of Done](../governance/definition-of-done.md); falhas encontradas na demo |
 | **O que sai da review** | Backlog e âmbito do Sprint C revistos, e o feedback dos docentes registado em [investor-feedback.md](../feedback/investor-feedback.md) |
 
 ## Riscos
