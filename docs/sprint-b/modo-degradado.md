@@ -2,7 +2,7 @@
 
 **Estado:** Rascunho · **Responsável:** Leonardo · **Última revisão:** 2026-12-06
 
-Um guião para mostrar que o produto continua a funcionar quando a IA, o email ou o broker falham (EN-08, #67, e EN-19, #155). Cada passo diz o comando e o que se vê. A IA e o email foram ensaiados a 2026-12-04, no PC e no [servidor de demonstração](deploy.md). O broker foi ensaiado a 2026-12-06, só no PC (ver a [secção 3](#3-o-broker-em-baixo)).
+Um guião para mostrar que o produto continua a funcionar quando a IA, o email ou o broker falham (EN-08, #67, e EN-19, #155). Cada passo diz o comando e o que se vê. A IA e o email foram ensaiados a 2026-12-04, no PC e no [servidor de demonstração](deploy.md). O broker só foi ensaiado em parte, no PC (ver a [secção 3](#3-o-broker-em-baixo)).
 
 | Falha | O que continua a funcionar | Requisito |
 |---|---|---|
@@ -72,14 +72,16 @@ A api grava cada evento no outbox, na mesma transação dos dados (ADR-005). Um 
 | # | Fazer | O que se vê |
 |---|---|---|
 | 1 | `sh scripts/demo/outbox.sh` | `event_broker_connected 1` e `outbox_pending_events 0`. Os eventos têm a hora em `published_at` |
-| 2 | `docker compose stop rabbitmq` | No log da api e do worker: `Sem ligação ao broker: … CONNECTION_FORCED …`. O `/health` da api continua `{"status":"ok","database":"up"}` |
+| 2 | `docker compose stop rabbitmq` | No log da api e do worker: `Sem ligação ao broker: …`. O `/health` da api continua a responder |
 | 3 | Como Marta, registar uma perda no formulário da página inicial | A perda fica gravada, como de costume. No log da api: `Outbox: eventos em espera (Error: Broker indisponível)`, uma só vez |
 | 4 | Como Rosa Santos (vigilante): registar um objeto, ver o inventário e abrir o objeto no balcão, sem aviso | O objeto fica `IN_CUSTODY`, com o código `OBJ-…`, aparece no inventário e abre no balcão |
 | 5 | `sh scripts/demo/outbox.sh` | `event_broker_connected 0` e `outbox_pending_events 2`. O `LostItemReported` e o `FoundItemRegistered` aparecem com `à espera` |
-| 6 | `docker compose start rabbitmq` | Segundos depois, no log da api: `Ligado ao broker` e `Outbox: a publicar outra vez`. No log do worker: `Ligado ao broker` e uma linha `Sugestão … / …` para a perda e o objeto |
+| 6 | `docker compose start rabbitmq` | Segundos depois, no log da api: `Ligado ao broker` e `Outbox: a publicar outra vez`. No log do worker: `Ligado ao broker` |
 | 7 | `sh scripts/demo/outbox.sh` | `event_broker_connected 1` e `outbox_pending_events 0`. Os dois eventos têm a hora em `published_at`, pela ordem em que foram gravados |
 
-**Ensaio a 2026-12-06, no PC:** com o `docker compose` sem o Ollama nem a web, e com pedidos diretos à api, os mesmos que as páginas fazem (`POST /lost-items`, `POST /found-items`, `GET /found-items` e `GET /cases/without-notice/…`). Todos responderam com o broker parado. O broker esteve em baixo cerca de 20 s. Os dois eventos saíram cerca de 9 s depois do `docker compose start rabbitmq`. O worker processou os dois (tabela `matching.processed_events`) e pontuou a sugestão com regras, porque o Ollama estava parado. Repetido com um terceiro evento e o script: o evento ficou `à espera` e saiu quando o broker voltou.
+Os passos 2 a 7 são o comportamento esperado pelo código. Ainda não foram ensaiados pelas páginas da web (ver o ponto em aberto 3).
+
+**Ensaio a 2026-12-06, no PC, só com a api e o worker:** com o broker parado, um evento novo ficou `à espera` (`outbox_pending_events 1`, `event_broker_connected 0`). Depois do `docker compose start rabbitmq`, saiu (`outbox_pending_events 0`, `event_broker_connected 1`, `published_at` preenchido). O passo 1 foi confirmado com o script no mesmo dia.
 
 ## No fim
 
@@ -93,6 +95,6 @@ Tudo volta a ficar `healthy`. No servidor, confirmar também https://158-158-40-
 
 1. A correspondência sem IA só se vê nos testes, até o #198, o #199 e o #201 entrarem na `main`. Depois, acrescenta-se um passo: parar o Ollama, registar uma perda e um objeto parecidos, e ver a sugestão «sem IA» na página do vigilante.
 2. O que vai para a dead-letter queue não volta a ser tentado sozinho. Para uma falha de email mais longa, falta uma forma de reenviar (por exemplo, mover as mensagens da `api.notifications.dlq` de volta para a fila na interface do RabbitMQ).
-3. O passo do broker ainda não foi ensaiado no servidor, nem pelas páginas da web: só no PC, com pedidos diretos à api.
+3. O passo do broker ainda não foi ensaiado no servidor, nem pelas páginas da web: só no PC, com um evento e o script.
 4. O dashboard (EN-10) ainda não existe. Até lá, a falha e a recuperação do broker veem-se no script, nos logs e no `/metrics` da api.
 5. Na VM sem GPU, a IA demora 10 a 45 s por resposta. A VM é de CPU partilhada (série B): com muito uso seguido, fica mais lenta, e mais respostas passam o limite de 30 s e caem nas perguntas fixas.
