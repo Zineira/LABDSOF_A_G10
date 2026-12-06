@@ -1,6 +1,6 @@
 # Product backlog
 
-**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-11-01
+**Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-06
 
 O backlog vivo está no GitHub Projects: [Backlog](https://github.com/users/Zineira/projects/3). Este documento resume os épicos, as histórias, a escala de estimativa e o plano de release. Cada história abaixo está escrita para poder ser copiada diretamente para uma issue.
 
@@ -68,7 +68,8 @@ Regras:
 
 - Estima a equipa toda (planning poker); o PO explica, não estima.
 - O que tem 13 ou mais volta a *Refinement* e é dividido em sub-issues.
-- A velocidade do Sprint B ainda é desconhecida. A capacidade indicada no plano de release é uma **hipótese** a calibrar no fim do Sprint B.
+- A velocidade do Sprint B foi medida: ver [Resultado do Sprint B](#resultado-do-sprint-b). O Sprint C planeia-se com esse número e não com a hipótese de 102 pontos.
+- Os pontos de cada história neste documento são os do Sprint A. No início do Sprint B a equipa reestimou o sprint ([estimativas.md](../sprint-b/estimativas.md)); o valor em vigor é sempre o do campo **Estimate** no Project.
 
 ## Divisão por fatias verticais
 
@@ -84,6 +85,8 @@ Cada pessoa é dona de uma **fatia vertical**: uma parte da jornada feita de pon
 | Todas | Entrega final | Limitações, roadmap, pitch e demonstração (o PO coordena) | EP-12 | — | EV-07, EV-09 · **5** |
 
 O F4 tem mais pontos no Sprint B e menos no C, porque a IA é o maior risco e tem de chegar cedo. Se o Sprint B não couber, a US-11 (F4) sai primeiro.
+
+Esta tabela é o plano do Sprint A. Na reestimativa de 2026-12-01 a EN-05, o EV-10 e a EN-08 passaram para o F3, para equilibrar as fatias ([team.md](../governance/team.md)).
 
 **Regras para não criar dependências entre fatias**
 
@@ -110,6 +113,14 @@ O F4 tem mais pontos no Sprint B e menos no C, porque a IA é o maior risco e te
 | EP-10 | Integração com o catálogo de espaços | Locais do campus a partir de um simulador do sistema de gestão de espaços | Must | B | F1 | 5 |
 | EP-11 | Plataforma e operação | CI/CD, deploy em containers, eventos, observabilidade e modo degradado | Must | B, C | Todas (base: F5) | 33 |
 | EP-12 | Avaliação e entrega final | Avaliação de IA, usabilidade, acessibilidade, segurança, desempenho e apresentação | Must | B, C | Todas | 30 |
+| EP-13 | Integração entre fatias | Contratos, eventos, convenções da base de dados e seeds que ligam as fatias | Must | B, C | Todas | — |
+| EP-14 | Observabilidade e resiliência | Logs, health checks, métricas, dashboard e demonstrações de falha | Must | B, C | F2, F3 | — |
+| EP-15 | Qualidade e testes | Plano de testes, E2E e avaliações de usabilidade, acessibilidade, segurança e desempenho | Must | B, C | Todas | — |
+| EP-16 | Entrega final | Limitações, arquitetura, roadmap, pitch, demonstração e contribuição individual | Must | C | Todas (PO coordena) | — |
+| EP-17 | Stakeholders e feedback | Feedback dos docentes e dos balcões, decisão tomada e o que muda | Must | B, C | PO | — |
+| EP-18 | Gestão do projeto | Objetivos, reviews, retrospetivas, uso de IA, avaliação de pares e o board | Must | A, B, C | Todas | — |
+
+Os épicos EP-13 a EP-18 foram criados na reestruturação do board de 2026-12-01 (SB-06), depois da crítica da review do Sprint A às issues. Agrupam itens que já existiam (EN, EV) e as tarefas de cada sprint (SB, SC, FB); a coluna **Pontos** fica vazia porque os itens continuam contados nos épicos de origem.
 
 ## Histórias de utilizador e itens do backlog
 
@@ -161,6 +172,10 @@ Como membro da comunidade, quero ver e apagar os meus dados para controlar o que
 - Consigo exportar e apagar os meus registos que não estejam em confirmação no balcão.
 - Ao apagar, os dados pessoais são removidos ou anonimizados; os dados estatísticos mantêm-se.
 
+**US-39 · O vigilante entra diretamente na portaria · — · Should · C · F2** ([#232](https://github.com/Zineira/LABDSOF_A_G10/issues/232))
+Como vigilante, quero ir diretamente para o inventário ou para as sugestões quando entro, para não passar pela página de quem perdeu um objeto.
+- Depois do login, o vigilante e o administrador vão para a portaria e o membro para a página inicial; o logótipo leva cada papel à sua página inicial.
+
 ### EP-02 Registo de perdas
 
 **US-05 · Descrever ao assistente o que perdi · 5 · Must · B · F1**
@@ -168,7 +183,7 @@ Como estudante que perdeu um objeto, quero dizer numa conversa o que perdi, onde
 - O assistente pergunta só o que falta: o objeto, o local (catálogo de espaços, US-30), a hora ou intervalo e os detalhes que o descrevem; uma frase pode preencher vários campos.
 - Os valores que o modelo extrai só são aceites se estiverem na mensagem da pessoa; antes de gravar, a pessoa vê e confirma o resumo do registo.
 - O assistente não tem acesso ao inventário e nunca diz se há correspondência.
-- Não pede detalhes privados nem dados pessoais, e a página avisa para não escrever números de documentos, de cartões nem dados de saúde.
+- Os detalhes que permitem reconhecer o objeto ficam como detalhes privados: servem para confirmar a posse no balcão, e a resposta nunca vai para o modelo (US-15). Não pede dados pessoais, e a página avisa para não escrever números de documentos, de cartões nem dados de saúde.
 - A conversa não é guardada; fica só o registo de perda. Ao gravar é publicado o evento `LostItemReported`.
 - Se o modelo estiver indisponível, o assistente continua com perguntas fixas e mostra que está sem IA.
 - O local pode ser incerto ou ter várias hipóteses («não sei bem onde», «na biblioteca ou na B201»), e fica registado como aproximado.
@@ -189,6 +204,15 @@ Como quem perdeu um objeto e não quer ou não consegue usar o assistente, quero
 - Os mesmos campos e validações do registo pelo assistente, no cliente e na API, com mensagens acessíveis.
 - É a alternativa indicada quando o assistente está em baixo.
 - A hora e o local podem ser aproximados: aceita um intervalo («ontem à tarde») e um local incerto («não sei bem onde»).
+
+**US-35 · Abrir um registo de perda a partir de «As minhas perdas» · — · Should · C · F1** ([#228](https://github.com/Zineira/LABDSOF_A_G10/issues/228))
+Como quem perdeu um objeto, quero abrir cada registo da lista e registar outra perda a partir dela, para ver o que registei sem voltar ao início.
+- Cada registo abre a sua página, sem o identificador interno; a lista tem um botão para registar outra perda.
+
+**US-38 · Usar o site no telemóvel · — · Must · C · F1** ([#231](https://github.com/Zineira/LABDSOF_A_G10/issues/231))
+Como membro da comunidade, quero registar e acompanhar uma perda no telemóvel, porque é onde estou quando dou pela falta do objeto.
+- As páginas do membro funcionam a 375 px sem scroll horizontal, o cabeçalho cabe numa linha ou num menu e na página inicial vê-se logo que há assistente e formulário.
+- O NFR-05 passa a incluir ecrãs a partir de 375 px, e a EV-03 testa pelo menos uma tarefa no telemóvel.
 
 ### EP-03 Objetos encontrados e custódia
 
@@ -214,13 +238,17 @@ Como quem encontrou um objeto, quero saber onde e a que horas o posso entregar p
 
 ### EP-04 Correspondência assistida por IA
 
-**US-11 · Extrair atributos estruturados da descrição · 5 · Should · B · F4**
+**US-11 · Extrair atributos estruturados da descrição · 5 · Should · ~~B~~ C · F4**
+> Passa para o Sprint C (proposta do PO, 2026-12-04): é a única `Should` do Sprint B e o plano de release diz que sai primeiro. A correspondência funciona sem ela: as regras e o modelo comparam as descrições diretamente (US-12.2, US-13).
+
 Como vigilante, quero que a descrição livre seja convertida em atributos (tipo, cor, marca, características) para comparar objetos com mais facilidade.
 - Corre de forma assíncrona depois do registo.
 - Os atributos aparecem como "sugerido pela IA" e podem ser corrigidos; a correção fica guardada.
 - Se a IA falhar, o registo fica válido só com os dados introduzidos.
 
 **US-12 · Sugerir correspondências com explicação · 8 · Must · B · F4**
+> Dividida no Sprint B em US-12.1 Projeção e escolha de candidatos (5) e US-12.2 Pontuação, explicação e fila do vigilante (8). Feita.
+
 Como vigilante, quero ver as possíveis correspondências de cada objeto e de cada registo de perda, com uma explicação, para preparar a confirmação no balcão.
 - Para cada novo registo (perda ou encontrado), o worker calcula candidatos e grava sugestões com pontuação, explicação e origem (IA ou regras).
 - O processamento é idempotente: o mesmo evento recebido duas vezes não cria sugestões duplicadas.
@@ -261,6 +289,11 @@ Como vigilante, quando uma descrição é demasiado vaga para distinguir objetos
 - Risco que fica: quem recebe o pedido pode deduzir que há algo parecido em custódia (T-19). Para o pedido não ser um sinal fiável, o vigilante também o pode enviar para registos vagos sem nenhuma correspondência.
 - Limite de pedidos por registo de perda; cada pedido fica registado na auditoria (US-03).
 
+**US-40 · Saber que as sugestões ainda estão a ser calculadas · — · Should · C · F4** ([#227](https://github.com/Zineira/LABDSOF_A_G10/issues/227))
+Como vigilante, quero saber que as sugestões de um objeto que acabei de registar ainda estão a ser calculadas, para não concluir que não há correspondência.
+- A página do objeto diz que a correspondência está a correr; a fila atualiza-se ou tem um botão para atualizar, e diz quando foi atualizada.
+- Sem worker, a página diz que as sugestões vão chegar mais tarde (modo degradado).
+
 ### EP-05 Notificações
 
 **US-17 · Notificar por email uma possível correspondência · 5 · Must · B · F5**
@@ -268,13 +301,23 @@ Como quem perdeu um objeto, quero ser avisado por email quando houver uma possí
 - Disparado de forma assíncrona pelo evento `SuggestionValidated`, depois de o vigilante validar a sugestão (US-14), nunca diretamente pelo `MatchSuggested`.
 - Retries com backoff; ao falhar sempre, a mensagem vai para uma dead-letter queue e fica visível nos logs.
 - Não envia duas vezes a mesma notificação (idempotência).
-- O email não contém detalhes do objeto: diz só que pode haver correspondência, onde e quando ir ao balcão, e tem um link para a aplicação. Inclui o código do caso, que a pessoa mostra no balcão (US-20). Avisa que a plataforma nunca pede passwords nem pagamentos.
+- O email não contém detalhes do objeto encontrado: diz que pode haver correspondência para a perda que a pessoa registou (a descrição dela numa linha, US-36), onde e quando ir ao balcão, e tem um link para essa perda. Inclui o código do caso, que a pessoa mostra no balcão (US-20). Avisa que a plataforma nunca pede passwords nem pagamentos.
 
-**US-18 · Centro de notificações na aplicação · 3 · Should · C · F5**
+**US-18 · Centro de notificações na aplicação · 3 · Should · ~~C~~ B · F5**
+> Antecipada: feita no Sprint B pelo F5, com a US-17.
+
 Como membro, quero ver as notificações na aplicação para não depender do email.
 
-**US-19 · Preferências de notificação · 2 · Could · C · F5**
+**US-19 · Preferências de notificação · 2 · Could · ~~C~~ B · F5**
+> Antecipada: feita no Sprint B pelo F5.
+
 Como membro, quero escolher como e quando sou notificado para não receber mensagens a mais.
+
+**US-36 · Saber a que perda se refere o aviso · — · Should · B · F5** ([#229](https://github.com/Zineira/LABDSOF_A_G10/issues/229))
+Como quem perdeu mais do que um objeto, quero que o aviso diga a que perda se refere, para saber o que ir buscar ao balcão.
+- O email e a notificação dizem a descrição da perda que a própria pessoa registou, numa linha até 80 caracteres, e nunca nada do objeto encontrado (NFR-02).
+- O link do email abre o registo dessa perda.
+> Feita no Sprint B (#233), depois do teste de integração de 2026-12-04.
 
 ### EP-06 Confirmação de posse no balcão
 
@@ -328,6 +371,10 @@ Como responsável da segurança do ISEP, quero ver a taxa de devolução e o tem
 Como vigilante, quero ser avisado dos objetos em custódia a que falta o local ou os detalhes privados, para que todos possam ser confirmados no balcão.
 - Lista no inventário (US-26) os registos incompletos, com o que falta em cada um.
 
+**US-37 · Ver no inventário que o dono já foi avisado · — · Should · C · F2** ([#230](https://github.com/Zineira/LABDSOF_A_G10/issues/230))
+Como vigilante, quero ver no inventário que um objeto já tem uma sugestão validada e um dono avisado, para saber o que dizer se alguém vier perguntar por ele.
+- O inventário e a página do objeto mostram o dono avisado e o código do caso, com filtro; os dados vêm da F4 por API ou evento (regra 4 das fatias).
+
 ### EP-09 Participação e reconhecimento
 
 **US-28 · Agradecer a quem encontrou · 2 · Must · C · F1**
@@ -362,7 +409,19 @@ Como membro, quero escolher o edifício e a sala de uma lista para que a corresp
 | EN-08 | Demonstração de modo degradado | Guião reproduzível: IA desligada → fallback por regras; email em baixo → notificações em fila | 2 | Must | B | F4 |
 | EN-09 | Testes E2E da jornada principal | Da perda à entrega, a correr no CI | 3 | Must | B | F1 |
 | EN-10 | Dashboard operacional | SLIs do produto (taxa de erro, latência, tamanho da fila, disponibilidade da IA) | 3 | Must | C | F2 |
-| EN-11 | Backup e recuperação | Backup da base de dados e procedimento de reposição testado | 2 | Should | C | F5 |
+| EN-11 | Backup e recuperação | Backup da base de dados e procedimento de reposição testado ([backup.md](../sprint-b/backup.md)) | 2 | Should | ~~C~~ B (antecipada) | F5 |
+| EN-12 | Seed dos locais de entrega e das categorias | Bloco B e Portaria H, com horários, e as categorias, na base de dados | 1 | Must | B | F2 |
+| EN-13 | Modelo de dados do Sprint B | Convenções para cada fatia criar as suas tabelas sem esperar pelas outras ([base-de-dados.md](../sprint-b/base-de-dados.md)) | 3 | Must | B | F2 |
+| EN-14 | Base de dados do worker | Projeção e candidatos no schema `matching`, com utilizador próprio que não acede a `cases` | 3 | Must | B | F4 |
+| EN-15 | Simulador de email | Mailpit no Compose, para ver os avisos sem emails reais e desligá-lo na demo de falha | 2 | Must | B | F5 |
+| EN-16 | Seed da jornada | Pôr a jornada em qualquer ponto, para desenvolvimento e para a demo | 3 | Must | B | F5 |
+| EN-17 | Release final versionada | Versão final publicada (enunciado 12.2) | 2 | Must | C | F5 |
+| EN-18 | Guia de deployment e operação | Pôr o produto em produção e operá-lo (enunciado 9 e 12.3) | 3 | Must | C | F3 |
+| EN-19 | Demonstração de resiliência e modo degradado | Mais falhas do que a demo do Sprint B (EN-08) | 3 | Must | C | F5 |
+| EN-20 | Avisar o dono real da perda | O aviso da US-17 vai para quem registou a perda e não para o membro de teste | — | Must | B | F1 |
+| EN-21 | Ligar o balcão ao dono e ao estado da perda | O vigilante vê o nome do dono (US-20) e a entrega passa a perda a «Resolvida» (US-24) | — | Must | B | F1 |
+
+A EN-12 a EN-16 nasceram no planning do Sprint B, a EN-17 a EN-19 na reestruturação de 2026-12-01 e a EN-20 e a EN-21 durante o sprint, quando a integração entre fatias mostrou o que faltava (por isso não têm estimativa).
 
 ### EP-12 Avaliação e entrega final
 
@@ -377,7 +436,11 @@ Como membro, quero escolher o edifício e a sala de uma lista para que a corresp
 | EV-07 | Limitações conhecidas, registo de dívida técnica e roadmap | 2 | Must | C | Todas (PO coordena) |
 | EV-08 | Narrativa da evolução da arquitetura e ADRs atualizados | 2 | Must | C | F4 |
 | EV-09 | Pitch final, demonstração técnica e evidência de contribuição individual | 3 | Must | C | Todas (PO coordena) |
-| EV-10 | Plano de testes justificado (tipos escolhidos e o que fica por testar) | 3 | Must | B | F2 |
+| EV-10 | Plano de testes justificado (tipos escolhidos e o que fica por testar) | 3 | Must | B | F3 |
+| EV-11 | Avaliação da IA no CI, para ver logo quando uma alteração a piora | 3 | Should | C | F4 |
+| EV-12 | Evidência de testes: resultados e cobertura ao lado do plano | 2 | Must | C | F3 |
+| EV-13 | Roadmap do produto depois do MVP | 2 | Must | C | PO |
+| EV-14 | Declarações de contribuição individual (o Scrum Master coordena) | — | Must | C | Todas |
 
 ## Plano de release inicial
 
@@ -385,9 +448,41 @@ Como membro, quero escolher o edifício e a sala de uma lista para que a corresp
 |---|---|---|---|---|
 | A | 2026-11-01 | Mostrar que o problema é real e que o MVP proposto é a mais pequena experiência credível, com um walking skeleton a correr | EP-00 | 40 |
 | B | 2026-12-06 | Pôr a jornada principal a funcionar de ponta a ponta e em produção: perda pelo assistente → encontrado → sugestão ao vigilante → aviso → confirmação no balcão → entrega, com fallback sem IA | EP-01 a EP-08, EP-10, EP-11, EP-12 (EV-01, EV-10) | 102 |
-| C | 2027-01-03 | Avaliar, reforçar e apresentar: avaliação de IA, segurança contra abuso (FB-01), retenção, participação e operação | EP-01 a EP-09, EP-11, EP-12 | 73 |
+| C | 2027-01-03 | Avaliar, reforçar e apresentar: avaliação de IA, segurança contra abuso (FB-01), retenção, participação e operação | EP-01 a EP-09, EP-11 a EP-18 | 73 (no Project: 88) |
 
 **Capacidade (hipótese):** o Sprint B tem 102 pontos planeados (97 `Must` e 5 `Should`). Se a velocidade medida a meio do sprint mostrar que não cabe, sai primeiro a única `Should` do Sprint B (US-11, 5 pts) e depois simplificam-se as `Must` sem as remover (por exemplo, US-26 sem filtros). O total do Sprint C é revisto com a velocidade real do Sprint B.
+
+Os números reais estão na secção seguinte. Depois da reestimativa, o Sprint B ficou com 145 pontos no Project e não com 102.
+
+## Resultado do Sprint B
+
+Estado no board a **2026-12-06**, dia da review. A tabela fica fechada na review (SB-01).
+
+| | Pontos | % dos 149 |
+|---|---|---|
+| Feito (Done) | 133 | 89% |
+| Por fazer (US-02, EN-12) | 6 | 4% |
+| Passou para o Sprint C (US-11, US-08.2, RS-01) | 10 | 7% |
+| **Planeado** | **149** | |
+| Antecipado do Sprint C e feito (US-18, US-19, EN-11) | 7 | |
+
+O plano reestimado tinha 145 pontos; os 4 a mais são os bugs encontrados ao testar a `main` a 2026-12-04 e corrigidos no sprint (#226 no #238, #234 no #235, #236 no #237). A EN-21 e a US-36 também foram feitas no sprint, mas não têm estimativa e não contam nos pontos. A EN-09 (testes E2E da jornada, 5 pontos) chegou a passar para o Sprint C, mas o teste da jornada completa entrou na `main` no dia da review (#241) e conta como feita no Sprint B.
+
+**Velocidade:** 140 pontos feitos (133 do plano e 7 antecipados). É mais do que a hipótese de 102 do Sprint A, mas o plano reestimado não coube. Quase tudo entrou na `main` entre 1 e 6 de dezembro: o balcão (F3) dependia do trabalho das outras fatias e só pôde integrar no fim, e as outras fatias também abriram os PRs tarde. Por isso a velocidade é um teto e não um ritmo: o Sprint C planeia-se abaixo dela e com integração a meio do sprint.
+
+**O que não fica feito no Sprint B.** Os itens marcados «Sprint C (passou)» já estão na iteração do Sprint C no board; os outros decidem-se na review:
+
+| Item | Pontos | Fatia | Proposta | Motivo |
+|---|---|---|---|---|
+| US-11 Extrair atributos | 5 | F4 | Sprint C (passou) | `Should`; o plano de release diz que sai primeiro. A correspondência não precisa dela |
+| US-08.2 Fotos do objeto | 3 | F2 | Sprint C (passou) | O inventário e o balcão funcionam sem fotos; o vigilante identifica o objeto pelo código de custódia |
+| US-02 Permissões por papel | 5 | F2 | Sprint C | O guard e o `@Roles` já existem e protegem os endpoints do vigilante; falta rever os endpoints sensíveis um a um e os testes por papel que a issue pede |
+| EN-12 Seed dos locais e categorias | 1 | F2 | Fechar na review | Os locais e as categorias já entram por uma migração da api, que corre ao arrancar; falta fechar a issue |
+| RS-01 2.ª chamada aos balcões | 2 | F1 | Sprint C (passou) | Depende da disponibilidade dos balcões; o resultado entra no FB-03 |
+
+Os itens sem pontos (SB-01 a SB-04) são as tarefas de fecho do sprint e fecham na review e na retrospetiva.
+
+**Impacto no Sprint C.** O Sprint C tem 98 pontos no Project (2026-12-06), dos quais 7 já estão feitos e 10 vieram do Sprint B. Com o que ainda pode passar (US-02: 5 pontos), os bugs por estimar (#223 a #225) e as histórias novas US-35, US-37 a US-40 (#227, #228, #230 a #232), fica acima do que a equipa entregou no Sprint B com integração a tempo. Se não couber, saem primeiro as `Could` (US-10, US-16, US-29, US-34: 10 pontos) e depois as `Should` sem ligação à avaliação final (US-09, US-04).
 
 ## Critério de priorização
 

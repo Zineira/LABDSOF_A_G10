@@ -1,8 +1,8 @@
 # Arquitetura e tecnologia
 
-**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-04
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-06
 
-> Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. O que ainda não existe no código está marcado como **Sprint B**.
+> Parte do que existe no [walking skeleton](13-walking-skeleton.md) (web Next.js, API NestJS com Prisma, worker com o assistente e Ollama) e da decisão de segurança FB-01 ([doc 12](12-security-and-privacy.md), [ADR-009](../adr/ADR-009-sem-catalogo-e-confirmacao-no-balcao.md)): os membros nunca veem objetos encontrados nem sugestões; só o vigilante as vê e confirma a posse no balcão. Revisto no fim do Sprint B (SB-02): o que já está na `main` deixou de ter a marca **Sprint B**; o que fica para depois está marcado como **Sprint C**. A 2026-12-06 já não há nada do Sprint B em review: os PRs do sprint entraram todos na `main`. O que mudou face ao desenho do Sprint A está em [O que mudou no Sprint B](#o-que-mudou-no-sprint-b).
 
 ## Contexto do sistema
 
@@ -25,7 +25,7 @@ flowchart LR
     system -- "identifica o utilizador e o papel" --> login
     system -- "obtém edifícios e salas" --> spaces
     system -- "conversa do assistente e comparação de descrições" --> llm
-    system -- "envia avisos sem detalhes do objeto" --> email
+    system -- "envia avisos sem detalhes do objeto encontrado" --> email
 ```
 
 | Elemento | Tipo | Papel |
@@ -35,7 +35,7 @@ flowchart LR
 | Administrador | Pessoa | Gere papéis, prazos de retenção e categorias. Consulta a auditoria |
 | Login simulado | Simulado | Identifica o utilizador e o papel, preparado para trocar pelo SSO do ISEP ([ADR-007](../adr/ADR-007-autenticacao.md)) |
 | Catálogo de espaços | Simulado | Lista de edifícios e salas, para normalizar o local. É a integração externa pedida em 6.5 ([ADR-006](../adr/ADR-006-integracao-externa.md)) |
-| Serviço de email | Real (SMTP; referência nos [custos](07-operating-costs.md): Brevo, plano gratuito) | Envia os avisos ao membro, sem detalhes do objeto (US-17, Sprint B) |
+| Serviço de email | SMTP. Em desenvolvimento, no CI e na demo é o Mailpit (EN-15); em produção, um fornecedor real (referência nos [custos](07-operating-costs.md): Brevo, plano gratuito) | Envia os avisos ao membro, sem detalhes do objeto encontrado; o aviso diz a que perda se refere, numa linha até 80 caracteres (US-17, US-36) |
 | Modelo de linguagem | Local (container) | Corre na própria máquina, por isso nenhum texto sai do sistema ([ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md)) |
 
 Fonte em PlantUML: [`05-system-context.puml`](../diagrams/05-system-context.puml).
@@ -49,9 +49,9 @@ flowchart TB
     subgraph lf["Lost&Found (Docker Compose)"]
         web["web<br/>Next.js 16, React 19<br/>Páginas e server actions"]
         api["api<br/>NestJS 12 + Prisma 7<br/>Perdas, objetos, confirmações no balcão,<br/>notificações, auditoria, login"]
-        worker["worker<br/>NestJS 12<br/>Assistente de conversa<br/>Correspondência (Sprint B)"]
+        worker["worker<br/>NestJS 12<br/>Assistente de conversa<br/>Correspondência"]
         db[("PostgreSQL 18<br/>schema cases | schema matching")]
-        mq[["RabbitMQ (Sprint B)<br/>eventos de domínio"]]
+        mq[["RabbitMQ<br/>eventos de domínio"]]
         ollama["ollama<br/>qwen2.5:3b"]
     end
 
@@ -76,7 +76,7 @@ Fonte em PlantUML: [`05-containers.puml`](../diagrams/05-containers.puml).
 |---|---|---|---|
 | web | Páginas do membro (assistente, formulário, estado do registo), do vigilante (objetos, sugestões, confirmação no balcão) e do admin. Só o servidor Next.js chama a API; o browser nunca fala com ela | Nenhuns (o cookie de sessão é `HttpOnly`) | api |
 | api | Regras de negócio dos casos: registos de perda, objetos encontrados, pedidos de detalhes, confirmações no balcão e entregas, notificações, auditoria, login simulado e autorização por papel | Schema `cases`: utilizadores, perdas, objetos (com os detalhes privados), confirmações, notificações, auditoria | web, worker, PostgreSQL, RabbitMQ, catálogo de espaços |
-| worker | Conduz a conversa do assistente (não acede à base de dados). No Sprint B, calcula candidatos e pontua-os quando chega uma perda ou um objeto | Schema `matching`: projeção só com os campos públicos (categoria, descrição, local, data) e as pontuações calculadas. As sugestões publicadas ficam na api, onde o vigilante as valida | api, Ollama, RabbitMQ, PostgreSQL (só `matching`) |
+| worker | Conduz a conversa do assistente. Quando chega uma perda ou um objeto, atualiza a projeção, escolhe candidatos por regras, pontua-os com o modelo (ou só por regras, se o modelo falhar) e publica `MatchSuggested` | Schema `matching`: projeção só com os campos públicos (categoria, descrição, local, data), os candidatos e os eventos já processados. Liga-se com o utilizador `matching_worker`, que não tem acesso a `cases` (EN-14). As sugestões publicadas ficam na api, onde o vigilante as valida | api, Ollama, RabbitMQ, PostgreSQL (só `matching`) |
 | ollama | Corre o modelo de linguagem localmente | O modelo descarregado | worker |
 | PostgreSQL | Persistência, um schema por componente ([ADR-004](../adr/ADR-004-base-de-dados.md)) | | api, worker |
 | RabbitMQ | Entrega dos eventos entre a api e o worker ([ADR-005](../adr/ADR-005-comunicacao-assincrona.md)) | Filas e dead-letter | api, worker |
@@ -99,20 +99,21 @@ Porque assim:
 
 | Evento / chamada | Produtor | Consumidor | Síncrono ou assíncrono |
 |---|---|---|---|
-| `POST /chat` (mensagem e rascunho) | api | worker | Síncrono, HTTP, timeout de 90 s (já existe) |
-| `LostItemReported` | api | worker | Assíncrono, RabbitMQ (Sprint B) |
-| `FoundItemRegistered` | api | worker | Assíncrono, RabbitMQ (Sprint B) |
-| `MatchSuggested` | worker | api (fila do vigilante) | Assíncrono, RabbitMQ (Sprint B) |
-| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria). As sugestões fecham-se na própria entrega, na mesma transação ([balcão](../sprint-b/balcao.md)) | Assíncrono, RabbitMQ (Sprint B) |
+| `POST /chat` (mensagem e rascunho) | api | worker | Síncrono, HTTP, timeout de 90 s |
+| `LostItemReported` | api | worker | Assíncrono, RabbitMQ |
+| `FoundItemRegistered` | api | worker | Assíncrono, RabbitMQ |
+| `MatchSuggested` | worker | api (fila do vigilante) | Assíncrono, RabbitMQ |
+| `SuggestionValidated` (com o código do caso e o local de entrega) | api (F4, quando o vigilante valida) | api (F5: aviso na aplicação e email ao dono) | Assíncrono, RabbitMQ |
+| `ClaimDecided` (aprovada, entregue ou rejeitada no balcão) | api | api (notificações e auditoria, Sprint C). As sugestões fecham-se na própria entrega, na mesma transação ([balcão](../sprint-b/balcao.md)) | Assíncrono, RabbitMQ |
 | Edifícios e salas | catálogo de espaços | api | Síncrono, HTTP, com cache |
 
-Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes privados.
+Os eventos levam só identificadores e campos públicos. Nunca levam os detalhes privados. Os esquemas JSON de cada evento estão em [`code/contracts/events`](../../code/contracts/events) e o formato comum em [eventos.md](../sprint-b/eventos.md).
 
 ## API (esboço)
 
 O contrato completo, com os pedidos, as respostas e os erros de cada operação, está em [`code/contracts/openapi/api.yaml`](../../code/contracts/openapi/api.yaml) (EN-07). Esta tabela é o resumo.
 
-O que já existe no skeleton está marcado com ✓. O resto segue as stories do [backlog](09-product-backlog.md) e é para o Sprint B, exceto o que está marcado como Sprint C.
+O que já está na `main` está marcado com ✓; o resto é para o Sprint C.
 
 | Método | Endpoint | Componente | Descrição | Quem pode chamar |
 |---|---|---|---|---|
@@ -120,30 +121,36 @@ O que já existe no skeleton está marcado com ✓. O resto segue as stories do 
 | `POST` | `/lost-items` ✓ | api | Regista uma perda pelo formulário (US-31) | Membro |
 | `GET` | `/lost-items/:id` ✓ | api | Estado da perda. Ao membro só mostra o estado e o aviso, nunca o objeto. O vigilante recebe a vista sem nome nem email do dono (US-12) | Dono da perda, vigilante |
 | `PATCH` | `/lost-items/:id` | api | Cancela ou acrescenta informação (Sprint C) | Dono da perda |
-| `GET` | `/me/lost-items` | api | As perdas do próprio | Membro |
-| `GET` | `/drop-off-points` | api | Onde entregar um objeto encontrado (US-32) | Qualquer pessoa, sem login |
-| `POST` | `/found-items` | api | Regista um objeto em custódia | Vigilante |
-| `GET` | `/found-items` | api | Inventário | Vigilante |
-| `GET` | `/match-suggestions` | api | Sugestões por rever, com a explicação | Vigilante |
-| `POST` | `/match-suggestions/:id/validate` | api | Valida a sugestão: gera o código do caso, a perda passa a «Possível correspondência» e sai o aviso ao dono (US-14, US-17) | Vigilante |
-| `POST` | `/match-suggestions/:id/reject` | api | Rejeita uma sugestão («não corresponde»), com motivo (US-14) | Vigilante |
+| `GET` | `/me/lost-items` ✓ | api | As perdas do próprio | Membro |
+| `GET` | `/drop-off-points` ✓ | api | Onde entregar um objeto encontrado (US-32) | Qualquer pessoa, sem login |
+| `POST` | `/found-items` ✓ | api | Regista um objeto em custódia | Vigilante |
+| `GET` | `/found-items` ✓ | api | Inventário, com filtros (US-26) | Vigilante |
+| `GET` | `/found-items/:id` ✓ | api | Um objeto em custódia, com os detalhes privados | Vigilante |
+| `GET` | `/categories` ✓ | api | Categorias dos objetos (EN-12) | Vigilante |
+| `GET` | `/spaces` ✓ | api | Edifícios e salas do catálogo de espaços, com cache (US-30) | Qualquer pessoa |
+| `GET` | `/match-suggestions` ✓ | api | Sugestões por rever, com a explicação | Vigilante |
+| `POST` | `/match-suggestions/:id/validate` ✓ | api | Valida a sugestão: gera o código do caso, a perda passa a «Possível correspondência» e sai o aviso ao dono (US-14, US-17) | Vigilante |
+| `POST` | `/match-suggestions/:id/reject` ✓ | api | Rejeita uma sugestão («não corresponde»); o motivo é obrigatório e responde 204 (US-14) | Vigilante |
 | `GET` | `/cases/:caseCode` ✓ | api | Abre o caso no balcão a partir do código que vem no aviso (US-20) | Vigilante |
 | `GET` | `/cases/without-notice/:foundItemId` ✓ | api | Abre o caso sem aviso, a partir de um objeto do inventário (US-20) | Vigilante |
-| `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33) | Vigilante |
+| `POST` | `/lost-items/:id/details-requests` | api | Pede mais detalhes ao dono, sem lhe mostrar o objeto (US-33, Sprint C) | Vigilante |
 | `POST` | `/desk-confirmations` ✓ | api | Regista a decisão sobre a posse: aprovada, com a forma como se confirmou a identidade, ou rejeitada, com motivo. As respostas às perguntas não se guardam. Com aviso, pelo código do caso; sem aviso, pelo objeto do inventário (US-21, [balcão](../sprint-b/balcao.md)) | Vigilante |
 | `POST` | `/desk-confirmations/:id/handover` ✓ | api | Regista a entrega da posse aprovada: quem entregou e quando. Na mesma transação, o objeto passa a «Entregue» e fecham-se as sugestões e a perda, pelos serviços das fatias donas (US-24, [balcão](../sprint-b/balcao.md)) | Vigilante |
-| `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email e sem detalhes do objeto (US-18) | Membro |
+| `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email: a perda a que se refere e nenhum detalhe do objeto encontrado (US-18, US-36) | Membro |
 | `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |
 | `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 403 se for de outra pessoa (US-18) | Dono do aviso |
 | `GET` | `/me/notification-preferences` ✓ | api | Como o próprio quer ser avisado: `{ email: true }` por email e na aplicação, `false` só na aplicação (US-19) | Membro |
 | `PUT` | `/me/notification-preferences` ✓ | api | Muda a preferência; o aviso na aplicação sai sempre (US-19) | Membro |
-| `POST` | `/auth/mock-login` | api | Login simulado, só com `MOCK_LOGIN_ENABLED` | Qualquer pessoa |
+| `GET` | `/auth/test-users` ✓ | api | Utilizadores de teste para o login simulado, só com `MOCK_LOGIN_ENABLED` | Qualquer pessoa |
+| `POST` | `/auth/mock-login` ✓ | api | Login simulado, só com `MOCK_LOGIN_ENABLED` | Qualquer pessoa |
 | `GET` | `/audit` | api | Registo de auditoria (Sprint C) | Administrador |
+| `GET` | `/auth/me` ✓ | api | Quem tem a sessão e com que papel | Autenticado |
 | `GET` | `/health` ✓ | api, worker | Health check | Infraestrutura |
+| `GET` | `/metrics` ✓ | api, worker | Métricas Prometheus (EN-06, [observabilidade.md](../sprint-b/observabilidade.md)) | Infraestrutura |
 
 ## Workflow assíncrono
 
-**Workflow:** correspondência entre perdas e objetos encontrados (Sprint B).
+**Workflow:** correspondência entre perdas e objetos encontrados.
 
 **Porque é assíncrono:** pontuar candidatos com o modelo local demora segundos por par e o modelo pode estar em baixo. Quem regista a perda ou o objeto não deve ficar à espera disso.
 
@@ -179,7 +186,7 @@ Passos:
 | Frontend | Next.js 16 (App Router), React 19, TypeScript | O browser só fala com o servidor Next.js, que chama a API. Assim a API não fica exposta e o token fica num cookie `HttpOnly` | [ADR-003](../adr/ADR-003-cliente-e-stack.md) |
 | Backend | NestJS 12, TypeScript, nos dois componentes | Mesma linguagem em todo o lado; módulos, injeção de dependências e validação com `class-validator` | [ADR-002](../adr/ADR-002-fronteiras-do-backend.md), [ADR-003](../adr/ADR-003-cliente-e-stack.md) |
 | Base de dados | PostgreSQL 18 com Prisma 7, um schema por componente | Dados relacionais com transações (outbox); Prisma dá migrações versionadas | [ADR-004](../adr/ADR-004-base-de-dados.md) |
-| Message broker | RabbitMQ, com outbox e consumidores idempotentes (Sprint B) | Retries, dead-letter e confirmação de entrega já incluídos | [ADR-005](../adr/ADR-005-comunicacao-assincrona.md) |
+| Message broker | RabbitMQ, com outbox e consumidores idempotentes | Retries, dead-letter e confirmação de entrega já incluídos | [ADR-005](../adr/ADR-005-comunicacao-assincrona.md) |
 | LLM | Ollama com `qwen2.5:3b`, local | Nenhum texto sai da máquina e não há custo por pedido | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md) |
 | CI/CD | GitHub Actions: lint, build, testes unitários e de integração, imagens e smoke test em containers | Já está a correr em cada PR | [ADR-008](../adr/ADR-008-deployment-e-ci-cd.md) |
 | Deployment | Docker Compose num único servidor (referência: Hetzner CX33, 8 GB) | Um comando arranca tudo; 8 GB chegam para o modelo local | [ADR-008](../adr/ADR-008-deployment-e-ci-cd.md) |
@@ -195,40 +202,66 @@ flowchart LR
         worker["worker :3002"]
         ollama["ollama :11434"]
         db[("db")]
-        mq[["rabbitmq (Sprint B)"]]
-        spaces["spaces-sim (Sprint B)"]
+        mq[["rabbitmq"]]
+        spaces["spaces-sim"]
+        mail["mailpit"]
+        backup["db-backup"]
         migrate["migrate (corre e termina)"]
+        migrateWorker["migrate-worker (corre e termina)"]
         pull["ollama-pull (corre e termina)"]
     end
     web --> api --> db
     api --> worker --> ollama
+    worker -->|"só schema matching"| db
     api --> mq --> worker
     api --> spaces
+    api --> mail
+    backup -.-> db
     migrate -.-> db
+    migrateWorker -.-> db
     pull -.-> ollama
 ```
 
 Fonte em PlantUML: [`05-deployment.puml`](../diagrams/05-deployment.puml).
 
-Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. No skeleton, a web é servida em HTTP na porta 3000. No deploy do Sprint B fica atrás de um proxy reverso com TLS, o Caddy (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), que ainda não aparece no diagrama ([deploy](../sprint-b/deploy.md)).
+Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são acessíveis a partir da própria máquina. Em local e no CI, a web é servida em HTTP na porta 3000. No servidor de demo fica atrás de um proxy reverso com TLS, o Caddy (HTTPS e cookies `Secure`, [ADR-007](../adr/ADR-007-autenticacao.md)), com deploy automático da `main` (EN-03); o proxy ainda não aparece no diagrama ([deploy](../sprint-b/deploy.md)).
 
 | Container | Imagem / origem | Ambiente | Configuração e segredos |
 |---|---|---|---|
 | web | Construída de `code/apps/web` | Compose (local e CI) | URL da API; corre como `node` |
-| api | Construída de `code/apps/api` | Compose (local e CI) | `DATABASE_URL`, `WORKER_URL` no `.env`; `MOCK_LOGIN_ENABLED` só em demonstração (Sprint B) |
-| worker | Construída de `code/apps/worker` | Compose (local e CI, sem Ollama no CI) | `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_MS` |
-| migrate | Fase de build da imagem da api | Compose | `DATABASE_URL`; aplica as migrações e termina |
+| api | Construída de `code/apps/api` | Compose (local e CI) | `DATABASE_URL`, `WORKER_URL`, `RABBITMQ_URL`, `SMTP_URL`, `SPACES_URL`; `MOCK_LOGIN_ENABLED` só em demonstração |
+| worker | Construída de `code/apps/worker` | Compose (local e CI, sem Ollama no CI) | `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_MS`, `RABBITMQ_URL`; `DATABASE_URL` com o utilizador `matching_worker` (EN-14) |
+| migrate | Fase de build da imagem da api | Compose | `DATABASE_URL`; aplica as migrações de `cases` e termina |
+| migrate-worker | Fase de build da imagem do worker (EN-14) | Compose | Aplica as migrações de `matching`, cria ou atualiza o utilizador `matching_worker` com `MATCHING_DB_PASSWORD` e termina |
 | db | `postgres:18-alpine` | Compose | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` no `.env` (fora do git) |
 | ollama, ollama-pull | `ollama/ollama:0.40.12` | Compose (só local) | `OLLAMA_MODEL` |
-| rabbitmq | `rabbitmq:management` (Sprint B) | Compose | Credenciais no `.env` |
-| spaces-sim | Construída no repositório (Sprint B) | Compose | Ficheiro de dados das salas |
+| rabbitmq | `rabbitmq:4.3.8-management-alpine` | Compose | Credenciais no `.env` |
+| spaces-sim | `node:24-alpine` com o simulador do repositório | Compose | Ficheiro de dados das salas ([espacos.md](../sprint-b/espacos.md)) |
+| mailpit | `axllent/mailpit` | Compose (local, CI e demo) | Recebe o SMTP da api; interface em `:8025` só na própria máquina |
+| db-backup | `postgres:18-alpine` | Compose | Backup periódico da base de dados para um volume ([backup.md](../sprint-b/backup.md)) |
 
 ## Modo degradado
 
 | Falha | O que continua a funcionar | O que a pessoa vê |
 |---|---|---|
-| Ollama em baixo ou modelo por descarregar | O assistente faz perguntas fixas e grava a perda (já existe). A correspondência usa só regras | «A IA não está disponível de momento: o assistente faz perguntas fixas.» |
-| Worker em baixo | O formulário, o inventário do vigilante e o balcão. Os eventos ficam no outbox e na fila até o worker voltar | O assistente mostra um erro que aponta para o formulário (já existe). O vigilante não recebe sugestões novas e procura no inventário |
+| Ollama em baixo ou modelo por descarregar | O assistente faz perguntas fixas e grava a perda. A correspondência usa só regras e a sugestão chega ao vigilante marcada «sem IA» | «A IA não está disponível de momento: o assistente faz perguntas fixas.» |
+| Worker em baixo | O formulário, o inventário do vigilante e o balcão. Os eventos ficam no outbox e na fila até o worker voltar | O assistente mostra um erro que aponta para o formulário. O vigilante não recebe sugestões novas e procura no inventário |
 | RabbitMQ em baixo | Tudo o que é síncrono. Os eventos acumulam-se no outbox | Nada muda para o membro; as sugestões chegam mais tarde |
 | Catálogo de espaços em baixo | Tudo, com o local em cache ou em texto livre | Nada muda |
 | Base de dados em baixo | Nada que grave dados | `GET /health` responde 503 e a web mostra uma página de erro |
+| Servidor de email em baixo | Tudo. O aviso fica na aplicação (US-18) e o email volta a ser tentado | O membro vê o aviso na aplicação; o email chega mais tarde |
+
+A demonstração reproduzível destas falhas é a EN-08 (`docs/sprint-b/modo-degradado.md`); a do Sprint C, com mais falhas, é a EN-19.
+
+## O que mudou no Sprint B
+
+| Mudança | Porquê | Onde |
+|---|---|---|
+| O worker passou a ter base de dados própria (schema `matching`, utilizador `matching_worker`) | O desenho já o previa, mas no skeleton o worker não tinha base de dados e a projeção ficava em memória, perdida a cada reinício | EN-14, [ADR-004](../adr/ADR-004-base-de-dados.md), [base-de-dados.md](../sprint-b/base-de-dados.md#base-de-dados-do-worker) |
+| O evento `SuggestionValidated`, que estava no plano das fatias mas faltava neste documento, é consumido pelas notificações (F5) e não pelo worker | O aviso ao dono só pode sair depois de o vigilante validar (FB-01); assim a F4 e a F5 não dependem uma da outra | US-14, US-17 |
+| Uma só sugestão validada por objeto encontrado, garantida por um índice único parcial na base de dados | Dois vigilantes podiam validar ao mesmo tempo e chamar duas pessoas ao balcão pelo mesmo objeto | US-14 |
+| O email passa pelo Mailpit fora de produção | Testar e demonstrar avisos sem enviar emails reais, e desligá-lo na demo de falha | EN-15 |
+| Backup da base de dados no Compose | Antecipado do Sprint C, com reposição testada | EN-11 |
+| Contratos validados no CI: o OpenAPI com `x-status` por operação e testes que garantem que o que está implementado é o que está no contrato | As outras fatias integram contra o contrato; o CI falha se uma operação marcada como implementada não tiver teste ou não existir | EN-07 |
+| O balcão usa o dono e o estado da perda através de interfaces da F1 | O F3 não acede às tabelas do F1 (regra 4 das fatias) | EN-21 |
+

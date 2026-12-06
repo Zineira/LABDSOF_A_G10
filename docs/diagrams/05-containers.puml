@@ -7,9 +7,9 @@ actor "Membro / Vigilante / Admin" as user
 package "Lost&Found (Docker Compose)" {
   component "web\nNext.js 16, React 19\nPáginas e server actions" as web
   component "api\nNestJS 12 + Prisma 7\nPerdas, objetos, confirmações no balcão,\nnotificações, auditoria, login" as api
-  component "worker\nNestJS 12\nAssistente de conversa\nCorrespondência (Sprint B)" as worker
+  component "worker\nNestJS 12\nAssistente de conversa\nCorrespondência" as worker
   database "PostgreSQL 18\nschema cases | schema matching" as db
-  queue "RabbitMQ (Sprint B)\neventos de domínio" as mq
+  queue "RabbitMQ\neventos de domínio" as mq
   component "ollama\nqwen2.5:3b" as ollama
 }
 

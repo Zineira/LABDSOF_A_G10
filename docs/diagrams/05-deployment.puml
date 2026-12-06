@@ -10,9 +10,12 @@ node "Servidor (Docker Compose)" {
   component "worker :3002" as worker
   component "ollama :11434" as ollama
   database "db" as db
-  queue "rabbitmq (Sprint B)" as mq
-  component "spaces-sim (Sprint B)" as spaces
+  queue "rabbitmq" as mq
+  component "spaces-sim" as spaces
+  component "mailpit" as mail
+  component "db-backup" as backup
   component "migrate\n(corre e termina)" as migrate
+  component "migrate-worker\n(corre e termina)" as migrateWorker
   component "ollama-pull\n(corre e termina)" as pull
 }
 
@@ -21,9 +24,13 @@ web --> api
 api --> db
 api --> worker
 worker --> ollama
+worker --> db : só schema matching
 api --> mq
 mq --> worker
 api --> spaces
+api --> mail
+backup ..> db
 migrate ..> db
+migrateWorker ..> db
 pull ..> ollama
 @enduml

@@ -1,6 +1,6 @@
 # Como publicar e consumir eventos
 
-**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-02
+**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-06
 
 Guia para as fatias que publicam ou consomem eventos. A decisão está no [ADR-005](../adr/ADR-005-comunicacao-assincrona.md); este documento diz como se usa o que foi construído na EN-04 (#63). Os campos de cada evento são definidos pela fatia que o publica (regra 2 das fatias, [backlog](../sprint-a/09-product-backlog.md)) e estão nos [contratos dos eventos](../../code/contracts/events/) (EN-07).
 
@@ -67,4 +67,4 @@ export class NotificationsConsumer implements OnModuleInit {
 ## O que ainda não está feito
 
 - O tamanho das filas e da dead-letter queue já está no `/metrics` ([observabilidade.md](observabilidade.md#métricas)), mas o dashboard é a EN-10 (#69).
-- Já se publicam pelo outbox o `FoundItemRegistered` (F2, US-08.1) e o `ClaimDecided` (F3, US-21 e US-24, campos em [balcao.md](balcao.md#evento-claimdecided)). O `LostItemReported` (F1), o `MatchSuggested` e o `SuggestionValidated` (F4) entram com as respetivas histórias.
+- Já são publicados e consumidos `LostItemReported` (F1), `FoundItemRegistered` (F2), `MatchSuggested` e `SuggestionValidated` (F4). O `ClaimDecided` (F3, US-21 e US-24, campos em [balcao.md](balcao.md#evento-claimdecided)) já se publica pelo outbox; os consumidores (notificações e auditoria) ficam para o Sprint C. As sugestões fecham-se na própria entrega, na mesma transação.
