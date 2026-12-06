@@ -1,6 +1,6 @@
 # Plano de testes
 
-**Estado:** Em revisão · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-03
+**Estado:** Em revisão · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-06
 
 Que tipos de testes usamos, porquê, e o que fica por testar. É o EV-10 do [backlog](../sprint-a/09-product-backlog.md) e responde ao requisito de testes unitários, de integração e E2E do [âmbito do Sprint B](../sprint-a/10-next-sprint-scope.md). O que cada história tem de trazer está na [Definition of Done](../governance/definition-of-done.md) (SB-05); este documento explica essa regra e o resto da estratégia.
 
@@ -67,3 +67,8 @@ Escolhas conscientes, com o risco que aceitamos e como o reduzimos:
 1. **A cobertura de 70% da NFR-07 não se mede.** O CI não gera relatório de cobertura. Proposta: acrescentar a cobertura do Vitest às regras de negócio da api e mostrá-la no CI, primeiro só como informação, e decidir na retrospetiva se passa a bloquear o merge.
 2. **A ferramenta dos E2E.** No Sprint B, a EN-09 (#68) testa a jornada pela api, no job de testes, com a base de dados e o RabbitMQ do CI e sem stubs. Falta o browser e o worker: no Sprint C, decidir a ferramenta (por exemplo, Playwright) e correr o web, a api e o worker juntos, como no job dos containers.
 3. **Testes do web.** Se o web ganhar lógica própria (por exemplo, validações que não existem na api), essa lógica passa a precisar de testes unitários, e a regra da DoD muda.
+4. **Alertas médios e baixos de dependências.** O CI corre `pnpm audit --audit-level high` e só falha com vulnerabilidades altas ou críticas; os alertas médios e baixos do Dependabot passam. Proposta, a confirmar pela equipa:
+   - Cada alerta médio ou baixo aberto passa a uma issue, com o alerta, a dependência que o traz e a versão corrigida.
+   - Médio: corrige-se no sprint em que aparece. Baixo: corrige-se quando houver uma versão corrigida que não parta o build nem os testes; até lá, a issue diz porque se aceita e quando se revê.
+   - Se a dependência que o traz fixa a versão vulnerável, usa-se um `override` no `code/pnpm-workspace.yaml`, com um comentário que diz quando tirá-lo (como no `effect` e no `minimatch`, #258).
+   - Os alertas abertos revêem-se na revisão do sprint.
