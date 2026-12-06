@@ -17,7 +17,7 @@ export type Candidate = { lostReportId: string; foundItemId: string };
 
 /**
  * Onde o módulo guarda a projeção, os eventos já tratados e os candidatos.
- * A versão em memória serve até haver o schema `matching` (ADR-004).
+ * Na base de dados, no schema `matching` (EN-14, ADR-004); em memória, nos testes.
  */
 export interface ProjectionStore {
   hasProcessed(eventId: string): Promise<boolean>;

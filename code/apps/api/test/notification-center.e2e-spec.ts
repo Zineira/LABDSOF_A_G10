@@ -149,7 +149,11 @@ describe('Notification center (e2e)', () => {
       mail,
       {
         ofLostReport: () =>
-          Promise.resolve({ userId: user, email: 'membro@lostfound.local' }),
+          Promise.resolve({
+            userId: user,
+            email: 'membro@lostfound.local',
+            lostItem: 'Garrafa de água azul',
+          }),
       },
       config,
     );

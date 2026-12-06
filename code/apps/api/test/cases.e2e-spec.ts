@@ -8,7 +8,7 @@ import {
   ValidatedSuggestions,
 } from '../src/cases/validated-suggestions.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { asUser } from './support/auth.js';
+import { asUser, TEST_USERS } from './support/auth.js';
 import { newCaseCode } from './support/case-code.js';
 
 // As sugestões validadas são da F4 (US-14), que ainda não existe: um stub aponta um
@@ -96,7 +96,8 @@ describe('Cases at the desk (e2e)', () => {
           from: '2026-12-01T08:00:00.000Z',
           to: '2026-12-01T10:00:00.000Z',
         },
-        owner: null,
+        // O nome de quem registou a perda (EN-21), para confirmar a identidade.
+        owner: { name: TEST_USERS.member.name },
       },
       foundItem: {
         id: foundItemId,

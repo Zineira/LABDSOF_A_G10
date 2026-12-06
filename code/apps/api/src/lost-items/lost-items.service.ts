@@ -275,22 +275,25 @@ export class LostItemsService {
     return true;
   }
 
-  /** Um registo, sem verificar quem pede. Só para uso interno (por exemplo, o balcão). */
   /**
-   * Quem registou a perda, para o aviso (F5) e para o balcão (F3). `null` se a perda não
-   * existir ou não tiver dono (registos de antes do login).
+   * Quem registou a perda, para o aviso (F5) e para o balcão (F3), com a descrição da
+   * perda, lida na mesma consulta (US-36). `null` se a perda não existir ou não tiver
+   * dono (registos de antes do login); nunca lança, para o aviso não ir para a DLQ.
    */
-  async ownerOf(lostReportId: string): Promise<LostReportOwner | null> {
+  async ownerOf(
+    lostReportId: string,
+  ): Promise<(LostReportOwner & { description: string }) | null> {
     if (!isUUID(lostReportId)) return null;
     const report = await this.prisma.lostItemReport.findUnique({
       where: { id: lostReportId },
-      select: { ownerId: true },
+      select: { ownerId: true, description: true },
     });
     if (!report?.ownerId) return null;
-    return this.prisma.user.findUnique({
+    const owner = await this.prisma.user.findUnique({
       where: { id: report.ownerId },
       select: { id: true, name: true, email: true },
     });
+    return owner && { ...owner, description: report.description };
   }
 
   /**
