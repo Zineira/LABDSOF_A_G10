@@ -116,18 +116,95 @@ sudo -u deploy sh /srv/lostfound/current/code/scripts/deploy/rollback.sh <commit
 
 O rollback usa as imagens já construídas, por isso demora segundos. Não desfaz migrações: dentro de um sprint, as migrações só acrescentam ([ADR-008](../adr/ADR-008-deployment-e-ci-cd.md)), e a versão anterior funciona com a base de dados atual. Se a versão já não estiver guardada, faz-se o deploy desse commit pelo workflow.
 
+Depois do rollback, confirmar que ficou bem:
+
+```sh
+tail -n 1 /srv/lostfound/releases.log                  # a última linha é o commit escolhido
+dc images api web worker                               # a coluna TAG é o commit escolhido
+curl -s localhost:3001/health                          # {"status":"ok","database":"up"}
+```
+
+O `dc` é o atalho da [Operação](#operação). O `releases.log` só mostra o que o script escreveu; a tag das imagens mostra o que está mesmo a correr. O `/health` da web não serve para isto: responde sempre `ok`, seja qual for a versão.
+
+Ver também o estado com `dc ps`: todos os serviços com healthcheck em `healthy`. O `proxy` não tem healthcheck e aparece só `Up`. Os que terminam sozinhos (`migrate`, `migrate-worker`, `ollama-pull`) só aparecem com `dc ps -a`, como `Exited (0)`.
+
 Depois do rollback, o próximo merge na `main` faz o deploy normal.
+
+**Ensaio do rollback:** por fazer. O rollback à mão ainda não foi corrido no servidor.
+
+### Não voltar a antes da 42268a6
+
+O merge 42268a6 (#205) passou o RabbitMQ da 4.3.8 para a 4.4.0. A 4.4 muda o formato das filas clássicas no volume `rabbitmq-data` e, segundo a review da #205, a 4.3 não arranca com esse volume. Por isso, o rollback não pode voltar a uma versão anterior à 42268a6: o broker deixa de arrancar.
+
+Se for mesmo preciso voltar a essa versão (no servidor, como `deploy`, em `/srv/lostfound/current/code`):
+
+| Passo | O que se faz |
+|---|---|
+| 1. Backup | `docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm db-backup --once` ([backup antes de mudar de versão](#backup-antes-de-mudar-de-versão)) |
+| 2. Parar e remover o broker | `docker compose -f docker-compose.yml -f docker-compose.prod.yml rm -sf rabbitmq` |
+| 3. Apagar o volume | `docker volume rm lost-and-found_rabbitmq-data` |
+| 4. Rollback | `sh scripts/deploy/rollback.sh <commit>`; a 4.3 cria um volume novo. Só funciona se a versão estiver entre as 5 guardadas; senão, faz-se o deploy desse commit pelo workflow |
+
+Os eventos por publicar não se perdem: estão no outbox, que está na base de dados ([02-publicar-e-consumir-eventos.md](02-publicar-e-consumir-eventos.md)), e a api publica-os quando o broker voltar. Perdem-se as mensagens que já tinham saído do outbox e ainda estavam nas filas, por consumir.
+
+### Backup antes de mudar de versão
+
+Um deploy que muda a versão do RabbitMQ ou do PostgreSQL só se faz depois de um backup da base de dados. No servidor, como `deploy`, em `/srv/lostfound/current/code`:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm db-backup --once
+```
+
+Como se repõe está no [12-backup-e-reposicao-da-bd.md](12-backup-e-reposicao-da-bd.md). Uma mudança destas pode não ter volta pelo `rollback.sh`, como a 4.4 do RabbitMQ.
 
 ## Operação
 
-| Para… | Comando no servidor (como `deploy`, em `/srv/lostfound/current/code`) |
+Os comandos correm no servidor, na pasta da versão atual, como o utilizador `deploy`:
+
+```sh
+ssh azureuser@158.158.40.41
+cd /srv/lostfound/current/code
+alias dc='sudo -u deploy docker compose -f docker-compose.yml -f docker-compose.prod.yml'
+```
+
+O `dc` não define a versão (`RELEASE`). Serve para ver o estado, ler logs e arrancar as dependências (`ollama`, `mailpit`, `rabbitmq`). Para arrancar a api, a web ou o worker, usar o `deploy.sh` ou o `rollback.sh`, não o `dc up`: sem `RELEASE`, o Compose procura as imagens `:local`.
+
+No PC, na pasta `code/`, os mesmos comandos funcionam com `docker compose` no lugar de `dc`.
+
+| Para… | Comando |
 |---|---|
-| Ver o estado | `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` |
-| Ver os logs da api | `docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f api` |
+| Ver o estado | `dc ps` (cada serviço com healthcheck mostra `healthy` ou `unhealthy`); `dc ps -a` mostra também os parados |
+| Ver os logs | `dc logs -f api worker` (ou outro serviço: `ollama`, `mailpit`, `rabbitmq`, `proxy`, `db-backup`) |
+| Seguir um pedido | `dc logs api worker \| grep <correlation ID>` |
 | Ver os emails enviados | `ssh -L 8025:localhost:8025 azureuser@158.158.40.41` e abrir http://localhost:8025 |
+| Ver as filas e as dead-letter queues | `ssh -L 15672:localhost:15672 azureuser@158.158.40.41` e abrir http://localhost:15672 |
 | Ver as versões | `cat /srv/lostfound/releases.log` |
+
+### Logs, métricas e dashboard
+
+| O quê | Onde | Detalhe |
+|---|---|---|
+| Logs | `dc logs <serviço>` | A api e o worker escrevem uma linha JSON por registo, com o `correlationId` ([10-logs-health-checks-e-metricas.md](10-logs-health-checks-e-metricas.md#logs)) |
+| Health checks | `curl -s localhost:3001/health` (api), `curl -s localhost:3002/health` (worker), https://158-158-40-41.sslip.io/health (web) | O Docker chama-os a cada 10 s; o `dc ps` mostra o resultado |
+| Métricas | `curl -s localhost:3001/metrics` (api), `curl -s localhost:3002/metrics` (worker) | Formato do Prometheus, só na própria máquina ([lista das métricas](10-logs-health-checks-e-metricas.md#métricas)) |
+| Dashboard | Ainda não existe | É a EN-10 (#69), no Sprint C. Até lá, as métricas leem-se com o `curl` |
+
+Para ver só uma métrica: `curl -s localhost:3001/metrics | grep event_broker_connected`.
+
+### Quando uma dependência falha
+
+O produto continua a funcionar sem o modelo, sem o email e sem o broker (NFR-03, [13-app-sem-ia.md](13-app-sem-ia.md)). O que se faz em cada caso:
+
+| Falha | Como se nota | O que o produto faz sozinho | O que o operador faz |
+|---|---|---|---|
+| **Modelo (Ollama)** | `curl -s localhost:3002/health` dá `"llm":"down"`. Métrica `llm_available` a 0 e `llm_requests_total` com `outcome="error"` ou `"timeout"`. No log do worker: `Extração sem modelo` ou `Pergunta dos detalhes sem modelo` | O assistente faz perguntas fixas e o registo chega ao fim. A correspondência pontua com regras e marca a sugestão como «sem IA». O worker continua `healthy` | `dc ps -a ollama` e `dc logs ollama`. Se estiver parado: `dc up -d ollama`. Se o modelo faltar (o `/health` continua `down` com o Ollama a correr): `dc run --rm ollama-pull`. Depois, aquecer o modelo (comando em [13-app-sem-ia.md](13-app-sem-ia.md#antes-de-começar)) |
+| **Email (Mailpit, SMTP)** | `dc ps -a mailpit` mostra `unhealthy` ou `Exited`. No log da api: `api.notifications: falhou SuggestionValidated …, vai para api.notifications.retry.N: MailError`. Métrica `events_consumed_total{queue="api.notifications",outcome="retry"}` a subir | O aviso fica na aplicação. O email volta a ser tentado depois de 5 s, 30 s e 2 min. Depois disso, o evento vai para a `api.notifications.dlq` | `dc logs mailpit` e `dc up -d mailpit`. Se `event_dead_letter_messages{queue="api.notifications"}` for maior que 0, esses emails já não saem sozinhos: ver o ponto em aberto 2 do [13-app-sem-ia.md](13-app-sem-ia.md#pontos-em-aberto) |
+| **Broker (RabbitMQ)** | `event_broker_connected` a 0 na api e no worker, e `outbox_pending_events` a subir na api. No log: `Sem ligação ao broker` e `Outbox: eventos em espera`. O `/health` da api continua `ok`, porque só depende da base de dados | A api continua a aceitar registos: os eventos ficam no outbox. A api e o worker tentam ligar-se outra vez (no máximo a cada 10 s). Quando o broker volta, o outbox publica o que ficou à espera (no log: `Outbox: a publicar outra vez`) | `dc ps -a rabbitmq` e `dc logs rabbitmq`. Se estiver parado: `dc up -d rabbitmq`. Confirmar que `event_broker_connected` volta a 1 e que `outbox_pending_events` desce para 0 |
+
+Para a base de dados, ver [12-backup-e-reposicao-da-bd.md](12-backup-e-reposicao-da-bd.md). Sem ela, o `/health` da api dá 503.
 
 ## Pontos em aberto
 
 1. O [diagrama de deployment](../diagrams/05-deployment.puml) ainda não mostra o proxy.
-2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](10-logs-health-checks-e-metricas.md) trata dos logs e das métricas).
+2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](10-logs-health-checks-e-metricas.md) trata dos logs e das métricas; o dashboard é a EN-10, #69).
+3. Ainda ninguém fez um deploy só com este guia, sem ajuda de quem o escreveu.
