@@ -15,7 +15,7 @@ Como se mede o desempenho do produto com carga (EV-06, #76), contra o [NFR-04](.
   6. vê o contador de notificações por ler, abre a página das notificações e a lista (US-17, US-18).
 - Tempo do registo até à sugestão gravada: conta desde o pedido que regista o objeto até a sugestão aparecer na fila do vigilante. Fica na métrica `match_suggestion_duration`, com o limite do NFR-04 (p95 ≤ 60 s). Se a sugestão não aparecer em 120 s (`SUGGESTION_TIMEOUT_S`), conta os 120 s e a verificação "sugestão na fila" falha. Como a fila se vê a cada 2 s, o tempo medido pode ter até 2 s a mais. Cada utilizador virtual faz também de vigilante e vê a fila a cada 2 s, o que dá mais leituras da fila do que no uso real (suposição: poucos vigilantes ao mesmo tempo).
 - A perda e o objeto de cada utilizador virtual levam uma marca só deles (por exemplo `ref3x12`), para a sugestão certa ser a mais provável da fila. A fila só mostra as 100 sugestões mais prováveis. O guião só valida a sugestão do próprio par, por isso as outras ficam por decidir e acumulam-se. Com muitas sugestões, uma já gravada pode ficar fora das 100 e o tempo medido fica acima do real.
-- Recolha das métricas durante o teste em [`perf/metrics.mjs`](../../perf/metrics.mjs): corre o k6 e lê o `/metrics` da api e do worker (EN-06, [observabilidade](observabilidade.md)) a cada 5 s. No fim mostra, por serviço:
+- Recolha das métricas durante o teste em [`perf/metrics.mjs`](../../perf/metrics.mjs): corre o k6 e lê o `/metrics` da api e do worker (EN-06, [observabilidade](10-logs-health-checks-e-metricas.md)) a cada 5 s. No fim mostra, por serviço:
   - o CPU, a memória e o atraso do event loop;
   - as filas, a dead-letter queue e o outbox;
   - as chamadas ao modelo;

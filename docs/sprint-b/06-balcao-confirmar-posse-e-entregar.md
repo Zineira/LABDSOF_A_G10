@@ -123,7 +123,7 @@ As interfaces estão em `code/apps/api/src/cases/`. O `CasesModule` liga-as às 
 
 ## Evento `ClaimDecided`
 
-Publicado pela api ao aprovar, ao rejeitar e ao entregar, pela outbox, na mesma transação da mudança. Tem o envelope comum (`type`, `eventId`, `occurredAt` e `correlationId`, ver [eventos](eventos.md)) e só leva identificadores: nem dados pessoais nem detalhes privados. Os nomes dos campos são os mesmos do `SuggestionValidated`.
+Publicado pela api ao aprovar, ao rejeitar e ao entregar, pela outbox, na mesma transação da mudança. Tem o envelope comum (`type`, `eventId`, `occurredAt` e `correlationId`, ver [eventos](02-publicar-e-consumir-eventos.md)) e só leva identificadores: nem dados pessoais nem detalhes privados. Os nomes dos campos são os mesmos do `SuggestionValidated`.
 
 ```json
 {

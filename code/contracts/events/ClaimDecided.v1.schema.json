@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lostfound.local/contracts/events/ClaimDecided.v1.schema.json",
   "title": "ClaimDecided (v1)",
-  "description": "O vigilante aprovou ou rejeitou a posse no balcão, ou registou a entrega (US-21, US-24). Publicado pela api (F3), pelo outbox, na mesma transação da mudança. Segue o desenho em docs/sprint-b/balcao.md. Só leva identificadores: sem aviso, não há sugestão nem código do caso, e pode não haver registo de perda.",
+  "description": "O vigilante aprovou ou rejeitou a posse no balcão, ou registou a entrega (US-21, US-24). Publicado pela api (F3), pelo outbox, na mesma transação da mudança. Segue o desenho em docs/sprint-b/06-balcao-confirmar-posse-e-entregar.md. Só leva identificadores: sem aviso, não há sugestão nem código do caso, e pode não haver registo de perda.",
   "x-producer": "api · F3",
   "x-consumers": [],
   "allOf": [{ "$ref": "envelope.v1.schema.json" }],

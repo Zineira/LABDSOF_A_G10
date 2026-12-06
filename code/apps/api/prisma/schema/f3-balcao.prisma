@@ -1,4 +1,4 @@
-// F3 Confirmação e entrega no balcão (Leonardo). Desenho em docs/sprint-b/balcao.md.
+// F3 Confirmação e entrega no balcão (Leonardo). Desenho em docs/sprint-b/06-balcao-confirmar-posse-e-entregar.md.
 
 // O resultado da decisão e, depois, a entrega (estados do doc 04).
 enum DeskConfirmationStatus {

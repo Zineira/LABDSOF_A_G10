@@ -20,7 +20,7 @@ Os ficheiros estão em [`eval/dataset/`](../../eval/dataset/), fora de `code/`, 
 | `manifest.json` | Semente e contagens por grupo, para verificar a geração | — |
 | `generate.mjs` | Script que gera os ficheiros acima | — |
 
-Os tamanhos seguem a [reestimativa do Sprint B](estimativas.md) e a proposta do [doc 11](../sprint-a/11-responsible-ai.md#dataset): 150 perdas, 150 objetos, dos quais 100 formam pares verdadeiros, 40 conversas e 20 casos adversos.
+Os tamanhos seguem a [reestimativa do Sprint B](01-reestimativa-do-sprint.md) e a proposta do [doc 11](../sprint-a/11-responsible-ai.md#dataset): 150 perdas, 150 objetos, dos quais 100 formam pares verdadeiros, 40 conversas e 20 casos adversos.
 
 ## Como foi gerado e como regenerar
 

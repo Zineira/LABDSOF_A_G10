@@ -10,7 +10,7 @@
 //
 // Os limites do NFR-04 são thresholds: o k6 termina com erro se algum falhar. Um deles é
 // o tempo do registo do objeto até a sugestão aparecer na fila do vigilante.
-// O resumo fica em perf/results/ (ver docs/sprint-b/desempenho.md).
+// O resumo fica em perf/results/ (ver docs/sprint-b/09-desempenho-e-escalabilidade.md).
 
 import { check, group, sleep } from 'k6';
 import http from 'k6/http';

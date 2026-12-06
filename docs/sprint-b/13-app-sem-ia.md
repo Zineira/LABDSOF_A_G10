@@ -2,7 +2,7 @@
 
 **Estado:** Rascunho · **Responsável:** Leonardo · **Última revisão:** 2026-12-06
 
-Um guião para mostrar que o produto continua a funcionar quando a IA, o email ou o broker falham (EN-08, #67, e EN-19, #155). Cada passo diz o comando e o que se vê. A IA e o email foram ensaiados a 2026-12-04, no PC e no [servidor de demonstração](deploy.md). O broker só foi ensaiado em parte, no PC (ver a [secção 3](#3-o-broker-em-baixo)).
+Um guião para mostrar que o produto continua a funcionar quando a IA, o email ou o broker falham (EN-08, #67, e EN-19, #155). Cada passo diz o comando e o que se vê. A IA e o email foram ensaiados a 2026-12-04, no PC e no [servidor de demonstração](11-deploy-no-servidor-de-demo.md). O broker só foi ensaiado em parte, no PC (ver a [secção 3](#3-o-broker-em-baixo)).
 
 | Falha | O que continua a funcionar | Requisito |
 |---|---|---|
@@ -63,7 +63,7 @@ O aviso parte quando o vigilante valida uma sugestão (US-14). Enquanto essa par
 
 No ensaio, o Mailpit voltou aos 13 s e o email saiu na segunda tentativa. Sem o Mailpit, cada tentativa demora cerca de 10 s a falhar (o tempo limite do SMTP).
 
-**Se o email ficar em baixo mais tempo:** depois das tentativas de 5 s, 30 s e 2 min, o evento vai para a dead-letter queue `api.notifications.dlq`, com o erro no cabeçalho `x-error` ([eventos](eventos.md)). O aviso na aplicação fica, mas o email já não sai sozinho. Ver o ponto em aberto 2.
+**Se o email ficar em baixo mais tempo:** depois das tentativas de 5 s, 30 s e 2 min, o evento vai para a dead-letter queue `api.notifications.dlq`, com o erro no cabeçalho `x-error` ([eventos](02-publicar-e-consumir-eventos.md)). O aviso na aplicação fica, mas o email já não sai sozinho. Ver o ponto em aberto 2.
 
 ## 3. O broker em baixo
 

@@ -66,7 +66,7 @@ No servidor:
   releases/<commit>/  o código de cada versão guardada
   current →           a versão que está a correr
   releases.log        quando cada versão entrou
-  backups/            backups da base de dados (EN-11, ver backup.md)
+  backups/            backups da base de dados (EN-11, ver 12-backup-e-reposicao-da-bd.md)
 ```
 
 ## Configuração por ambiente
@@ -145,7 +145,7 @@ Se for mesmo preciso voltar a essa versão (no servidor, como `deploy`, em `/srv
 | 3. Apagar o volume | `docker volume rm lost-and-found_rabbitmq-data` |
 | 4. Rollback | `sh scripts/deploy/rollback.sh <commit>`; a 4.3 cria um volume novo. Só funciona se a versão estiver entre as 5 guardadas; senão, faz-se o deploy desse commit pelo workflow |
 
-Os eventos por publicar não se perdem: estão no outbox, que está na base de dados ([eventos.md](eventos.md)), e a api publica-os quando o broker voltar. Perdem-se as mensagens que já tinham saído do outbox e ainda estavam nas filas, por consumir.
+Os eventos por publicar não se perdem: estão no outbox, que está na base de dados ([02-publicar-e-consumir-eventos.md](02-publicar-e-consumir-eventos.md)), e a api publica-os quando o broker voltar. Perdem-se as mensagens que já tinham saído do outbox e ainda estavam nas filas, por consumir.
 
 ### Backup antes de mudar de versão
 
@@ -155,7 +155,7 @@ Um deploy que muda a versão do RabbitMQ ou do PostgreSQL só se faz depois de u
 docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm db-backup --once
 ```
 
-Como se repõe está no [backup.md](backup.md). Uma mudança destas pode não ter volta pelo `rollback.sh`, como a 4.4 do RabbitMQ.
+Como se repõe está no [12-backup-e-reposicao-da-bd.md](12-backup-e-reposicao-da-bd.md). Uma mudança destas pode não ter volta pelo `rollback.sh`, como a 4.4 do RabbitMQ.
 
 ## Operação
 
@@ -184,27 +184,27 @@ No PC, na pasta `code/`, os mesmos comandos funcionam com `docker compose` no lu
 
 | O quê | Onde | Detalhe |
 |---|---|---|
-| Logs | `dc logs <serviço>` | A api e o worker escrevem uma linha JSON por registo, com o `correlationId` ([observabilidade.md](observabilidade.md#logs)) |
+| Logs | `dc logs <serviço>` | A api e o worker escrevem uma linha JSON por registo, com o `correlationId` ([10-logs-health-checks-e-metricas.md](10-logs-health-checks-e-metricas.md#logs)) |
 | Health checks | `curl -s localhost:3001/health` (api), `curl -s localhost:3002/health` (worker), https://158-158-40-41.sslip.io/health (web) | O Docker chama-os a cada 10 s; o `dc ps` mostra o resultado |
-| Métricas | `curl -s localhost:3001/metrics` (api), `curl -s localhost:3002/metrics` (worker) | Formato do Prometheus, só na própria máquina ([lista das métricas](observabilidade.md#métricas)) |
+| Métricas | `curl -s localhost:3001/metrics` (api), `curl -s localhost:3002/metrics` (worker) | Formato do Prometheus, só na própria máquina ([lista das métricas](10-logs-health-checks-e-metricas.md#métricas)) |
 | Dashboard | Ainda não existe | É a EN-10 (#69), no Sprint C. Até lá, as métricas leem-se com o `curl` |
 
 Para ver só uma métrica: `curl -s localhost:3001/metrics | grep event_broker_connected`.
 
 ### Quando uma dependência falha
 
-O produto continua a funcionar sem o modelo, sem o email e sem o broker (NFR-03, [modo-degradado.md](modo-degradado.md)). O que se faz em cada caso:
+O produto continua a funcionar sem o modelo, sem o email e sem o broker (NFR-03, [13-app-sem-ia.md](13-app-sem-ia.md)). O que se faz em cada caso:
 
 | Falha | Como se nota | O que o produto faz sozinho | O que o operador faz |
 |---|---|---|---|
-| **Modelo (Ollama)** | `curl -s localhost:3002/health` dá `"llm":"down"`. Métrica `llm_available` a 0 e `llm_requests_total` com `outcome="error"` ou `"timeout"`. No log do worker: `Extração sem modelo` ou `Pergunta dos detalhes sem modelo` | O assistente faz perguntas fixas e o registo chega ao fim. A correspondência pontua com regras e marca a sugestão como «sem IA». O worker continua `healthy` | `dc ps -a ollama` e `dc logs ollama`. Se estiver parado: `dc up -d ollama`. Se o modelo faltar (o `/health` continua `down` com o Ollama a correr): `dc run --rm ollama-pull`. Depois, aquecer o modelo (comando em [modo-degradado.md](modo-degradado.md#antes-de-começar)) |
-| **Email (Mailpit, SMTP)** | `dc ps -a mailpit` mostra `unhealthy` ou `Exited`. No log da api: `api.notifications: falhou SuggestionValidated …, vai para api.notifications.retry.N: MailError`. Métrica `events_consumed_total{queue="api.notifications",outcome="retry"}` a subir | O aviso fica na aplicação. O email volta a ser tentado depois de 5 s, 30 s e 2 min. Depois disso, o evento vai para a `api.notifications.dlq` | `dc logs mailpit` e `dc up -d mailpit`. Se `event_dead_letter_messages{queue="api.notifications"}` for maior que 0, esses emails já não saem sozinhos: ver o ponto em aberto 2 do [modo-degradado.md](modo-degradado.md#pontos-em-aberto) |
+| **Modelo (Ollama)** | `curl -s localhost:3002/health` dá `"llm":"down"`. Métrica `llm_available` a 0 e `llm_requests_total` com `outcome="error"` ou `"timeout"`. No log do worker: `Extração sem modelo` ou `Pergunta dos detalhes sem modelo` | O assistente faz perguntas fixas e o registo chega ao fim. A correspondência pontua com regras e marca a sugestão como «sem IA». O worker continua `healthy` | `dc ps -a ollama` e `dc logs ollama`. Se estiver parado: `dc up -d ollama`. Se o modelo faltar (o `/health` continua `down` com o Ollama a correr): `dc run --rm ollama-pull`. Depois, aquecer o modelo (comando em [13-app-sem-ia.md](13-app-sem-ia.md#antes-de-começar)) |
+| **Email (Mailpit, SMTP)** | `dc ps -a mailpit` mostra `unhealthy` ou `Exited`. No log da api: `api.notifications: falhou SuggestionValidated …, vai para api.notifications.retry.N: MailError`. Métrica `events_consumed_total{queue="api.notifications",outcome="retry"}` a subir | O aviso fica na aplicação. O email volta a ser tentado depois de 5 s, 30 s e 2 min. Depois disso, o evento vai para a `api.notifications.dlq` | `dc logs mailpit` e `dc up -d mailpit`. Se `event_dead_letter_messages{queue="api.notifications"}` for maior que 0, esses emails já não saem sozinhos: ver o ponto em aberto 2 do [13-app-sem-ia.md](13-app-sem-ia.md#pontos-em-aberto) |
 | **Broker (RabbitMQ)** | `event_broker_connected` a 0 na api e no worker, e `outbox_pending_events` a subir na api. No log: `Sem ligação ao broker` e `Outbox: eventos em espera`. O `/health` da api continua `ok`, porque só depende da base de dados | A api continua a aceitar registos: os eventos ficam no outbox. A api e o worker tentam ligar-se outra vez (no máximo a cada 10 s). Quando o broker volta, o outbox publica o que ficou à espera (no log: `Outbox: a publicar outra vez`) | `dc ps -a rabbitmq` e `dc logs rabbitmq`. Se estiver parado: `dc up -d rabbitmq`. Confirmar que `event_broker_connected` volta a 1 e que `outbox_pending_events` desce para 0 |
 
-Para a base de dados, ver [backup.md](backup.md). Sem ela, o `/health` da api dá 503.
+Para a base de dados, ver [12-backup-e-reposicao-da-bd.md](12-backup-e-reposicao-da-bd.md). Sem ela, o `/health` da api dá 503.
 
 ## Pontos em aberto
 
 1. O [diagrama de deployment](../diagrams/05-deployment.puml) ainda não mostra o proxy.
-2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](observabilidade.md) trata dos logs e das métricas; o dashboard é a EN-10, #69).
+2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](10-logs-health-checks-e-metricas.md) trata dos logs e das métricas; o dashboard é a EN-10, #69).
 3. Ainda ninguém fez um deploy só com este guia, sem ajuda de quem o escreveu.

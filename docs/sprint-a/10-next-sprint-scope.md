@@ -2,7 +2,7 @@
 
 **Estado:** Concluído · **Responsável:** Henrique Dias (Product Owner) · **Última revisão:** 2026-12-06
 
-> **Fecho (2026-12-06).** Este é o plano feito no Sprint A. Na reestimativa de 2026-12-01 o sprint passou a 145 pontos ([estimativas.md](../sprint-b/estimativas.md)), com novos itens de integração (EN-12 a EN-16). O que foi feito, a velocidade e o que passa para o Sprint C estão em [Resultado do Sprint B](09-product-backlog.md#resultado-do-sprint-b).
+> **Fecho (2026-12-06).** Este é o plano feito no Sprint A. Na reestimativa de 2026-12-01 o sprint passou a 145 pontos ([01-reestimativa-do-sprint.md](../sprint-b/01-reestimativa-do-sprint.md)), com novos itens de integração (EN-12 a EN-16). O que foi feito, a velocidade e o que passa para o Sprint C estão em [Resultado do Sprint B](09-product-backlog.md#resultado-do-sprint-b).
 
 ## Objetivo do sprint
 

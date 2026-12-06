@@ -29,7 +29,7 @@ Para ver o contrato com outro aspeto, abre o ficheiro no [Swagger Editor](https:
 | `SuggestionValidated` | api · F4 | api · F5 (aviso por email) |
 | `ClaimDecided` | api · F3 | — (registo das decisões até à auditoria do Sprint C) |
 
-Todos têm o envelope comum ([`envelope.v1.schema.json`](events/envelope.v1.schema.json)): `type`, `eventId`, `occurredAt` e `correlationId`. Como se publicam e consomem está em [eventos](../../docs/sprint-b/eventos.md).
+Todos têm o envelope comum ([`envelope.v1.schema.json`](events/envelope.v1.schema.json)): `type`, `eventId`, `occurredAt` e `correlationId`. Como se publicam e consomem está em [eventos](../../docs/sprint-b/02-publicar-e-consumir-eventos.md).
 
 Os esquemas usam `unevaluatedProperties: false`: um evento com um campo que não está no contrato é inválido. É isto que impede que um dado pessoal entre num evento sem ninguém dar por isso (NFR-02, T-13).
 

@@ -1,5 +1,5 @@
 // Base de dados do worker (EN-14, ADR-004): só o schema `matching`. O worker nunca lê
-// nem escreve no schema `cases`, que é da api. Convenções em docs/sprint-b/base-de-dados.md.
+// nem escreve no schema `cases`, que é da api. Convenções em docs/sprint-b/03-convencoes-da-base-de-dados.md.
 
 generator client {
   provider            = "prisma-client"

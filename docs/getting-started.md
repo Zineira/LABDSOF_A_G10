@@ -199,7 +199,7 @@ No fim da conversa, a resposta traz `"saved"` com o tipo (`lost` ou `found`) e o
 docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Dentro do `psql`, corre `SELECT * FROM cases.lost_item_reports;` (ou `cases.found_item_reports`) e depois `\q` para sair. As tabelas da API estão no schema `cases` ([convenções da base de dados](sprint-b/base-de-dados.md)).
+Dentro do `psql`, corre `SELECT * FROM cases.lost_item_reports;` (ou `cases.found_item_reports`) e depois `\q` para sair. As tabelas da API estão no schema `cases` ([convenções da base de dados](sprint-b/03-convencoes-da-base-de-dados.md)).
 
 ## 7. Testes e verificações
 

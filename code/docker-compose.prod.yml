@@ -1,4 +1,4 @@
-# Produção (EN-03, ver docs/sprint-b/deploy.md). Junta-se ao docker-compose.yml:
+# Produção (EN-03, ver docs/sprint-b/11-deploy-no-servidor-de-demo.md). Junta-se ao docker-compose.yml:
 #
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 #

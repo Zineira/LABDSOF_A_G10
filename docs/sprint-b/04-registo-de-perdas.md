@@ -1,5 +1,7 @@
 # Registo de perdas (F1)
 
+**Estado:** Rascunho · **Responsável:** Lourenço Mendes (F1) · **Última revisão:** 2026-12-04
+
 Como se regista uma perda, pelo formulário (US-31, #98) ou pelo assistente (US-05, #35), e o que acontece a seguir.
 
 ## O formulário
@@ -9,7 +11,7 @@ Na página inicial, ao lado do assistente. Pede o mesmo que o assistente:
 | Campo | Obrigatório | Notas |
 |---|---|---|
 | O que perdeste? | Sim | Até 500 caracteres |
-| Onde | Sim | Edifício e, se souber, uma ou mais salas do catálogo (US-30, [espaços](espacos.md)). Se o local não estiver na lista, "Outro local" em texto livre. Sem catálogo, só o texto livre |
+| Onde | Sim | Edifício e, se souber, uma ou mais salas do catálogo (US-30, [espaços](05-integracao-catalogo-de-espacos.md)). Se o local não estiver na lista, "Outro local" em texto livre. Sem catálogo, só o texto livre |
 | Quando | Sim | O dia e, se souber, entre que horas. Sem horas, é o dia todo. Não pode ser no futuro |
 | Mais detalhes | Não | Cor, marca, autocolantes, o que tinha dentro |
 

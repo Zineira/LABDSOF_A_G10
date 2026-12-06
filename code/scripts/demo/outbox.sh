@@ -1,5 +1,5 @@
 #!/bin/sh
-# Demonstração do modo degradado (EN-19, ver docs/sprint-b/modo-degradado.md).
+# Demonstração do modo degradado (EN-19, ver docs/sprint-b/13-app-sem-ia.md).
 #
 #   scripts/demo/outbox.sh
 #

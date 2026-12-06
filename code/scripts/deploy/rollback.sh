@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rollback para uma versão anterior (EN-03.1, ver docs/sprint-b/deploy.md).
+# Rollback para uma versão anterior (EN-03.1, ver docs/sprint-b/11-deploy-no-servidor-de-demo.md).
 #
 #   rollback.sh            mostra as versões guardadas
 #   rollback.sh <versão>   volta a pôr essa versão a correr, com as imagens já construídas

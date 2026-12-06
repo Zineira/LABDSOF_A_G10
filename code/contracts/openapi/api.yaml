@@ -331,7 +331,7 @@ components:
       properties:
         reason: { type: string, minLength: 1, maxLength: 500 }
       additionalProperties: false
-    # --- Balcão (F3), segundo docs/sprint-b/balcao.md ---
+    # --- Balcão (F3), segundo docs/sprint-b/06-balcao-confirmar-posse-e-entregar.md ---
     Case:
       description: |
         O caso aberto no balcão (US-20). Inclui os detalhes privados, que só o vigilante vê.

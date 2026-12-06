@@ -70,7 +70,7 @@ services:
       timeout: 3s
       retries: 5
 
-  # Backup diário da base de dados, com rotação (EN-11, NFR-09). Ver docs/sprint-b/backup.md.
+  # Backup diário da base de dados, com rotação (EN-11, NFR-09). Ver docs/sprint-b/12-backup-e-reposicao-da-bd.md.
   # Por omissão guarda no volume db-backups; BACKUP_DIR muda para uma pasta do servidor.
   db-backup:
     image: postgres:18-alpine

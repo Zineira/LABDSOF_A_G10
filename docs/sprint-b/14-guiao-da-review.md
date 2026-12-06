@@ -11,7 +11,7 @@ Guião da review do Sprint B (SB-01, #130), a 2026-12-06, segundo o [plano de re
 **O que mudou no board depois da review do Sprint A (FB-02).** As issues foram o ponto mais criticado, e o Sprint A teve 40 pontos estimados e cerca de 92 na realidade ([investor-feedback.md](../feedback/investor-feedback.md)). O board passou a planear o trabalho em vez de o registar no fim:
 
 - épicos com responsável e «Pronto quando»;
-- estimativas feitas pela equipa, só nas sub-issues, e o sprint reestimado de 102 para 145 pontos ([estimativas.md](estimativas.md));
+- estimativas feitas pela equipa, só nas sub-issues, e o sprint reestimado de 102 para 145 pontos ([01-reestimativa-do-sprint.md](01-reestimativa-do-sprint.md));
 - as issues grandes divididas em sub-issues (US-08, US-12 e EN-03);
 - um responsável por issue, dependências como *Blocked by* e datas no Target date;
 - regras novas na DoR, na DoD, na metodologia e no git-workflow.
@@ -22,8 +22,8 @@ Guião da review do Sprint B (SB-01, #130), a 2026-12-06, segundo o [plano de re
 
 Já preparada e ensaiada:
 
-- **A jornada principal de ponta a ponta, em produção**, em https://158-158-40-41.sslip.io ([deploy.md](deploy.md)): registar a perda pelo assistente, registar o objeto, validar a sugestão, receber o aviso, confirmar a posse e entregar.
-- **A mesma jornada com a IA desligada** (EN-08), seguindo o [guião do modo degradado](modo-degradado.md): o assistente passa às perguntas fixas e a correspondência pontua com regras. O guião mostra também o email em baixo, com o aviso a ficar na aplicação.
+- **A jornada principal de ponta a ponta, em produção**, em https://158-158-40-41.sslip.io ([11-deploy-no-servidor-de-demo.md](11-deploy-no-servidor-de-demo.md)): registar a perda pelo assistente, registar o objeto, validar a sugestão, receber o aviso, confirmar a posse e entregar.
+- **A mesma jornada com a IA desligada** (EN-08), seguindo o [guião do modo degradado](13-app-sem-ia.md): o assistente passa às perguntas fixas e a correspondência pontua com regras. O guião mostra também o email em baixo, com o aviso a ficar na aplicação.
 
 ## 3. A pergunta da review
 
@@ -44,16 +44,16 @@ Sim. A demo mostra um objeto a voltar ao dono, em produção, sem nada do invent
 Limites:
 
 - O valor ainda não foi medido com utilizadores reais. A adoção pelos balcões (A1, RS-01) e os testes de usabilidade (EV-03) são do Sprint C.
-- O assistente é lento: 16 s por resposta com o modelo carregado e 30 s a frio, contra os 5 s do NFR-04 ([desempenho.md](desempenho.md#resultados), #223).
+- O assistente é lento: 16 s por resposta com o modelo carregado e 30 s a frio, contra os 5 s do NFR-04 ([09-desempenho-e-escalabilidade.md](09-desempenho-e-escalabilidade.md#resultados), #223).
 - A sugestão aparece ao vigilante como «100%», como se fosse certa (#224), e quem perdeu não vê que as sugestões ainda estão a ser calculadas (#227).
 
 ### A equipa consegue fazer o deploy, monitorizar e operar?
 
 Sim:
 
-- **Deploy:** cada merge na `main` que passe no CI vai para produção sozinho, com HTTPS, smoke test e rollback automático para a versão anterior se a nova não ficar saudável ([deploy.md](deploy.md)).
-- **Monitorizar:** logs em JSON com correlation ID ao longo da api, do broker e do worker, `/health` e `/metrics` na api e no worker ([observabilidade.md](observabilidade.md)).
-- **Operar com falhas:** a jornada continua sem a IA e sem o email ([modo-degradado.md](modo-degradado.md)); os eventos não se perdem, graças ao outbox, aos retries e à dead-letter queue ([eventos.md](eventos.md)); há backup diário, com a reposição testada no CI em cada PR ([backup.md](backup.md)).
+- **Deploy:** cada merge na `main` que passe no CI vai para produção sozinho, com HTTPS, smoke test e rollback automático para a versão anterior se a nova não ficar saudável ([11-deploy-no-servidor-de-demo.md](11-deploy-no-servidor-de-demo.md)).
+- **Monitorizar:** logs em JSON com correlation ID ao longo da api, do broker e do worker, `/health` e `/metrics` na api e no worker ([10-logs-health-checks-e-metricas.md](10-logs-health-checks-e-metricas.md)).
+- **Operar com falhas:** a jornada continua sem a IA e sem o email ([13-app-sem-ia.md](13-app-sem-ia.md)); os eventos não se perdem, graças ao outbox, aos retries e à dead-letter queue ([02-publicar-e-consumir-eventos.md](02-publicar-e-consumir-eventos.md)); há backup diário, com a reposição testada no CI em cada PR ([12-backup-e-reposicao-da-bd.md](12-backup-e-reposicao-da-bd.md)).
 
 Limites:
 
