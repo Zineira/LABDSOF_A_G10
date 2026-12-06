@@ -77,6 +77,20 @@ Limitação (proposta para quando entrar a EN-14, #221): o seed só escreve no s
 
 Uma query em SQL (`$queryRaw`) tem de dizer o schema, porque o `search_path` continua a ser `public`: `FROM cases.notifications`.
 
+## Base de dados do worker
+
+O worker tem o seu próprio schema, `matching`, com a projeção da correspondência: as perdas e os objetos só com os campos públicos dos eventos, os pares já sugeridos e os eventos já tratados (EN-14, #138). O schema do Prisma está em `code/apps/worker/prisma/schema.prisma` e as migrações em `code/apps/worker/prisma/migrations/`.
+
+| O quê | Como |
+|---|---|
+| Migrações | `pnpm --filter worker exec prisma migrate deploy`, com o utilizador de administração. O histórico fica em `matching._prisma_migrations`, separado do da api, que fica no `public` |
+| Utilizador | `matching_worker`, criado por `apps/worker/prisma/grant-worker-role.mjs` com a password do `MATCHING_DB_PASSWORD`. Só tem `USAGE` no schema `matching` e `SELECT`, `INSERT`, `UPDATE` e `DELETE` nas tabelas dele. Não vê o `cases` nem cria tabelas no `public` |
+| Docker Compose | O serviço `migrate-worker` corre as migrações e o script, e o worker só arranca depois. O worker liga-se como `matching_worker` |
+| CI | Os mesmos dois passos, depois das migrações da api e antes dos testes e2e. O e2e do worker verifica que a projeção sobrevive a um reinício e que o `matching_worker` não lê o `cases` |
+| Sem base de dados | Sem `DATABASE_URL` (testes unitários, desenvolvimento sem Postgres), a projeção fica em memória e perde-se ao reiniciar. O worker avisa no log |
+
+Uma migração nova do worker que crie tabelas precisa de voltar a correr o script, para dar as permissões ao `matching_worker`. O `migrate-worker` já faz isso sempre.
+
 ## O que fica para depois
 
-O ADR-004 pede um utilizador da base de dados por componente, com permissões só no seu schema. Entra quando o worker tiver o schema `matching`; até lá, a api e o `migrate` usam o mesmo utilizador.
+A api e o `migrate` continuam a usar o utilizador de administração. Um utilizador só com acesso ao `cases`, como o do worker, fica para o Sprint C (ADR-004).

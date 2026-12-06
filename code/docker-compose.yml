@@ -107,6 +107,24 @@ services:
       db:
         condition: service_healthy
 
+  # Migrações do worker, no schema matching, e o utilizador do worker, que só acede a esse
+  # schema (EN-14, ADR-004). Termina; o worker só arranca depois.
+  migrate-worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+      target: build
+    command:
+      - sh
+      - -c
+      - pnpm --filter worker exec prisma migrate deploy && node apps/worker/prisma/grant-worker-role.mjs
+    environment:
+      DATABASE_URL: *database-url
+      MATCHING_DB_PASSWORD: ${MATCHING_DB_PASSWORD:?copiar .env.example para .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Corre o modelo de linguagem localmente; os modelos ficam no volume ollama-models.
   ollama:
     image: ollama/ollama:0.40.12
@@ -141,11 +159,16 @@ services:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
       RABBITMQ_URL: *rabbitmq-url
+      # O utilizador do worker só vê o schema matching (EN-14).
+      DATABASE_URL: postgresql://matching_worker:${MATCHING_DB_PASSWORD:?copiar .env.example para .env}@db:5432/${POSTGRES_DB}
       PORT: 3002
     # Arranca o broker, mas não espera por ele: sem broker, os eventos esperam (NFR-03).
+    # Espera pela projeção na base de dados (EN-14).
     depends_on:
       rabbitmq:
         condition: service_started
+      migrate-worker:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:3002:3002"
     healthcheck:

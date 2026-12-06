@@ -10,6 +10,7 @@ next-env.d.ts
 
 # Cliente Prisma gerado
 code/apps/api/src/generated/
+code/apps/worker/src/generated/
 
 # Testes
 coverage/
