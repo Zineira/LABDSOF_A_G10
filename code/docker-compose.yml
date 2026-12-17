@@ -23,7 +23,7 @@ services:
 
   # Broker de eventos (ADR-005). A interface de gestão (filas e dead-letter queues) fica em http://localhost:15672.
   rabbitmq:
-    image: rabbitmq:4.4.0-management-alpine
+    image: rabbitmq:4.4.1-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
