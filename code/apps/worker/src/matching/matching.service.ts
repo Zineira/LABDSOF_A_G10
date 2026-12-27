@@ -7,6 +7,7 @@ import {
   PROJECTION_STORE,
   ProjectionEntry,
   type ProjectionStore,
+  sameEntry,
   toEntry,
 } from './projection.js';
 import { MATCH_SCORER, type MatchScorer, Score } from './scoring.js';
@@ -48,6 +49,14 @@ export class MatchingService {
     }
 
     const entry = toEntry(event);
+    if (entry.side === 'lost') {
+      const previous = await this.store.find('lost', entry.id);
+      // Perda editada (US-07): os pares já pontuados, mesmo os que ficaram abaixo do
+      // limiar, voltam a ser avaliados. A api não repete uma sugestão que já tenha.
+      if (previous && !sameEntry(previous, entry)) {
+        await this.store.forgetCandidates(entry.id);
+      }
+    }
     await this.store.upsert(entry);
 
     const others = await this.store.listSide(
