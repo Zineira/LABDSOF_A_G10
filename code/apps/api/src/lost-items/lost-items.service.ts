@@ -1,10 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { isUUID } from 'class-validator';
+import { AbuseBlocks } from '../abuse/abuse-blocks.js';
+import { AbuseLimits } from '../abuse/abuse-limits.js';
 import type { AuthUser } from '../auth/session-token.js';
 import { createEvent } from '../events/event.js';
 import { OutboxService } from '../events/outbox.service.js';
@@ -151,6 +154,8 @@ export class LostItemsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly outbox: OutboxService,
+    private readonly limits: AbuseLimits,
+    private readonly blocks: AbuseBlocks,
   ) {}
 
   /**
@@ -181,6 +186,7 @@ export class LostItemsService {
     );
 
     const report = await this.prisma.$transaction(async (tx) => {
+      await this.checkOpenReports(tx, owner);
       const created = await tx.lostItemReport.create({
         data: {
           ownerId: owner.id,
@@ -218,6 +224,29 @@ export class LostItemsService {
     // Só o ID no log: a descrição fica fora (NFR-02).
     this.logger.log(`Perda ${report.id} registada`);
     return report;
+  }
+
+  /**
+   * Um limite de perdas abertas por pessoa trava quem regista muitas para descobrir o que
+   * está em custódia (US-23, T-19). O lock é por pessoa e dura a transação: sem ele, dois
+   * pedidos ao mesmo tempo contavam as mesmas perdas e passavam os dois.
+   */
+  private async checkOpenReports(
+    tx: Prisma.TransactionClient,
+    owner: AuthUser,
+  ): Promise<void> {
+    const limit = this.limits.openLostReports;
+    if (limit === 0) return;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${owner.id}, 0))`;
+    const open = await tx.lostItemReport.count({
+      where: { ownerId: owner.id, status: 'OPEN' },
+    });
+    if (open >= limit) {
+      this.blocks.record('open_reports', owner.id);
+      throw new ConflictException(
+        `Já tens ${open} perdas em aberto, o máximo por pessoa.`,
+      );
+    }
   }
 
   /** Um registo, para quem o pode ver: o dono, o vigilante e o administrador. */
@@ -294,6 +323,25 @@ export class LostItemsService {
       select: { id: true, name: true, email: true },
     });
     return owner && { ...owner, description: report.description };
+  }
+
+  /**
+   * Quem registou a perda e todas as perdas dessa pessoa, para o balcão contar as posses
+   * rejeitadas (US-23, F3). `null` se a perda não existir ou não tiver dono.
+   */
+  async reportsOfOwner(
+    lostReportId: string,
+  ): Promise<{ ownerId: string; reportIds: string[] } | null> {
+    const report = await this.prisma.lostItemReport.findUnique({
+      where: { id: lostReportId },
+      select: { ownerId: true },
+    });
+    if (!report?.ownerId) return null;
+    const rows = await this.prisma.lostItemReport.findMany({
+      where: { ownerId: report.ownerId },
+      select: { id: true },
+    });
+    return { ownerId: report.ownerId, reportIds: rows.map((row) => row.id) };
   }
 
   /**

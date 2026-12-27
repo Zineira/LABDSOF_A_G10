@@ -1,6 +1,11 @@
 "use server";
 
-import { type ChatDraft, type ChatReply, sendChatMessage } from "@/lib/api";
+import {
+  type ChatDraft,
+  type ChatReply,
+  LimitError,
+  sendChatMessage,
+} from "@/lib/api";
 
 export async function sendMessage(
   draft: ChatDraft,
@@ -12,7 +17,10 @@ export async function sendMessage(
   }
   try {
     return await sendChatMessage(text, draft);
-  } catch {
+  } catch (error) {
+    if (error instanceof LimitError) {
+      return { error: error.message };
+    }
     return {
       error:
         "O assistente não respondeu. Tenta novamente ou usa o formulário da página inicial.",

@@ -1,12 +1,12 @@
 # Avaliação de segurança e privacidade
 
-**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-12-05
+**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-12-27
 
 Entregável 9 do Sprint A (secção 7.1.2 do enunciado). Avalia o desenho proposto para o MVP: modelo de ameaças inicial, dados sensíveis, requisitos de controlo de acessos, medidas de minimização de dados e considerações de retenção.
 
 **Índice**
 
-1. [Initial threat model](#initial-threat-model) · [Componentes](#componentes) · [Diagrama de fluxo de dados](#diagrama-de-fluxo-de-dados) · [Ameaças](#ameaças)
+1. [Initial threat model](#initial-threat-model) · [Componentes](#componentes) · [Diagrama de fluxo de dados](#diagrama-de-fluxo-de-dados) · [Ameaças](#ameaças) · [Limites contra abuso](#limites-contra-abuso)
 2. [Sensitive data](#sensitive-data)
 3. [Access-control requirements](#access-control-requirements)
 4. [Data-minimization measures](#data-minimization-measures)
@@ -93,6 +93,27 @@ flowchart LR
 | T-18 | **S** · Phishing: emails falsos que imitam os avisos da plataforma para roubar credenciais | Notificações | Médio | Baixa | Os emails não têm detalhes do objeto encontrado, só a descrição da perda numa linha, o balcão, o código do caso e um link para a aplicação, e avisam que a plataforma nunca pede passwords nem pagamentos | US-17 |
 | T-19 | **I** · (FB-01) Sondagem pelo assistente: um bot ou uma conta cria muitos registos de perda com descrições diferentes e usa os avisos de correspondência para descobrir que objetos estão em custódia | Assistente, notificações | Médio | Média | O assistente nunca diz durante a conversa se há correspondência; o aviso só sai depois de o vigilante validar a sugestão (US-14), o que trava a sondagem em massa; o aviso não tem detalhes do objeto; limite de registos de perda abertos por utilizador ; limites por utilizador e por IP; saber que um objeto existe não chega, porque a entrega exige os detalhes privados e a identidade no balcão | US-05, US-14, US-17, US-21, US-23, US-24 |
 | T-20 | **I** · Quem guarda os objetos vê descrições de perdas de outras pessoas ao validar sugestões | Fila de sugestões | Médio | Média | Vê só a descrição, a categoria, o local e a data, sem nome nem email (US-12), e, a partir do Sprint C, cada consulta fica na auditoria (US-03) | US-03, US-12, US-14 |
+
+### Limites contra abuso
+
+O que a api recusa desde a US-23, contra as ameaças T-01, T-02, T-10 e T-19:
+
+| Limite | Valor por omissão | Resposta | Variável |
+|---|---|---|---|
+| Pedidos por IP, com ou sem sessão | 300 por minuto | `429` | `LIMIT_IP_PER_MINUTE` |
+| Mensagens ao assistente por pessoa | 10 por minuto e 100 por dia | `429` | `LIMIT_CHAT_PER_MINUTE`, `LIMIT_CHAT_PER_DAY` |
+| Mensagens da mesma pessoa a correr ao mesmo tempo | 2 | `429` | `LIMIT_CHAT_CONCURRENT` |
+| Perdas no estado «Aberto» por pessoa | 10 | `409` | `LIMIT_OPEN_LOST_REPORTS` |
+| Posses rejeitadas no balcão à mesma pessoa | 3 em 24 h bloqueiam a pessoa durante 24 h | `409` | `LIMIT_DESK_REJECTIONS`, `LIMIT_DESK_LOCK_HOURS` |
+
+Com `0`, o limite fica desligado. O `429` diz no cabeçalho `Retry-After` quantos segundos faltam. Cada bloqueio conta na métrica `abuse_blocks_total` e deixa uma linha de log com o utilizador, mas nunca com o IP (T-13).
+
+O que estes limites não cobrem:
+
+- **Uma pessoa sem perda registada.** No balcão, sem aviso e sem perda, a decisão não diz quem é a pessoa, por isso as rejeições dela não contam.
+- **Reinícios e várias instâncias.** As contagens por IP e do assistente ficam na memória da api: recomeçam num deploy, e com mais do que uma instância cada uma conta à parte. As perdas abertas e as rejeições contam-se na base de dados.
+- **Muitas pessoas atrás do mesmo IP.** A rede do ISEP pode sair por poucos IPs. O limite por IP é folgado por isso, e deve ser revisto com o uso real.
+- **Auditoria.** Os bloqueios só passam para a auditoria quando ela existir (US-03).
 
 ## Sensitive data
 

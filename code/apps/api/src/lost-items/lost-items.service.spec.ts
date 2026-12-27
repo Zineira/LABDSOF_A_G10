@@ -1,4 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import type { AbuseBlocks } from '../abuse/abuse-blocks.js';
+import type { AbuseLimits } from '../abuse/abuse-limits.js';
 import type { AuthUser } from '../auth/session-token.js';
 import type { DomainEvent } from '../events/event.js';
 import type { OutboxService } from '../events/outbox.service.js';
@@ -44,10 +46,13 @@ function row(overrides: Record<string, unknown> = {}) {
 }
 
 /** Um LostItemsService com o Prisma e o outbox falsos. Guarda os eventos publicados. */
-function setup() {
+function setup({ open = 0, limit = 10 } = {}) {
   const events: DomainEvent[] = [];
+  const blocks = { record: vi.fn() };
   const tx = {
+    $executeRaw: vi.fn().mockResolvedValue(1),
     lostItemReport: {
+      count: vi.fn().mockResolvedValue(open),
       create: vi.fn(({ data }: { data: Record<string, unknown> }) =>
         Promise.resolve(row(data)),
       ),
@@ -72,8 +77,10 @@ function setup() {
   const service = new LostItemsService(
     prisma as unknown as PrismaService,
     outbox as unknown as OutboxService,
+    { openLostReports: limit } as AbuseLimits,
+    blocks as unknown as AbuseBlocks,
   );
-  return { service, prisma, tx, outbox, events };
+  return { service, prisma, tx, outbox, events, blocks };
 }
 
 function form(overrides: Partial<CreateLostItemDto> = {}): CreateLostItemDto {
@@ -88,6 +95,31 @@ function form(overrides: Partial<CreateLostItemDto> = {}): CreateLostItemDto {
 
 describe('LostItemsService', () => {
   describe('create', () => {
+    it('refuses another report when the person already has the maximum open (US-23)', async () => {
+      const { service, tx, events, blocks } = setup({ open: 10 });
+
+      await expect(service.create(form(), member)).rejects.toThrow(
+        'Já tens 10 perdas em aberto',
+      );
+      expect(tx.lostItemReport.count).toHaveBeenCalledWith({
+        where: { ownerId: member.id, status: 'OPEN' },
+      });
+      expect(tx.lostItemReport.create).not.toHaveBeenCalled();
+      expect(events).toEqual([]);
+      expect(blocks.record).toHaveBeenCalledExactlyOnceWith(
+        'open_reports',
+        member.id,
+      );
+    });
+
+    it('accepts the last report below the maximum', async () => {
+      const { service } = setup({ open: 9 });
+
+      await expect(service.create(form(), member)).resolves.toMatchObject({
+        status: 'OPEN',
+      });
+    });
+
     it('stores the report for the member and publishes LostItemReported in the same transaction', async () => {
       const { service, tx, outbox, events } = setup();
 

@@ -8,6 +8,16 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['test/**/*.e2e-spec.ts'],
+    // Os testes partilham os utilizadores de teste: sem isto, uns gastavam o limite dos
+    // outros (US-23). O abuse-limits.e2e-spec.ts liga os que testa.
+    env: {
+      LIMIT_IP_PER_MINUTE: '0',
+      LIMIT_CHAT_PER_MINUTE: '0',
+      LIMIT_CHAT_PER_DAY: '0',
+      LIMIT_CHAT_CONCURRENT: '0',
+      LIMIT_OPEN_LOST_REPORTS: '0',
+      LIMIT_DESK_REJECTIONS: '0',
+    },
     reporters: reportersFor('integration'),
     coverage,
   },

@@ -59,6 +59,7 @@ Todos na api e só para o vigilante ([doc 05](../sprint-a/05-architecture-and-te
 - `identityCheck` é obrigatório quando `result` é `APPROVED`: `ISEP_CARD`, `ID_DOCUMENT` ou `OTHER`. Ao rejeitar é opcional, porque a identidade pode ter sido confirmada e as respostas não baterem certo. Não há campo de texto, para não se copiar o número do documento (US-21).
 - As respostas às perguntas não se guardam: o vigilante regista só o resultado, como no doc 04.
 - Só se decide sobre um objeto «Em custódia». Aprovar passa-o a «Em confirmação», à espera da entrega; rejeitar deixa-o como está.
+- Depois de 3 posses rejeitadas em 24 horas à mesma pessoa, em qualquer das perdas dela, responde `409` a novas decisões durante 24 horas e diz até quando (US-23, [limites contra abuso](../sprint-a/12-security-and-privacy.md#limites-contra-abuso)). O objeto continua disponível para outra pessoa.
 - Responde `201` com a confirmação registada. Na web, a página do caso volta a abrir com o resultado e o estado novo do objeto.
 
 **`POST /desk-confirmations/:id/handover`**

@@ -68,6 +68,17 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+    TooManyRequests:
+      description: |
+        Passou um limite contra abuso (US-23). Além dos limites de cada endpoint, qualquer
+        endpoint pode responder 429 pelo limite de pedidos por IP.
+      headers:
+        Retry-After:
+          description: Segundos até poder voltar a tentar
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     Conflict:
       description: O recurso não está no estado certo, ou foi alterado por outro pedido
       content:
@@ -494,6 +505,12 @@ paths:
               schema: { $ref: '#/components/schemas/LostItemReport' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: A pessoa já tem o máximo de perdas em aberto (US-23)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /lost-items/{id}:
     get:
       tags: [Perdas]
@@ -587,6 +604,12 @@ paths:
               schema: { $ref: '#/components/schemas/ChatReply' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: No fim da conversa, a pessoa já tem o máximo de perdas em aberto (US-23)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
         '503':
           description: O worker está indisponível
           content:
@@ -756,7 +779,9 @@ paths:
       tags: [Balcão]
       operationId: createDeskConfirmation
       summary: Regista a decisão sobre a posse (US-21)
-      description: Publica `ClaimDecided`.
+      description: |
+        Publica `ClaimDecided`. Responde 409 se o objeto não estiver em custódia, ou se a pessoa
+        estiver bloqueada por posses rejeitadas (US-23).
       x-slice: F3
       x-status: implemented
       security: [{ session: [] }]
