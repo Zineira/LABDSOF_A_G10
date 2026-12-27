@@ -60,6 +60,12 @@ services:
   db-backup:
     restart: unless-stopped
 
+  prometheus:
+    restart: unless-stopped
+
+  grafana:
+    restart: unless-stopped
+
 volumes:
   caddy-data:
   caddy-config:
