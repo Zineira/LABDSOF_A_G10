@@ -109,6 +109,40 @@ export async function createLostItem(form: LostForm): Promise<LostItemReport> {
   return res.json();
 }
 
+/** Corrige uma perda (US-07). `false` se já não estiver a ser procurada (409). */
+export async function updateLostItem(
+  id: string,
+  form: LostForm,
+): Promise<boolean> {
+  const res = await apiFetch(`/lost-items/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(form),
+  });
+  if (res.status === 409) return false;
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return true;
+}
+
+/** Cancela uma perda (US-07). Devolve a razão da api quando não se pode (409). */
+export async function cancelLostItem(
+  id: string,
+): Promise<{ refused?: string }> {
+  const res = await apiFetch(`/lost-items/${encodeURIComponent(id)}/cancel`, {
+    method: "POST",
+  });
+  if (res.status === 409) {
+    const { message } = (await res.json()) as { message: string };
+    return { refused: message };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return {};
+}
+
 export async function getLostItem(id: string): Promise<LostItemReport | null> {
   const res = await apiFetch(`/lost-items/${encodeURIComponent(id)}`);
   if (res.status === 404 || res.status === 400) {

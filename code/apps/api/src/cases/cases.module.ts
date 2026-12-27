@@ -24,5 +24,6 @@ import { ValidatedSuggestions } from './validated-suggestions.js';
     { provide: LostReportOwners, useExisting: OwnerNames },
     { provide: LostReportResolver, useExisting: ResolveOnHandover },
   ],
+  exports: [DeskConfirmationsService],
 })
 export class CasesModule {}

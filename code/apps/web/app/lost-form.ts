@@ -12,7 +12,8 @@ export type LostForm = {
 };
 
 export type LostFormResult =
-  { ok: true; value: LostForm } | { ok: false; error: string };
+  | { ok: true; value: LostForm }
+  | { ok: false; error: string };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
@@ -76,6 +77,11 @@ function intervalFrom(
   formData: FormData,
   now: Date,
 ): { error: string } | { lostFrom: string; lostTo: string } {
+  // Ao editar uma perda de vários dias, o período registado mantém-se se a pessoa
+  // não o desmarcar (o formulário só escolhe um dia).
+  const [keptFrom, keptTo] = text(formData, "keepInterval").split("|");
+  if (keptFrom && keptTo) return { lostFrom: keptFrom, lostTo: keptTo };
+
   const day = text(formData, "lostDate");
   const fromTime = text(formData, "fromTime");
   const toTime = text(formData, "toTime");
@@ -91,6 +97,79 @@ function intervalFrom(
     return { error: "A primeira hora tem de ser antes da segunda." };
   if (to.getTime() > now.getTime()) to = now;
   return { lostFrom: from.toISOString(), lostTo: to.toISOString() };
+}
+
+/** Os campos do formulário preenchidos com uma perda já registada (US-07). */
+export type LostFormValues = {
+  description: string;
+  details: string;
+  building: string;
+  rooms: string[];
+  otherLocation: string;
+  lostDate: string;
+  fromTime: string;
+  toTime: string;
+  /** Só numa perda de vários dias: "inicio|fim". */
+  keepInterval?: string;
+};
+
+function lisbonTime(at: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Lisbon",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(at);
+}
+
+export function toFormValues(
+  report: {
+    description: string;
+    details: string | null;
+    locations: string[];
+    lostBetween: { from: string; to: string } | null;
+    location: string | null;
+  },
+  spaces: { code: string; building: string }[] | null,
+  today: string,
+): LostFormValues {
+  const locations =
+    report.locations.length > 0
+      ? report.locations
+      : report.location
+        ? [report.location]
+        : [];
+  const room = spaces?.find((space) => locations.includes(space.code));
+  const building =
+    room?.building ??
+    spaces?.find((space) => locations.includes(space.building))?.building ??
+    "";
+  const rooms = locations.filter((code) =>
+    spaces?.some((s) => s.code === code && s.building === building),
+  );
+  const other = locations.filter(
+    (code) => !rooms.includes(code) && code !== building,
+  );
+
+  const from = report.lostBetween && new Date(report.lostBetween.from);
+  const to = report.lostBetween && new Date(report.lostBetween.to);
+  const lostDate = from ? lisbonToday(from) : today;
+  const fromTime = from ? lisbonTime(from) : "";
+  const toTime = to ? lisbonTime(to) : "";
+  const severalDays = from && to && lisbonToday(to) !== lostDate;
+
+  return {
+    description: report.description,
+    details: report.details ?? "",
+    building,
+    rooms,
+    otherLocation: other.join(", "),
+    lostDate,
+    fromTime: fromTime === "00:00" ? "" : fromTime,
+    toTime: toTime === "23:59" || severalDays ? "" : toTime,
+    ...(severalDays && {
+      keepInterval: `${from.toISOString()}|${to.toISOString()}`,
+    }),
+  };
 }
 
 export function readLostForm(

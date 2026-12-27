@@ -106,6 +106,13 @@ export class SuggestionsService implements OnModuleInit {
       // Lança: o evento vai para a dead-letter queue em vez de ficar uma linha inválida.
       throw new Error(`MatchSuggested inválido (${event.eventId})`);
     }
+    // O worker guarda uma cópia das perdas: uma cancelada (US-07) ainda pode ser sugerida.
+    if (await this.isCancelled(event.lostReportId)) {
+      this.logger.log(
+        `Sugestão ignorada: a perda ${event.lostReportId} foi cancelada`,
+      );
+      return;
+    }
     const { count } = await this.prisma.matchSuggestion.createMany({
       data: [
         {
@@ -138,8 +145,9 @@ export class SuggestionsService implements OnModuleInit {
           this.lostItems.findOne(row.lostReportId).catch(() => null),
           this.foundItems.findForGuard(row.foundItemId).catch(() => null),
         ]);
-        // Perda apagada ou objeto que já saiu da custódia: não há nada a decidir.
-        if (!lost || !found || found.status !== 'IN_CUSTODY') return null;
+        // Perda apagada ou cancelada, ou objeto fora da custódia: não há nada a decidir.
+        if (!lost || lost.status === 'CANCELLED') return null;
+        if (!found || found.status !== 'IN_CUSTODY') return null;
         return {
           id: row.id,
           status: 'PROPOSED',
@@ -185,6 +193,8 @@ export class SuggestionsService implements OnModuleInit {
       try {
         return await this.prisma.$transaction(async (tx) => {
           const suggestion = await this.proposed(tx, id);
+          if (await this.isCancelled(suggestion.lostReportId))
+            throw new ConflictException('O dono cancelou esta perda');
           const already = await tx.matchSuggestion.findFirst({
             where: { foundItemId: suggestion.foundItemId, status: 'VALIDATED' },
             select: { id: true },
@@ -251,6 +261,30 @@ export class SuggestionsService implements OnModuleInit {
       this.logger.log(`Sugestão ${id} rejeitada`);
       return { id, suggestionId: id, status: 'REJECTED' } as const;
     });
+  }
+
+  /**
+   * A perda foi cancelada (US-07): as sugestões por decidir ou validadas ficam
+   * obsoletas, o código do caso deixa de abrir e o objeto fica livre para outra pessoa.
+   */
+  async closeOnCancel(
+    tx: Prisma.TransactionClient,
+    lostReportId: string,
+  ): Promise<void> {
+    await tx.matchSuggestion.updateMany({
+      where: { lostReportId, status: { in: ['PROPOSED', 'VALIDATED'] } },
+      data: { status: 'OBSOLETE' },
+    });
+  }
+
+  private async isCancelled(lostReportId: string): Promise<boolean> {
+    const lost = await this.lostItems
+      .findOne(lostReportId)
+      .catch((error: unknown) => {
+        if (error instanceof NotFoundException) return null;
+        throw error;
+      });
+    return lost?.status === 'CANCELLED';
   }
 
   private async proposed(tx: Prisma.TransactionClient, id: string) {

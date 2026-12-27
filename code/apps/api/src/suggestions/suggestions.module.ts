@@ -12,6 +12,6 @@ import { SuggestionsService } from './suggestions.service.js';
   imports: [LostItemsModule, FoundItemsModule],
   controllers: [SuggestionsController],
   providers: [SuggestionsService, SuggestionsForDesk],
-  exports: [SuggestionsForDesk],
+  exports: [SuggestionsForDesk, SuggestionsService],
 })
 export class SuggestionsModule {}

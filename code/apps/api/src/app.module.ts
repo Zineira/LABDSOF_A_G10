@@ -7,6 +7,7 @@ import { ChatModule } from './chat/chat.module.js';
 import { EventsModule } from './events/events.module.js';
 import { FoundItemsModule } from './found-items/found-items.module.js';
 import { HealthController } from './health/health.controller.js';
+import { LostCancellationModule } from './lost-cancellation/lost-cancellation.module.js';
 import { LostItemsModule } from './lost-items/lost-items.module.js';
 import { MetricsController } from './metrics/metrics.controller.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -24,6 +25,7 @@ import { SuggestionsModule } from './suggestions/suggestions.module.js';
     LostItemsModule,
     FoundItemsModule,
     CasesModule,
+    LostCancellationModule,
     ChatModule,
     NotificationsModule,
     SpacesModule,

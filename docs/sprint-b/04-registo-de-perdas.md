@@ -1,6 +1,6 @@
 # Registo de perdas (F1)
 
-**Estado:** Rascunho · **Responsável:** Lourenço Mendes (F1) · **Última revisão:** 2026-12-04
+**Estado:** Rascunho · **Responsável:** Lourenço Mendes (F1) · **Última revisão:** 2026-12-27
 
 Como se regista uma perda, pelo formulário (US-31, #98) ou pelo assistente (US-05, #35), e o que acontece a seguir.
 
@@ -43,6 +43,20 @@ O assistente pede o mesmo que o formulário: o objeto, o local, a hora e os deta
 - Quando o vigilante valida uma sugestão, a F4 publica `SuggestionValidated`. A F1 tem um consumidor próprio (`api.lost-reports`) que passa a perda de `OPEN` a `POSSIBLE_MATCH` e guarda o código do caso e o balcão (nome e horário). O aviso por email continua a ser da F5, que recebe o mesmo evento.
 - Com uma possível correspondência, a lista diz só onde e quando ir ao balcão e o código do caso: nada do objeto encontrado (FB-01). Nos outros estados, o código e o balcão não aparecem.
 - Uma segunda validação para a mesma perda não muda nada: fica o primeiro caso.
+
+## Editar e cancelar (US-07)
+
+Só o dono, a partir de `/lost-items/{id}` (chega-se lá por «As minhas perdas»). A perda de outra pessoa dá 404.
+
+| Ação | Quando | O que acontece |
+|---|---|---|
+| Editar (`PATCH /lost-items/{id}`) | Só em `OPEN` | Substitui os campos do formulário, com as mesmas validações, e publica outra vez `LostItemReported`. O local e a hora em texto do assistente são apagados |
+| Cancelar (`POST /lost-items/{id}/cancel`) | Em `OPEN` ou `POSSIBLE_MATCH`, sem posse aprovada no balcão | Passa a `CANCELLED`. Na mesma transação, as sugestões por decidir ou validadas ficam `OBSOLETE` |
+
+Fora destes estados a api responde 409.
+
+- **Correspondência depois de editar:** o worker volta a pontuar os pares dessa perda quando o conteúdo mudou, também os que antes ficaram abaixo do limiar. A api não repete uma sugestão que já exista, por isso um par rejeitado continua rejeitado.
+- **Depois de cancelar:** o código do caso deixa de abrir, o objeto pode ser validado para outra pessoa, e uma sugestão nova para a perda cancelada é ignorada. O worker continua a ter a cópia da perda: quem a filtra é a api.
 
 ## Estados
 
