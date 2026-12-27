@@ -54,9 +54,11 @@ Cada execução do CI publica os resultados dos testes e a cobertura (EV-12). Pa
 
 1. Abrir as [execuções do CI na `main`](https://github.com/Zineira/LABDSOF_A_G10/actions/workflows/ci.yml?query=branch%3Amain) e escolher uma. Num PR, abrir o check "Lint, build e testes" e depois "Summary".
 2. No fim da página está o resumo: quantos testes passaram, falharam ou não correram, por tipo e por aplicação, e a cobertura por módulo.
-3. O artefacto `evidencia-de-testes` traz o resultado de cada teste (JSON e JUnit) e o relatório de cobertura linha a linha (`coverage/index.html`). Fica guardado 90 dias.
+3. O artefacto `evidencia-de-testes` traz o resultado de cada teste (JSON e JUnit) e o relatório de cobertura linha a linha (`coverage/index.html`). Fica guardado 14 dias. O espaço para artefactos é partilhado por toda a conta do GitHub: se estiver cheio, o artefacto não sai, mas o resumo sim, e também está no log do passo "Resumo dos testes e da cobertura".
 
 O resumo e o artefacto saem também quando um teste falha. Os testes dos containers e da reposição do backup não entram na contagem: o resultado deles é o do job "Imagens e arranque em containers".
+
+**Resultado a 2026-12-27** ([execução do PR #296](https://github.com/Zineira/LABDSOF_A_G10/actions/runs/52128391982)): os 579 testes passaram (425 da api e 154 do worker). A cobertura das regras de negócio da api é de 97,9% das linhas e 83,3% dos ramos, acima dos 70% da NFR-07. Só com os testes unitários são 57,3% das linhas.
 
 **O que a cobertura mede.** As pastas de `apps/api/src` com regras de negócio: `auth`, `cases`, `chat`, `found-items`, `lost-items`, `notifications`, `privacy`, `spaces` e `suggestions`. Ficam de fora os controllers e os módulos do NestJS, que só ligam as peças, e a infraestrutura (eventos, email, logs e métricas). Junta os testes unitários e os de integração, porque muitas regras dos serviços só se testam contra a base de dados. O alvo é 70% das linhas (NFR-07) e, por agora, só informa: não bloqueia o merge. A lista está em `code/apps/api/vitest.coverage.ts`.
 
