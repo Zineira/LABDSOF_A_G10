@@ -5,7 +5,7 @@ export const coverage = {
   provider: 'v8' as const,
   enabled: Boolean(process.env.CI),
   include: [
-    'src/{auth,cases,chat,found-items,lost-items,notifications,privacy,spaces,suggestions}/**/*.ts',
+    'src/{auth,cases,chat,found-items,lost-items,notifications,privacy,retention,spaces,suggestions}/**/*.ts',
   ],
   exclude: ['**/*.spec.ts', '**/*.module.ts', '**/*.controller.ts'],
   reporter: ['text-summary', 'json-summary', 'html'] as (
