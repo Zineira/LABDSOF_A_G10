@@ -134,12 +134,14 @@ Sem as duas variáveis, o deploy falha e o servidor fica na versão anterior.
 O deploy já volta atrás sozinho se a versão nova não arrancar. Para voltar atrás à mão, por exemplo quando a versão arranca mas tem um erro:
 
 ```sh
-ssh azureuser@158.158.40.41
+ssh -i <chave de administração> azureuser@158.158.40.41
 sudo -u deploy sh /srv/lostfound/current/code/scripts/deploy/rollback.sh             # lista as versões
 sudo -u deploy sh /srv/lostfound/current/code/scripts/deploy/rollback.sh <commit>    # volta a essa versão
 ```
 
-O rollback usa as imagens já construídas, por isso demora segundos. Não desfaz migrações: dentro de um sprint, as migrações só acrescentam ([ADR-008](../adr/ADR-008-deployment-e-ci-cd.md)), e a versão anterior funciona com a base de dados atual. Se a versão já não estiver guardada, faz-se o deploy desse commit pelo workflow.
+Sem o `-i`, o servidor responde `Permission denied (publickey)`, a não ser que a chave já esteja na pasta `.ssh`. A chave está com quem criou a VM ([Segredos](#segredos)).
+
+O rollback usa as imagens já construídas, por isso demora cerca de meio minuto. Os containers da aplicação são criados de novo, e o site pode ficar em baixo durante parte desse tempo. Não desfaz migrações: dentro de um sprint, as migrações só acrescentam ([ADR-008](../adr/ADR-008-deployment-e-ci-cd.md)), e a versão anterior funciona com a base de dados atual. Se a versão já não estiver guardada, faz-se o deploy desse commit pelo workflow.
 
 Depois do rollback, confirmar que ficou bem:
 
@@ -155,7 +157,14 @@ Ver também o estado com `dc ps`: todos os serviços com healthcheck em `healthy
 
 Depois do rollback, o próximo merge na `main` faz o deploy normal.
 
-**Ensaio do rollback:** por fazer. O rollback à mão ainda não foi corrido no servidor.
+**Ensaio do rollback:** feito no servidor a 2026-12-27, pelo Leonardo, logo depois do deploy da `3e7dbfb83ed5` (#295).
+
+| Passo | Fim (UTC) | Duração | Resultado |
+|---|---|---|---|
+| Voltar à versão anterior, `fd8bea028884` | 17:52:11 | 34,5 s | api, web e worker com a tag `fd8bea028884` e `healthy`; api com `"database":"up"`; `/login` a responder `200` de fora |
+| Voltar à versão atual, `3e7dbfb83ed5` | 17:56:44 | 32,0 s | O mesmo, com a tag `3e7dbfb83ed5` |
+
+Entre as duas versões só mudaram dependências, sem migrações. Por isso, este ensaio não prova o rollback de uma versão que tenha acrescentado migrações. Também não se mediu quanto tempo o site esteve em baixo.
 
 **A credencial partilhada também volta atrás.** O Caddyfile faz parte de cada versão: voltar a uma versão anterior à #254 deixa o site outra vez aberto a toda a internet, até ao deploy seguinte.
 
