@@ -77,6 +77,8 @@ export function ReportForm({
     {},
   );
   const values = editing?.values;
+  // Perda de vários dias: enquanto se mantém o período, o dia e as horas não contam.
+  const [keepInterval, setKeepInterval] = useState(!!values?.keepInterval);
   const formRef = useRef<HTMLFormElement>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [checkError, setCheckError] = useState<string>();
@@ -137,7 +139,8 @@ export function ReportForm({
                 type="checkbox"
                 name="keepInterval"
                 value={values.keepInterval}
-                defaultChecked
+                checked={keepInterval}
+                onChange={(e) => setKeepInterval(e.target.checked)}
               />
               Manter o período de vários dias já registado (desmarca para
               escolher um dia)
@@ -149,10 +152,11 @@ export function ReportForm({
             name="lostDate"
             type="date"
             required
+            disabled={keepInterval}
             max={today}
             defaultValue={values?.lostDate ?? today}
           />
-          <fieldset className="time-range">
+          <fieldset className="time-range" disabled={keepInterval}>
             <legend>Se souberes, entre que horas. Pode ser aproximado.</legend>
             <label htmlFor="from-time">Entre</label>
             <input

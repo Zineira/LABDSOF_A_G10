@@ -12,8 +12,7 @@ export type LostForm = {
 };
 
 export type LostFormResult =
-  | { ok: true; value: LostForm }
-  | { ok: false; error: string };
+  { ok: true; value: LostForm } | { ok: false; error: string };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
@@ -51,6 +50,17 @@ function text(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
 }
 
+type RegisteredOther = { locations: string[]; approximateLocation: boolean };
+
+function registeredOther(formData: FormData): RegisteredOther | null {
+  const value = text(formData, "registeredOther");
+  try {
+    return value ? (JSON.parse(value) as RegisteredOther) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * O local escolhido (US-30). Uma sala dá um local exato; só o edifício, várias salas
  * ou um local escrito à mão dão um local aproximado.
@@ -64,7 +74,15 @@ function locationFrom(formData: FormData) {
   const other = text(formData, "otherLocation");
 
   const locations = rooms.length > 0 ? rooms : building ? [building] : [];
-  if (other) locations.push(other);
+  // Ao editar (US-07), "Outro local" pode juntar vários códigos. Se a pessoa não lhe
+  // mexeu, ficam os códigos registados, e não o texto junto.
+  const registered = registeredOther(formData);
+  if (registered && other === registered.locations.join(", ")) {
+    if (locations.length === 0) return registered;
+    locations.push(...registered.locations);
+  } else if (other) {
+    locations.push(other);
+  }
   const exact = rooms.length === 1 && !other;
   return { locations, approximateLocation: locations.length > 0 && !exact };
 }
@@ -106,6 +124,8 @@ export type LostFormValues = {
   building: string;
   rooms: string[];
   otherLocation: string;
+  /** Os códigos juntos em "Outro local", em JSON, para não se perderem ao gravar. */
+  registeredOther?: string;
   lostDate: string;
   fromTime: string;
   toTime: string;
@@ -126,6 +146,7 @@ export function toFormValues(
     description: string;
     details: string | null;
     locations: string[];
+    approximateLocation: boolean;
     lostBetween: { from: string; to: string } | null;
     location: string | null;
   },
@@ -163,6 +184,12 @@ export function toFormValues(
     building,
     rooms,
     otherLocation: other.join(", "),
+    ...(other.length > 0 && {
+      registeredOther: JSON.stringify({
+        locations: other,
+        approximateLocation: report.approximateLocation,
+      } satisfies RegisteredOther),
+    }),
     lostDate,
     fromTime: fromTime === "00:00" ? "" : fromTime,
     toTime: toTime === "23:59" || severalDays ? "" : toTime,

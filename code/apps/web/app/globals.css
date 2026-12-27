@@ -357,6 +357,11 @@ select:focus-visible {
   width: auto;
 }
 
+.report-form input:disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
 .report-summary .record {
   margin-top: 12px;
 }

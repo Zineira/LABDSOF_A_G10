@@ -92,7 +92,10 @@ export class SuggestionsService implements OnModuleInit {
     );
   }
 
-  /** Guarda a sugestão. O mesmo par duas vezes não cria nada (o worker pode repetir). */
+  /**
+   * Guarda a sugestão. O mesmo par duas vezes não cria outra (o worker pode repetir): se
+   * ainda estiver por decidir, fica com a pontuação mais recente (perda editada, US-07).
+   */
   async record(event: MatchSuggested): Promise<void> {
     const { value, origin, version, explanation } = event.score ?? {};
     if (
@@ -126,10 +129,25 @@ export class SuggestionsService implements OnModuleInit {
       ],
       skipDuplicates: true,
     });
-    if (count)
+    if (count) {
       this.logger.log(
         `Sugestão ${event.lostReportId} / ${event.foundItemId} na fila (${origin})`,
       );
+      return;
+    }
+    await this.prisma.matchSuggestion.updateMany({
+      where: {
+        lostReportId: event.lostReportId,
+        foundItemId: event.foundItemId,
+        status: 'PROPOSED',
+      },
+      data: {
+        scoreValue: value,
+        scoreOrigin: origin,
+        scoreVersion: version,
+        explanation,
+      },
+    });
   }
 
   /** A fila do vigilante: as sugestões por decidir, as mais prováveis primeiro. */

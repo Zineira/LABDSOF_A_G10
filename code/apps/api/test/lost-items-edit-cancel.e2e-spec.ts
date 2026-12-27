@@ -76,14 +76,14 @@ describe('Edit and cancel a lost report (e2e)', () => {
     return res.body.id as string;
   }
 
-  const suggest = (lostReportId: string, foundItemId: string) =>
+  const suggest = (lostReportId: string, foundItemId: string, value = 0.8) =>
     suggestions.record(
       createEvent<MatchSuggested>({
         type: 'MatchSuggested',
         lostReportId,
         foundItemId,
         score: {
-          value: 0.8,
+          value,
           origin: 'RULES',
           version: 'rules-v1',
           explanation: 'mesma categoria; mesma sala',
@@ -142,6 +142,24 @@ describe('Edit and cancel a lost report (e2e)', () => {
       },
     });
     expect(published).toBe(2);
+  });
+
+  it('refreshes the score of a pending suggestion, but not of a decided one', async () => {
+    const id = await lostReport();
+    const pending = await foundItem();
+    const decided = await foundItem();
+    await suggest(id, pending);
+    await suggest(id, decided);
+    await validate(id, decided);
+
+    await suggest(id, pending, 0.95);
+    await suggest(id, decided, 0.95);
+
+    expect((await suggestionOf(id, pending))?.scoreValue).toBe(0.95);
+    expect(await suggestionOf(id, decided)).toMatchObject({
+      status: 'VALIDATED',
+      scoreValue: 0.8,
+    });
   });
 
   it('refuses to edit: others (404), not open (409), invalid (400)', async () => {

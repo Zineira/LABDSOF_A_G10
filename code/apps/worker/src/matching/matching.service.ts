@@ -52,7 +52,7 @@ export class MatchingService {
     if (entry.side === 'lost') {
       const previous = await this.store.find('lost', entry.id);
       // Perda editada (US-07): os pares já pontuados, mesmo os que ficaram abaixo do
-      // limiar, voltam a ser avaliados. A api não repete uma sugestão que já tenha.
+      // limiar, voltam a ser avaliados. A api não repete a sugestão.
       if (previous && !sameEntry(previous, entry)) {
         await this.store.forgetCandidates(entry.id);
       }

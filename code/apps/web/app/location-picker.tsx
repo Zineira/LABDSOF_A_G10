@@ -14,13 +14,27 @@ export function LocationPicker({
 }: {
   spaces: Space[] | null;
   /** Ao editar uma perda (US-07), o local já registado. */
-  initial?: { building: string; rooms: string[]; otherLocation: string };
+  initial?: {
+    building: string;
+    rooms: string[];
+    otherLocation: string;
+    registeredOther?: string;
+  };
 }) {
   const [building, setBuilding] = useState(initial?.building ?? "");
+
+  const registered = initial?.registeredOther && (
+    <input
+      type="hidden"
+      name="registeredOther"
+      value={initial.registeredOther}
+    />
+  );
 
   if (!spaces || spaces.length === 0) {
     return (
       <>
+        {registered}
         <label htmlFor="other-location">Onde o perdeste?</label>
         <input
           id="other-location"
@@ -42,6 +56,7 @@ export function LocationPicker({
 
   return (
     <>
+      {registered}
       <label htmlFor="building">Em que edifício o perdeste?</label>
       <select
         id="building"

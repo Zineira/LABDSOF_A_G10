@@ -89,6 +89,21 @@ describe('Projection in the matching schema (e2e, EN-14)', () => {
     expect(await service.handle({ ...found, eventId: again })).toEqual([]);
   });
 
+  it('scores the pair again when the loss is edited (US-07)', async () => {
+    const edited = {
+      ...lost,
+      eventId: randomUUID(),
+      additionalDescription: 'com autocolante azul',
+    };
+    const repeated = { ...edited, eventId: randomUUID() };
+    eventIds.push(edited.eventId, repeated.eventId);
+
+    expect(await freshWorker().service.handle(edited)).toMatchObject([
+      { lostReportId, foundItemId },
+    ]);
+    expect(await freshWorker().service.handle(repeated)).toEqual([]);
+  });
+
   it('only reaches the matching schema, never the api tables in cases', async () => {
     const { prisma } = freshWorker();
 
