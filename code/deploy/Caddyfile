@@ -8,8 +8,30 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		# Nenhum outro site pode abrir as páginas num iframe (clickjacking, #255).
+		Content-Security-Policy "frame-ancestors 'none'"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
+		-Via
 	}
 
-	reverse_proxy web:3000
+	# O login simulado deixa entrar com qualquer papel (T-11), por isso o servidor pede uma
+	# credencial partilhada antes de qualquer página (#254). O /health fica de fora: só diz
+	# se a web está de pé, e o smoke test do deploy usa-o.
+	@protected not path /health
+	basic_auth @protected {
+		{$DEMO_USER} {$DEMO_PASSWORD_HASH}
+	}
+
+	reverse_proxy web:3000 {
+		# A credencial partilhada fica no proxy; a web não precisa dela.
+		header_up -Authorization
+	}
+
+	# O 401 sem credencial e os erros do proxy não passam pelo bloco header de cima.
+	handle_errors {
+		header -Server
+		respond "{err.status_code} {err.status_text}"
+	}
 }

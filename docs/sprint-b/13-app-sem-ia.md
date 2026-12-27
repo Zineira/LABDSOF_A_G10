@@ -19,7 +19,7 @@ Um guião para mostrar que o produto continua a funcionar quando a IA, o email o
 
 **Abrir em separadores:**
 
-1. A aplicação: http://localhost:3000 no PC, ou https://158-158-40-41.sslip.io no servidor. Entrar como **Marta Silva** (membro), porque os avisos vão para ela enquanto a perda não tiver dono.
+1. A aplicação: http://localhost:3000 no PC, ou https://158-158-40-41.sslip.io no servidor, com a [credencial partilhada](11-deploy-no-servidor-de-demo.md#credencial-partilhada). Entrar como **Marta Silva** (membro), porque os avisos vão para ela enquanto a perda não tiver dono.
 2. O Mailpit, a caixa de correio de teste: http://localhost:8025 no PC. No servidor, abrir um túnel noutro terminal com `ssh -L 8025:localhost:8025 azureuser@158.158.40.41` e usar o mesmo endereço.
 3. Um terminal com os logs: `docker compose logs -f api worker`.
 
