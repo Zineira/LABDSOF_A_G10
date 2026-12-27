@@ -52,7 +52,7 @@ O assistente pede o mesmo que o formulário: o objeto, o local, a hora e os deta
 | `POSSIBLE_MATCH` | O vigilante validou uma sugestão (US-14) |
 | `RESOLVED` | Entregue ao dono no balcão (US-24) |
 | `CANCELLED` | O dono cancelou |
-| `EXPIRED` | Passou o prazo sem correspondência |
+| `EXPIRED` | Passou o prazo sem ser resolvida e sem um objeto à espera no balcão (US-25) |
 
 ## O que falta
 
