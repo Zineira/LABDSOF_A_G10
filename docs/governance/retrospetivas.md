@@ -1,6 +1,6 @@
 # Retrospetivas
 
-**Estado:** Em curso · **Responsável:** Leonardo Gomes (Scrum Master) · **Última revisão:** 2026-12-20
+**Estado:** Em curso · **Responsável:** Leonardo Gomes (Scrum Master) · **Última revisão:** 2026-12-27
 
 ## Como fazemos a retrospetiva
 
@@ -76,10 +76,10 @@ Registo da SB-04 (#142). As respostas às perguntas vêm da conversa da equipa n
 | | Sprint B |
 |---|---|
 | Entregas | 140 dos 150 pontos planeados em Done (93%), mais 7 antecipados do Sprint C: velocidade de 147 ([Resultado do Sprint B](../sprint-a/09-product-backlog.md#resultado-do-sprint-b)) |
-| PRs com merge | 78, todos entre 1/12 e 6/12, 33 deles no último dia |
+| PRs com merge | 78, todos entre 1/12 e 6/12, 31 deles no último dia |
 | Commits na `main` | 228 dos 231 na última semana (30/11 a 6/12) |
 | Revisão dos PRs | 75 dos 78 PRs aprovados por outro membro, 32 deles sem comentário na aprovação |
-| Bugs depois de dado como feito | 3, encontrados ao testar a `main` a 4/12 (#226, #234, #236) e corrigidos no sprint |
+| Bugs depois de dado como feito | 3, encontrados ao testar a `main`, com issues abertas a 5/12 (#226, #234, #236), e corrigidos no sprint |
 | Board | Um só *status update* no Project, a 1/12 |
 
 ### Verificação das ações do Sprint A
@@ -90,7 +90,6 @@ As cinco ações foram feitas (tabela do Sprint A, acima). A revisão do board �
 
 - **A jornada principal funciona de ponta a ponta em produção,** com o modo sem IA.
 - **As estimativas aproximaram-se da realidade:** 140 de 150 pontos, contra 40 estimados e cerca de 92 reais no Sprint A.
-- **A Definition of Ready foi cumprida:** as issues entraram no sprint completas, depois da reestruturação de 1/12.
 - **Cada história trouxe os seus testes,** desde a regra nova da DoD (2/12), e o deploy contínuo tem rollback ([ADR-008](../adr/ADR-008-deployment-e-ci-cd.md)).
 
 ### Que problemas tivemos
@@ -99,18 +98,26 @@ As cinco ações foram feitas (tabela do Sprint A, acima). A revisão do board �
 |---|---|---|---|
 | O trabalho voltou a entrar todo no fim | 78 PRs entre 1/12 e 6/12; 228 dos 231 commits na última semana | Processos | O Sprint B coincidiu com entregas e avaliações de outras unidades curriculares. Sem metas intermédias no projeto, essas entregas passaram à frente e o trabalho acumulou na última semana. O balcão (F3), que depende das outras fatias, agravou o efeito |
 | Aprovações que não dizem o que foi verificado | 32 dos 75 PRs aprovados sem comentário (no Sprint A, 16 de 26) | Interações | Com os PRs todos na mesma semana, a revisão ficou apressada |
+| As issues não explicavam o que havia a desenvolver | Na apresentação do Sprint B, o professor criticou os critérios de aceitação e a Definition of Ready: outro developer, ao pegar numa issue, não percebia o objetivo nem o que tinha de desenvolver (a registar no FB-03, #152) | DoR | A DoR pede uma descrição clara e critérios verificáveis, mas não pede o contexto nem o âmbito. Uma issue podia cumprir todos os pontos e só ser clara para quem a escreveu |
 | O board não mostrava o progresso durante o sprint | Um só *status update* no Project, a 1/12 | Ferramentas | Sem metas intermédias, não havia nada para reportar até ao fim |
 
 Pressuposto que nos enganou: que cinco semanas chegavam para distribuir o trabalho sem datas internas.
 
 ### Definition of Ready e Definition of Done
 
-Sem alterações. As regras novas de 1/12 e 2/12 funcionaram: as issues entraram completas, e os 3 bugs de 4/12 foram apanhados ao testar a `main`, antes da review.
+**Definition of Ready:** as regras de 1/12 não chegaram, como mostrou a crítica do professor. Proposta do Lourenço, à espera do acordo da equipa, para acrescentar à [DoR](definition-of-ready.md):
+
+> Uma story tem contexto e âmbito: o que já existe, o que se desenvolve, o que fica de fora e o que é recusado.
+
+As issues #34, #37, #58 e #59 já foram reescritas pelo Lourenço por causa desta crítica.
+
+**Definition of Done:** sem alterações. Cada história trouxe os seus testes, e os 3 bugs foram apanhados ao testar a `main`, antes da review.
 
 ### O que nos comprometemos a melhorar no Sprint C
 
 | Ação | Issue | Responsável | Feita? |
 |---|---|---|---|
+| Acrescentar à DoR o contexto e o âmbito, se a equipa concordar, e rever com essa regra as issues por começar | SB-04, #142 | Leonardo Gomes | A verificar na retrospetiva final (SC-01) |
 | Integrar a meio do sprint: cada fatia com pelo menos um PR com merge na `main` até 2026-12-20 | SC-03, #277 | Leonardo Gomes | A verificar na retrospetiva final (SC-01) |
 | Aprovar PRs dizendo o que foi verificado | SC-04, #278 | Leonardo Gomes | A verificar na retrospetiva final (SC-01) |
 | *Status update* semanal no Project, com o estado de cada fatia | SC-05, #279 | Leonardo Gomes | A verificar na retrospetiva final (SC-01) |
