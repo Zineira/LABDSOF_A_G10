@@ -16,3 +16,10 @@ overrides:
   # 8.72 pede o ^10.2.2 (o 8.74 já pede o ^11.0.1). O 3.x não é afetado.
   # Tirar quando os dois pedirem >=11.0.10.
   'minimatch@>=10.0.0 <11.0.10': ^11.0.10
+  # Vulnerabilidades em dependências indiretas (2026-12-27). O vite vem do vitest
+  # (GHSA-p4f5-76q4-ffq7), o mysql2 do prisma, sem o usarmos (GHSA-f763-mv98-7rv9), e o
+  # semver do @babel/core (GHSA-rfgr-cjwv-66j6). Tirar cada um quando quem o pede subir a versão.
+  'vite@>=8.3.0 <8.3.7': ^8.3.7
+  'mysql2@<3.25.0': ^3.25.0
+  'semver@>=6.0.0 <6.3.2': ^6.3.2
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
