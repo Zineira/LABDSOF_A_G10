@@ -86,6 +86,30 @@ jobs:
       - run: pnpm --filter worker exec prisma migrate deploy
       - run: node apps/worker/prisma/grant-worker-role.mjs
       - run: pnpm test:e2e
+      # Evidência de testes (EV-12): o resumo aparece na página da execução, e os resultados
+      # e o relatório de cobertura ficam no artefacto. Também corre quando um teste falha. A
+      # cobertura informa, mas não bloqueia o merge.
+      - name: Juntar a cobertura
+        if: ${{ !cancelled() && hashFiles('code/apps/api/test-results/blob/*.json') != '' }}
+        continue-on-error: true
+        run: pnpm --filter api coverage:merge
+      - name: Resumo dos testes e da cobertura
+        if: ${{ !cancelled() }}
+        shell: bash # com pipefail, para um erro do script não passar em branco
+        run: node scripts/ci/test-summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      # O espaço dos artefactos é da conta e pode estar cheio: não falha o CI por isso.
+      - name: Publicar os resultados
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidencia-de-testes
+          path: |
+            code/apps/*/test-results/*.json
+            code/apps/*/test-results/*.xml
+            code/apps/api/coverage/
+          if-no-files-found: ignore
+          retention-days: 14
 
   containers:
     name: Imagens e arranque em containers
