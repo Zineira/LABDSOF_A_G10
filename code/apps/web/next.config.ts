@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
   agentRules: false,
+  // Não dizer nas respostas que software corre no servidor (#255).
+  poweredByHeader: false,
 };
 
 export default nextConfig;

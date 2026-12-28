@@ -1,6 +1,6 @@
 # Deploy no servidor de demonstração
 
-**Estado:** Rascunho · **Responsável:** Leonardo · **Última revisão:** 2026-12-06
+**Estado:** Rascunho · **Responsável:** Leonardo · **Última revisão:** 2026-12-27
 
 Como a aplicação chega a um servidor acessível por HTTPS, como se configura e como se volta atrás (EN-03.1, #127, e EN-03.2, #128). Segue o [ADR-008](../adr/ADR-008-deployment-e-ci-cd.md): Docker Compose num único servidor, imagens marcadas com o commit e rollback para a imagem anterior.
 
@@ -11,6 +11,8 @@ Como a aplicação chega a um servidor acessível por HTTPS, como se configura e
 - **Servidor:** uma VM na Azure com o mesmo `docker compose` do desenvolvimento, mais o `docker-compose.prod.yml`.
 - **HTTPS (EN-03.2):** um proxy Caddy à frente da web. Pede o certificado à Let's Encrypt, renova-o e redireciona o HTTP para HTTPS. Com HTTPS, o cookie da sessão sai com `Secure` ([ADR-007](../adr/ADR-007-autenticacao.md)).
 - **Só o proxy fica exposto**, nas portas 80 e 443. A web, a api, o worker, a base de dados, o broker, o Mailpit e o Ollama só escutam na própria máquina. A firewall da Azure só deixa entrar as portas 22, 80 e 443.
+- **Credencial partilhada (#254):** o proxy pede um utilizador e uma password antes de qualquer página ([a quem a pedir](#credencial-partilhada)).
+- **Cabeçalhos de segurança (#255):** as páginas não abrem dentro de outro site (`frame-ancestors 'none'`), e as respostas da aplicação não dizem que software corre no servidor.
 - **Deploy contínuo (EN-03.1):** quando o CI passa num push para a `main`, o workflow `Deploy` copia esse commit para o servidor, constrói as imagens, arranca tudo e faz um smoke test. Um push só com documentação (`docs/`, ficheiros `.md` e modelos de issues) não corre o CI e, por isso, também não faz deploy.
 - **Imagens marcadas com o commit:** `lostfound-web:<commit>`, `lostfound-api:<commit>` e as outras. O servidor guarda as últimas 5 versões para o rollback.
 - **Volta sozinho atrás:** se a versão nova não ficar saudável, o script de deploy volta a pôr a anterior a correr e o workflow falha.
@@ -53,7 +55,8 @@ push na main → CI (lint, build, testes, smoke test) → workflow Deploy
      - docker compose up: as migrações correm antes da api e do worker
      - espera que o proxy e o worker fiquem saudáveis
      - aponta /srv/lostfound/current para esta versão
-  3. smoke test: https://…/health e a página de login
+  3. smoke test: https://…/health e o cabeçalho frame-ancestors, o 401 sem a credencial
+     partilhada, e a página de login vista de dentro do servidor
 ```
 
 Também se pode correr à mão: no GitHub, **Actions → Deploy → Run workflow**, escolhendo o branch.
@@ -81,6 +84,7 @@ O `docker-compose.yml` é igual em todo o lado. O que muda está no `.env`:
 | `MATCHING_DB_PASSWORD` | a do `.env.example` | gerada no servidor com `openssl rand`. É a password do utilizador `matching_worker`, que o worker usa para só aceder ao schema `matching` (EN-14). O `migrate-worker` cria-o |
 | `BACKUP_DIR` | volume `db-backups` | `/srv/lostfound/backups` (só o root lê) |
 | `MOCK_LOGIN_ENABLED` | `true` | `true` (ver abaixo) |
+| `DEMO_USER`, `DEMO_PASSWORD_HASH` | não existem | a [credencial partilhada](#credencial-partilhada); a password só em hash bcrypt, entre plicas |
 
 O `.env` do servidor está em `/srv/lostfound/shared/.env`, com permissões `600`. Não está no git, nem nos secrets do GitHub: o workflow não precisa de o ler.
 
@@ -92,29 +96,52 @@ Quando um PR junta uma variável obrigatória ao `docker-compose.yml`, o autor p
 |---|---|---|
 | Passwords da base de dados (também a do utilizador do worker) e do RabbitMQ, `AUTH_SECRET` | `.env` do servidor | Gerados no servidor; nunca saíram dele |
 | `DEPLOY_SSH_KEY` | Secret do repositório no GitHub | A chave privada com que o workflow entra no servidor, como o utilizador `deploy`. A chave pública está no `authorized_keys` desse utilizador |
+| Credencial partilhada da demo | Em hash no `.env` do servidor; a password está com o Leonardo | Para abrir o site ([abaixo](#credencial-partilhada)) |
 | Chave de administração da VM | Com quem a criou | Para a operação à mão (utilizador `azureuser`) |
 
 O utilizador `deploy` não tem `sudo`, mas está no grupo `docker`, o que na prática dá acesso de administrador à máquina. Por isso a chave do workflow só existe nos secrets do GitHub.
 
+O SSH só aceita chave, para os dois utilizadores (`PasswordAuthentication no`). Visto de fora a 2026-12-27: sem chave, o servidor responde `Permission denied (publickey)` e não oferece a password.
+
 ### Login simulado
 
-Ainda não há login institucional. Para a demonstração, o servidor tem `MOCK_LOGIN_ENABLED=true`: qualquer pessoa com o endereço entra com qualquer papel. O [doc 12](../sprint-a/12-security-and-privacy.md) (T-11) aceita a flag num ambiente de demonstração, e este servidor é só isso. Até haver SSO:
+Ainda não há login institucional. Para a demonstração, o servidor tem `MOCK_LOGIN_ENABLED=true`: quem passa a [credencial partilhada](#credencial-partilhada) entra com qualquer papel. O [doc 12](../sprint-a/12-security-and-privacy.md) (T-11) aceita a flag num ambiente de demonstração, e este servidor é só isso. Até haver SSO:
 
 - não se põem dados pessoais reais no servidor;
 - a api regista um aviso no arranque, porque a flag está ligada;
 - os emails ficam no Mailpit do servidor e não saem para fora.
+
+### Credencial partilhada
+
+O browser pede um utilizador e uma password antes de mostrar qualquer página. É a mesma credencial para a equipa e para os docentes, e **pede-se ao Leonardo**. Não se escreve no git, nas issues nem nos PRs. Só o `/health` da web abre sem ela.
+
+Para a definir ou mudar, no servidor:
+
+1. Gerar o hash: `sudo docker run --rm -it caddy:2-alpine caddy hash-password`. O comando pergunta a password, que assim não fica no histórico.
+2. Pôr as duas linhas no `/srv/lostfound/shared/.env`, com o hash entre plicas, porque tem cifrões:
+
+   ```sh
+   DEMO_USER=demo
+   DEMO_PASSWORD_HASH='<hash>'
+   ```
+
+3. Fazer o deploy (Actions → Deploy → Run workflow), para o proxy arrancar com os valores novos.
+
+Sem as duas variáveis, o deploy falha e o servidor fica na versão anterior.
 
 ## Rollback
 
 O deploy já volta atrás sozinho se a versão nova não arrancar. Para voltar atrás à mão, por exemplo quando a versão arranca mas tem um erro:
 
 ```sh
-ssh azureuser@158.158.40.41
+ssh -i <chave de administração> azureuser@158.158.40.41
 sudo -u deploy sh /srv/lostfound/current/code/scripts/deploy/rollback.sh             # lista as versões
 sudo -u deploy sh /srv/lostfound/current/code/scripts/deploy/rollback.sh <commit>    # volta a essa versão
 ```
 
-O rollback usa as imagens já construídas, por isso demora segundos. Não desfaz migrações: dentro de um sprint, as migrações só acrescentam ([ADR-008](../adr/ADR-008-deployment-e-ci-cd.md)), e a versão anterior funciona com a base de dados atual. Se a versão já não estiver guardada, faz-se o deploy desse commit pelo workflow.
+Sem o `-i`, o servidor responde `Permission denied (publickey)`, a não ser que a chave já esteja na pasta `.ssh`. A chave está com quem criou a VM ([Segredos](#segredos)).
+
+O rollback usa as imagens já construídas, por isso demora cerca de meio minuto. Os containers da aplicação são criados de novo, e o site pode ficar em baixo durante parte desse tempo. Não desfaz migrações: dentro de um sprint, as migrações só acrescentam ([ADR-008](../adr/ADR-008-deployment-e-ci-cd.md)), e a versão anterior funciona com a base de dados atual. Se a versão já não estiver guardada, faz-se o deploy desse commit pelo workflow.
 
 Depois do rollback, confirmar que ficou bem:
 
@@ -130,7 +157,16 @@ Ver também o estado com `dc ps`: todos os serviços com healthcheck em `healthy
 
 Depois do rollback, o próximo merge na `main` faz o deploy normal.
 
-**Ensaio do rollback:** por fazer. O rollback à mão ainda não foi corrido no servidor.
+**Ensaio do rollback:** feito no servidor a 2026-12-27, pelo Leonardo, logo depois do deploy da `3e7dbfb83ed5` (#295).
+
+| Passo | Fim (UTC) | Duração | Resultado |
+|---|---|---|---|
+| Voltar à versão anterior, `fd8bea028884` | 17:52:11 | 34,5 s | api, web e worker com a tag `fd8bea028884` e `healthy`; api com `"database":"up"`; `/login` a responder `200` de fora |
+| Voltar à versão atual, `3e7dbfb83ed5` | 17:56:44 | 32,0 s | O mesmo, com a tag `3e7dbfb83ed5` |
+
+Entre as duas versões só mudaram dependências, sem migrações. Por isso, este ensaio não prova o rollback de uma versão que tenha acrescentado migrações. Também não se mediu quanto tempo o site esteve em baixo.
+
+**A credencial partilhada também volta atrás.** O Caddyfile faz parte de cada versão: voltar a uma versão anterior à #254 deixa o site outra vez aberto a toda a internet, até ao deploy seguinte.
 
 ### Não voltar a antes da 42268a6
 
