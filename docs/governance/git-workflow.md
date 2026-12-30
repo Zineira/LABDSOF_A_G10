@@ -1,6 +1,6 @@
 # Convenções de Git
 
-**Estado:** Aceite · **Última revisão:** 2026-12-01
+**Estado:** Aceite · **Última revisão:** 2026-12-27
 
 ## Branches
 
@@ -77,16 +77,17 @@ As issues seguem o mesmo estilo: poucas linhas, escritas para quem as vai fazer.
   - Faz o que a issue pede e cumpre a [Definition of Done](definition-of-done.md).
   - É coerente com o resto da documentação e com as decisões já tomadas (ADRs).
   - Código: é legível, tem testes e não introduz problemas de segurança óbvios.
+- Quem aprova escreve na aprovação o que verificou. Por exemplo: "Corri os testes e abri o dashboard" ou "Li o contrato e comparei com o código". Só "Aprovado" ou "LGTM" não chega, porque não diz o que ficou por ver.
 - Comentários bloqueantes pedem alterações. Sugestões opcionais começam por `nit:`.
 - Quem abriu a conversa é quem a marca como resolvida.
-- Correções triviais (gralhas, links, formatação) podem ser aprovadas sem discussão.
+- Correções triviais (gralhas, links, formatação) podem ser aprovadas sem discussão. Basta uma frase, como "Li o texto e abri os links".
 
 ## Proteção da `main`
 
 Num repositório privado, o plano gratuito do GitHub não permite regras de proteção de branches. Por isso, estas regras são um acordo da equipa, verificado na revisão de cada PR:
 
 - Todas as alterações entram por pull request, nunca por push direto para a `main`.
-- Cada PR tem 1 aprovação de outro membro antes do merge.
+- Cada PR tem 1 aprovação de outro membro antes do merge, com o que essa pessoa verificou.
 - Não se faz force push para a `main`.
 - Um PR de código só entra com o CI verde.
 - A branch é apagada depois do merge.
