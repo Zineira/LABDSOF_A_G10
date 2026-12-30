@@ -138,7 +138,7 @@ O que já está na `main` está marcado com ✓; o resto é para o Sprint C.
 | `POST` | `/desk-confirmations/:id/handover` ✓ | api | Regista a entrega da posse aprovada: quem entregou e quando. Na mesma transação, o objeto passa a «Entregue» e fecham-se as sugestões e a perda, pelos serviços das fatias donas (US-24, [balcão](../sprint-b/06-balcao-confirmar-posse-e-entregar.md)) | Vigilante |
 | `GET` | `/me/notifications` ✓ | api | Avisos do próprio, os mais recentes primeiro, com o mesmo texto do email: a perda a que se refere e nenhum detalhe do objeto encontrado (US-18, US-36) | Membro |
 | `GET` | `/me/notifications/unread-count` ✓ | api | Número de avisos por ler (US-18) | Membro |
-| `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 403 se for de outra pessoa (US-18) | Dono do aviso |
+| `POST` | `/me/notifications/:id/read` ✓ | api | Abre um aviso e marca-o como lido; 404 se não existir ou for de outra pessoa (US-18) | Dono do aviso |
 | `GET` | `/me/notification-preferences` ✓ | api | Como o próprio quer ser avisado: `{ email: true }` por email e na aplicação, `false` só na aplicação (US-19) | Membro |
 | `PUT` | `/me/notification-preferences` ✓ | api | Muda a preferência; o aviso na aplicação sai sempre (US-19) | Membro |
 | `GET` | `/auth/test-users` ✓ | api | Utilizadores de teste para o login simulado, só com `MOCK_LOGIN_ENABLED` | Qualquer pessoa |
