@@ -135,6 +135,43 @@ describe('api contract (e2e)', () => {
     expectSchema(read.body, 'LostItemReport');
   });
 
+  it('PATCH /lost-items/{id} and its cancel return a LostItemReport', async () => {
+    op('PATCH', '/lost-items/{id}');
+    op('POST', '/lost-items/{id}/cancel');
+    const report = {
+      description: 'guarda-chuva verde',
+      locations: ['B201'],
+      lostFrom: '2026-12-03T13:00:00.000Z',
+      lostTo: '2026-12-03T17:00:00.000Z',
+    };
+
+    const created = await request(app.getHttpServer())
+      .post('/lost-items')
+      .set(asUser(app, 'member'))
+      .send(report)
+      .expect(201);
+    createdIds.push(created.body.id);
+
+    const edited = await request(app.getHttpServer())
+      .patch(`/lost-items/${created.body.id}`)
+      .set(asUser(app, 'member'))
+      .send({ ...report, details: 'cabo de madeira' })
+      .expect(200);
+    expectSchema(edited.body, 'LostItemReport');
+
+    const cancelled = await request(app.getHttpServer())
+      .post(`/lost-items/${created.body.id}/cancel`)
+      .set(asUser(app, 'member'))
+      .expect(200);
+    expectSchema(cancelled.body, 'LostItemReport');
+
+    const again = await request(app.getHttpServer())
+      .post(`/lost-items/${created.body.id}/cancel`)
+      .set(asUser(app, 'member'))
+      .expect(409);
+    expectSchema(again.body, 'Error');
+  });
+
   it('errors from /lost-items have the Error shape', async () => {
     const invalid = await request(app.getHttpServer())
       .post('/lost-items')

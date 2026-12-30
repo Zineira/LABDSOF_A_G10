@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLostItem } from "@/lib/api";
+import { getLostItem, listMyLostItems } from "@/lib/api";
 import { STATUS_LABEL } from "../status";
+import { CancelReport } from "./cancel-report";
 
 function lisbon(value: string, options: Intl.DateTimeFormatOptions) {
   return new Date(value).toLocaleString("pt-PT", {
@@ -30,6 +31,11 @@ export default async function LostItemPage({
     notFound();
   }
 
+  // Só o dono edita e cancela; o vigilante e o administrador só leem.
+  const mine = (await listMyLostItems()).some((r) => r.id === report.id);
+  const open = report.status === "OPEN";
+  const canCancel = open || report.status === "POSSIBLE_MATCH";
+
   // Os registos do assistente ainda têm o local e a hora em texto (até à US-05).
   const where =
     report.locations.length > 0
@@ -41,7 +47,7 @@ export default async function LostItemPage({
 
   return (
     <main className="page page-width">
-      <h1 className="page-title">Registo de perda criado</h1>
+      <h1 className="page-title">Registo de perda</h1>
       <dl className="record">
         <div>
           <dt>Estado</dt>
@@ -80,6 +86,15 @@ export default async function LostItemPage({
           </dd>
         </div>
       </dl>
+      {mine && canCancel && (
+        <CancelReport id={report.id}>
+          {open && (
+            <Link href={`/lost-items/${report.id}/editar`} className="button">
+              Editar
+            </Link>
+          )}
+        </CancelReport>
+      )}
       <div className="actions">
         <Link href="/minhas-perdas" className="button">
           Ver as minhas perdas

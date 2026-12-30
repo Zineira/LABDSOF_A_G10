@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lostfound.local/contracts/events/LostItemReported.v1.schema.json",
   "title": "LostItemReported (v1)",
-  "description": "Um membro registou uma perda (US-05, US-31). Publicado pela api (F1), pelo outbox, na mesma transação do registo. Consumido pelo worker para a correspondência (F4). Não leva o dono: o worker nunca sabe quem perdeu.",
+  "description": "Um membro registou uma perda (US-05, US-31) ou editou-a (US-07). Publicado pela api (F1), pelo outbox, na mesma transação do registo. Consumido pelo worker para a correspondência (F4). Não leva o dono: o worker nunca sabe quem perdeu.",
   "x-producer": "api · F1",
   "x-consumers": ["worker.matching · F4"],
   "allOf": [{ "$ref": "envelope.v1.schema.json" }],
