@@ -145,7 +145,7 @@ Sem aviso, `lostReportId`, `suggestionId` e `caseCode` podem vir a `null`. Consu
 
 ## Auditoria
 
-A regra 14 pede um `AuditEntry` em cada consulta, decisão e entrega, mas a auditoria (US-03) só chega no Sprint C. Até lá, cada passo deixa uma linha de log JSON com o vigilante, o caso e o correlation ID (EN-05), e o `ClaimDecided` fica como registo das decisões.
+A regra 14 pede um `AuditEntry` em cada consulta, decisão e entrega, mas a auditoria (US-03) só chega no Sprint C. Até lá, cada passo deixa uma linha de log JSON com o vigilante, o caso e o correlation ID (EN-05), e o `ClaimDecided` fica como registo das decisões. **Atualizado no Sprint C:** a abertura do caso, a decisão e a entrega já ficam na auditoria (US-03), descrita em [Auditoria das ações sensíveis](../sprint-c/auditoria-das-acoes-sensiveis.md).
 
 ## Testes
 

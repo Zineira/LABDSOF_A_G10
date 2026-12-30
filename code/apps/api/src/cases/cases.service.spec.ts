@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import type { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/session-token.js';
 import type {
   FoundItemForGuard,
@@ -41,14 +42,24 @@ function setup() {
   const lostItems = { findOne: vi.fn().mockResolvedValue(lostReport) };
   const foundItems = { findForGuard: vi.fn().mockResolvedValue(foundItem) };
   const confirmations = { approvalOf: vi.fn().mockResolvedValue(null) };
+  const audit = { recordRead: vi.fn().mockResolvedValue(undefined) };
   const service = new CasesService(
     suggestions as unknown as ValidatedSuggestions,
     owners as unknown as LostReportOwners,
     lostItems as unknown as LostItemsService,
     foundItems as unknown as FoundItemsService,
     confirmations as unknown as DeskConfirmationsService,
+    audit as unknown as AuditService,
   );
-  return { service, suggestions, owners, lostItems, foundItems, confirmations };
+  return {
+    service,
+    suggestions,
+    owners,
+    lostItems,
+    foundItems,
+    confirmations,
+    audit,
+  };
 }
 
 describe('CasesService', () => {
@@ -100,6 +111,41 @@ describe('CasesService', () => {
     });
     expect(opened.questions).toHaveLength(1);
     expect(lostItems.findOne).not.toHaveBeenCalled();
+  });
+
+  it('records in the audit that the guard saw the private details (US-03)', async () => {
+    const { service, suggestions, audit } = setup();
+    suggestions.findByCaseCode.mockResolvedValue({
+      suggestionId: 'sug-1',
+      caseCode: 'K7Q-4MZ',
+      lostReportId: 'lost-1',
+      foundItemId: 'item-1',
+    });
+
+    await service.open('K7Q-4MZ', guard);
+    await service.openWithoutNotice('item-1', guard);
+
+    expect(audit.recordRead).toHaveBeenNthCalledWith(1, {
+      action: 'PRIVATE_DETAILS_VIEWED',
+      actor: guard,
+      foundItemId: foundItem.id,
+      targetId: 'sug-1',
+    });
+    expect(audit.recordRead).toHaveBeenNthCalledWith(2, {
+      action: 'PRIVATE_DETAILS_VIEWED',
+      actor: guard,
+      foundItemId: foundItem.id,
+    });
+  });
+
+  it('records nothing when the case does not exist', async () => {
+    const { service, suggestions, audit } = setup();
+    suggestions.findByCaseCode.mockResolvedValue(null);
+
+    await expect(service.open('NOPE', guard)).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(audit.recordRead).not.toHaveBeenCalled();
   });
 
   it('brings the approval of the item that is waiting for the handover (US-24)', async () => {

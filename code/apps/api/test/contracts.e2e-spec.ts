@@ -360,6 +360,16 @@ describe('api contract (e2e)', () => {
     expectSchema(forbidden.body, 'Error');
   });
 
+  it('GET /audit-log returns AuditEntry rows, with the actor', async () => {
+    op('GET', '/audit-log');
+    const res = await request(app.getHttpServer())
+      .get('/audit-log')
+      .set(asUser(app, 'admin'))
+      .expect(200);
+    expect(res.body.length).toBeGreaterThan(0);
+    expectResponse(res.body, '/audit-log', 'get');
+  });
+
   it('GET /spaces returns the spaces without a session', async () => {
     op('GET', '/spaces');
     spaces.list.mockResolvedValue([

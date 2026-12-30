@@ -105,3 +105,40 @@ model FoundItem {
   @@map("found_items")
   @@schema("cases")
 }
+
+// Auditoria das ações sensíveis (US-03). Só se acrescentam linhas: a migração tem um
+// trigger que recusa UPDATE, DELETE e TRUNCATE, por isso nem a api consegue mudar o
+// histórico. Sem chaves estrangeiras, para o registo ficar mesmo que o objeto saia.
+enum AuditAction {
+  PRIVATE_DETAILS_VIEWED // o vigilante abriu um objeto ou um caso com os detalhes privados
+  INVENTORY_VIEWED // o vigilante viu o inventário, que também mostra os detalhes privados
+  CLAIM_APPROVED // o vigilante aprovou a posse no balcão (US-21)
+  CLAIM_REJECTED // o vigilante rejeitou a posse no balcão (US-21)
+  ITEM_HANDED_OVER // o objeto foi entregue no balcão (US-24)
+  ABUSE_BLOCKED // um limite contra abusos bloqueou alguém (US-23, F3)
+
+  @@schema("cases")
+}
+
+model AuditEntry {
+  id            String      @id @default(uuid()) @db.Uuid
+  action        AuditAction
+  // Quem fez a ação. Só falta num bloqueio por IP, sem sessão (US-23).
+  actorId       String?     @map("actor_id") @db.Uuid
+  actorRole     UserRole?   @map("actor_role")
+  // O que foi tocado: um objeto, uma confirmação do balcão ou nada (o inventário).
+  foundItemId   String?     @map("found_item_id") @db.Uuid
+  targetId      String?     @map("target_id") @db.Uuid
+  // Um pormenor de uma lista fechada, nunca dados pessoais (NFR-02): o limite que
+  // bloqueou (US-23) ou quantos objetos o inventário mostrou.
+  detail        String?
+  // Liga a linha aos logs do mesmo pedido (EN-05).
+  correlationId String?     @map("correlation_id")
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([foundItemId])
+  @@index([actorId])
+  @@map("audit_log")
+  @@schema("cases")
+}

@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/session-token.js';
 import { createEvent } from '../events/event.js';
 import { OutboxService } from '../events/outbox.service.js';
@@ -76,6 +77,7 @@ export class DeskConfirmationsService {
     private readonly lostItems: LostItemsService,
     private readonly foundItems: FoundItemsService,
     private readonly lostReports: LostReportResolver,
+    private readonly audit: AuditService,
   ) {}
 
   async decide(
@@ -111,6 +113,19 @@ export class DeskConfirmationsService {
               decision.result === 'REJECTED' ? decision.rejectionReason : null,
           },
         });
+        // Na mesma transação: a decisão e a linha da auditoria (US-03) ficam juntas.
+        await this.audit.record(
+          {
+            action:
+              created.status === 'APPROVED'
+                ? 'CLAIM_APPROVED'
+                : 'CLAIM_REJECTED',
+            actor: guard,
+            foundItemId: created.foundItemId,
+            targetId: created.id,
+          },
+          tx,
+        );
         await this.outbox.add(
           tx,
           createEvent<ClaimDecided>({
@@ -133,8 +148,8 @@ export class DeskConfirmationsService {
       throw error;
     }
 
-    // Só IDs no log: o motivo pode ter dados pessoais (NFR-02). É o registo provisório
-    // das decisões até à auditoria (US-03, Sprint C).
+    // Só IDs no log: o motivo pode ter dados pessoais (NFR-02). A decisão também fica
+    // na auditoria (US-03).
     this.logger.log(
       `Posse ${confirmation.status} no balcão pelo vigilante ${guard.id}: confirmação ${confirmation.id}, objeto ${confirmation.foundItemId}`,
     );
@@ -193,6 +208,15 @@ export class DeskConfirmationsService {
       const handedOver = await tx.deskConfirmation.findUniqueOrThrow({
         where: { id },
       });
+      await this.audit.record(
+        {
+          action: 'ITEM_HANDED_OVER',
+          actor: guard,
+          foundItemId: handedOver.foundItemId,
+          targetId: handedOver.id,
+        },
+        tx,
+      );
       await this.outbox.add(
         tx,
         createEvent<ClaimDecided>({
