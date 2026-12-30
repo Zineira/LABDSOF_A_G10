@@ -1007,3 +1007,37 @@ select:focus-visible {
   gap: 0.5rem;
   margin-top: 1rem;
 }
+
+/* Fotos do objeto (US-08.2) */
+
+.photo-section {
+  margin-top: 32px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+}
+
+.photo-form {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+  margin-top: 20px;
+}
+
+.photo-form .button {
+  justify-self: start;
+}

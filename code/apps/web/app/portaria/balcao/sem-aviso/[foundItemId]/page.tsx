@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCaseWithoutNotice, getCategories } from "@/lib/api";
+import { getCaseWithoutNotice, getCategories, listFoundItemPhotos } from "@/lib/api";
 import { CaseView, DeskMessage, decisionResult } from "../../case-view";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +36,8 @@ export default async function CaseWithoutNoticePage({
     );
   }
 
+  const photos = await listFoundItemPhotos(result.foundItem.id);
+
   return (
     <main className="page page-width">
       <p className="eyebrow">Sem aviso</p>
@@ -43,6 +45,7 @@ export default async function CaseWithoutNoticePage({
       <CaseView
         deskCase={result}
         categories={categories ?? []}
+        photos={photos}
         decided={decided}
       />
       <div className="actions">

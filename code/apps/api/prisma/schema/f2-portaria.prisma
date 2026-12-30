@@ -77,32 +77,53 @@ model Category {
 // Objeto em custódia (US-08). Os membros nunca o veem (FB-01) e os detalhes privados
 // e as fotos nunca saem da api (US-15, NFR-02).
 model FoundItem {
-  id                  String          @id @default(uuid()) @db.Uuid
-  custodyCode         String          @unique @map("custody_code")
-  status              FoundItemStatus @default(IN_CUSTODY)
-  categoryId          String          @map("category_id")
-  category            Category        @relation(fields: [categoryId], references: [id])
+  id                  String           @id @default(uuid()) @db.Uuid
+  custodyCode         String           @unique @map("custody_code")
+  status              FoundItemStatus  @default(IN_CUSTODY)
+  categoryId          String           @map("category_id")
+  category            Category         @relation(fields: [categoryId], references: [id])
   description         String
   // Detalhes privados: só o vigilante os vê, para confirmar a posse no balcão. Um campo
   // por tipo, para o balcão fazer uma pergunta por campo (balcao.md).
-  privateMarks        String?         @map("private_marks")
-  privateContents     String?         @map("private_contents")
-  privateSerialNumber String?         @map("private_serial_number")
+  privateMarks        String?          @map("private_marks")
+  privateContents     String?          @map("private_contents")
+  privateSerialNumber String?          @map("private_serial_number")
   // Código de espaço do catálogo (B201) ou texto livre (US-30).
   location            String?
-  foundAt             DateTime        @map("found_at")
-  custodyPointId      String          @map("custody_point_id")
-  custodyPoint        DropOffPoint    @relation(fields: [custodyPointId], references: [id])
-  registeredById      String          @map("registered_by_id") @db.Uuid
+  foundAt             DateTime         @map("found_at")
+  custodyPointId      String           @map("custody_point_id")
+  custodyPoint        DropOffPoint     @relation(fields: [custodyPointId], references: [id])
+  registeredById      String           @map("registered_by_id") @db.Uuid
   // Quem entregou, se tiver conta e quiser ficar registado (para o agradecimento, US-28).
-  handedInById        String?         @map("handed_in_by_id") @db.Uuid
+  handedInById        String?          @map("handed_in_by_id") @db.Uuid
   // Controlo de concorrência otimista: cada mudança de estado incrementa (regra 13, F3).
-  version             Int             @default(0)
-  createdAt           DateTime        @default(now()) @map("created_at")
-  updatedAt           DateTime        @updatedAt @map("updated_at")
+  version             Int              @default(0)
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+  photos              FoundItemPhoto[]
 
   @@index([status, createdAt])
   @@map("found_items")
+  @@schema("cases")
+}
+
+// Foto de um objeto em custódia (US-08.2). Fica na base de dados, ao lado do objeto,
+// para seguir as mesmas regras de acesso e o mesmo backup (ADR-010). Só o vigilante e
+// o administrador a veem, e nunca sai da api: não vai nos eventos, no worker nem no modelo.
+model FoundItemPhoto {
+  id          String    @id @default(uuid()) @db.Uuid
+  foundItemId String    @map("found_item_id") @db.Uuid
+  foundItem   FoundItem @relation(fields: [foundItemId], references: [id], onDelete: Cascade)
+  // image/jpeg ou image/png, verificado pelos primeiros bytes e não pelo nome do ficheiro.
+  contentType String    @map("content_type")
+  // Sem os metadados EXIF (por exemplo a localização GPS da câmara).
+  data        Bytes
+  size        Int
+  addedById   String    @map("added_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([foundItemId, createdAt])
+  @@map("found_item_photos")
   @@schema("cases")
 }
 

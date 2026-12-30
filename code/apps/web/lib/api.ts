@@ -548,6 +548,66 @@ export async function getFoundItem(id: string): Promise<FoundItem | null> {
   return res.json();
 }
 
+/** Uma foto de um objeto, sem a imagem (US-08.2). */
+export type FoundItemPhoto = {
+  id: string;
+  contentType: "image/jpeg" | "image/png";
+  size: number;
+  createdAt: string;
+};
+
+/** As fotos de um objeto. Vazio se o objeto não existir ou a pessoa não puder vê-lo. */
+export async function listFoundItemPhotos(
+  foundItemId: string,
+): Promise<FoundItemPhoto[]> {
+  const res = await apiFetch(
+    `/found-items/${encodeURIComponent(foundItemId)}/photos`,
+    { cache: "no-store" },
+  );
+  if (res.status === 404 || res.status === 400 || res.status === 403) {
+    return [];
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Junta uma foto ao objeto (US-08.2). Num erro, devolve a mensagem da api. */
+export async function addFoundItemPhoto(
+  foundItemId: string,
+  photo: File,
+): Promise<FoundItemPhoto | { error: string }> {
+  const body = new FormData();
+  body.set("photo", photo);
+  const res = await apiFetch(
+    `/found-items/${encodeURIComponent(foundItemId)}/photos`,
+    { method: "POST", body },
+  );
+  if (res.status === 413) {
+    return { error: "A foto passa dos 5 MB. Tira outra com menos qualidade." };
+  }
+  if ([400, 404, 409].includes(res.status)) {
+    const error = await res.json().catch(() => ({}));
+    return { error: error.message ?? "Não foi possível juntar a foto." };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** A imagem de uma foto, tal como a api a devolve (ver app/api/fotos). */
+export async function fetchFoundItemPhoto(
+  foundItemId: string,
+  photoId: string,
+): Promise<Response> {
+  return apiFetch(
+    `/found-items/${encodeURIComponent(foundItemId)}/photos/${encodeURIComponent(photoId)}`,
+    { cache: "no-store" },
+  );
+}
+
 /** Um espaço do catálogo do ISEP (US-30). */
 export type Space = { code: string; building: string; name: string };
 

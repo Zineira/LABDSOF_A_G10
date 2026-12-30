@@ -20,6 +20,7 @@ import type { MatchSuggested } from '../src/suggestions/match-suggested.js';
 import { SuggestionsService } from '../src/suggestions/suggestions.service.js';
 import { setupHttp } from '../src/setup-http.js';
 import { asUser } from './support/auth.js';
+import { png } from './support/photos.js';
 import { newCaseCode } from './support/case-code.js';
 
 // Teste de contrato (EN-07): as respostas reais da api, contra a base de dados,
@@ -358,6 +359,42 @@ describe('api contract (e2e)', () => {
       .set(asUser(app, 'member'))
       .expect(403);
     expectSchema(forbidden.body, 'Error');
+  });
+
+  it('the photos of an item follow the FoundItemPhoto contract (US-08.2)', async () => {
+    op('POST', '/found-items/{id}/photos');
+    op('GET', '/found-items/{id}/photos');
+    op('GET', '/found-items/{id}/photos/{photoId}');
+    const server = app.getHttpServer();
+    const guard = asUser(app, 'guard');
+    const item = await request(server)
+      .post('/found-items')
+      .set(guard)
+      .send({
+        category: 'chaves',
+        description: 'molho de chaves',
+        foundAt: '2026-12-03T10:30:00.000Z',
+        dropOffPointId: 'bloco-b',
+      })
+      .expect(201);
+    foundItemIds.push(item.body.id);
+
+    const added = await request(server)
+      .post(`/found-items/${item.body.id}/photos`)
+      .set(guard)
+      .attach('photo', png(), 'foto.png')
+      .expect(201);
+    expectSchema(added.body, 'FoundItemPhoto');
+    const list = await request(server)
+      .get(`/found-items/${item.body.id}/photos`)
+      .set(guard)
+      .expect(200);
+    expectResponse(list.body, '/found-items/{id}/photos', 'get');
+    await request(server)
+      .get(`/found-items/${item.body.id}/photos/${added.body.id}`)
+      .set(guard)
+      .expect('Content-Type', 'image/png')
+      .expect(200);
   });
 
   it('GET /audit-log returns AuditEntry rows, with the actor', async () => {

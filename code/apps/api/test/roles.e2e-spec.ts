@@ -26,6 +26,22 @@ const ENDPOINTS: Endpoint[] = [
   { method: 'get', path: '/found-items', allowed: ['guard', 'admin'] },
   { method: 'get', path: `/found-items/${id}`, allowed: ['guard', 'admin'] },
   { method: 'get', path: '/categories', allowed: ['guard', 'admin'] },
+  // Fotos dos objetos (US-08.2): como os detalhes privados
+  {
+    method: 'post',
+    path: `/found-items/${id}/photos`,
+    allowed: ['guard', 'admin'],
+  },
+  {
+    method: 'get',
+    path: `/found-items/${id}/photos`,
+    allowed: ['guard', 'admin'],
+  },
+  {
+    method: 'get',
+    path: `/found-items/${id}/photos/${id}`,
+    allowed: ['guard', 'admin'],
+  },
   // Correspondência (F4): o dono nunca vê as sugestões, só o aviso depois da validação
   { method: 'get', path: '/match-suggestions', allowed: ['guard', 'admin'] },
   {
