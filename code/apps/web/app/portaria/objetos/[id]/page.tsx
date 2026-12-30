@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getCategories, getFoundItem } from "@/lib/api";
 import { sessionUser } from "@/lib/session";
 
+export const metadata = { title: "Objeto registado" };
+
 const dateTime = (value: string) =>
   new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
 

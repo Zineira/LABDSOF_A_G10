@@ -1,7 +1,14 @@
 "use client";
 
-import { type ReactNode, useActionState, useState } from "react";
+import {
+  type ReactNode,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { cancelLostReport } from "../../actions";
+import { FormError } from "../../form-error";
 
 /** «Cancelar registo» (US-07), com confirmação na própria página. */
 export function CancelReport({
@@ -18,11 +25,22 @@ export function CancelReport({
     {},
   );
 
+  // O botão carregado desaparece: o foco passa para a pergunta e, ao voltar, para o
+  // botão que a abriu (EV-04).
+  const question = useRef<HTMLParagraphElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
+  useEffect(() => {
+    if (confirming) question.current?.focus();
+    else if (wasConfirming.current) opener.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
+
   return (
     <>
       {confirming ? (
         <form action={action}>
-          <p>
+          <p ref={question} tabIndex={-1}>
             Cancelar este registo? Deixamos de procurar correspondências e não
             se pode voltar atrás.
           </p>
@@ -44,6 +62,7 @@ export function CancelReport({
         <div className="actions">
           {children}
           <button
+            ref={opener}
             type="button"
             className="button"
             onClick={() => setConfirming(true)}
@@ -52,11 +71,7 @@ export function CancelReport({
           </button>
         </div>
       )}
-      {state.error && (
-        <p role="alert" className="error">
-          {state.error}
-        </p>
-      )}
+      <FormError state={state} />
     </>
   );
 }

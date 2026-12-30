@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { type FormEvent, startTransition, useActionState } from "react";
 import type { DropOffPoint, Option } from "@/lib/api";
 import { type FoundItemFormState, registerItem } from "../actions";
+import { FormError } from "../../../form-error";
 
 type Props = { categories: Option[]; dropOffPoints: DropOffPoint[] };
 
@@ -17,8 +18,15 @@ export function FoundItemForm({ categories, dropOffPoints }: Props) {
     {},
   );
 
+  // Sem o reset automático do React: se a api recusar, o que o vigilante escreveu fica.
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
   return (
-    <form action={formAction} className="panel" aria-labelledby="found-title">
+    <form onSubmit={submit} className="panel" aria-labelledby="found-title">
       <h2 id="found-title" className="panel-bar">
         Objeto entregue na portaria
       </h2>
@@ -113,11 +121,7 @@ export function FoundItemForm({ categories, dropOffPoints }: Props) {
           Só se a pessoa quiser ficar registada, para o dono lhe poder agradecer.
         </p>
 
-        {state.error && (
-          <p role="alert" className="error">
-            {state.error}
-          </p>
-        )}
+        <FormError state={state} />
         <button type="submit" className="button" disabled={pending}>
           {pending ? "A registar…" : "Registar objeto"}
         </button>

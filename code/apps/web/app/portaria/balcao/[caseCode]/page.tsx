@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getCase, getCategories } from "@/lib/api";
 import { CaseView, DeskMessage, decisionResult } from "../case-view";
 
+export const metadata = { title: "Caso no balcão" };
+
 export const dynamic = "force-dynamic";
 
 // US-20: o caso aberto pelo código do aviso. US-21: a decisão sobre a posse.
