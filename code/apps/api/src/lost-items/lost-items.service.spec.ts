@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import type { AuthUser } from '../auth/session-token.js';
 import type { DomainEvent } from '../events/event.js';
 import type { OutboxService } from '../events/outbox.service.js';
@@ -48,6 +52,9 @@ function setup() {
   const events: DomainEvent[] = [];
   const tx = {
     lostItemReport: {
+      updateMany: vi.fn(() => Promise.resolve({ count: 1 })),
+      findUnique: vi.fn(() => Promise.resolve(row())),
+      findUniqueOrThrow: vi.fn(() => Promise.resolve(row())),
       create: vi.fn(({ data }: { data: Record<string, unknown> }) =>
         Promise.resolve(row(data)),
       ),
@@ -247,6 +254,60 @@ describe('LostItemsService', () => {
         }),
       );
       expect(outbox.add).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('update (US-07)', () => {
+    it('updates only my open report and publishes LostItemReported again', async () => {
+      const { service, tx, events } = setup();
+
+      await service.update(REPORT_ID, form({ details: 'capa azul' }), member);
+
+      expect(tx.lostItemReport.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: REPORT_ID, ownerId: member.id, status: 'OPEN' },
+          data: expect.objectContaining({
+            details: 'capa azul',
+            location: null,
+            timeDescription: null,
+          }),
+        }),
+      );
+      expect(events).toMatchObject([
+        { type: 'LostItemReported', lostReportId: REPORT_ID },
+      ]);
+    });
+
+    it('answers 409 when the report is no longer open, and publishes nothing', async () => {
+      const { service, tx, events } = setup();
+      tx.lostItemReport.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.update(REPORT_ID, form(), member)).rejects.toThrow(
+        ConflictException,
+      );
+      expect(events).toEqual([]);
+    });
+
+    it('answers 404 to another member', async () => {
+      const { service, tx } = setup();
+      tx.lostItemReport.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.update(REPORT_ID, form(), otherMember),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('validates the form as on create', async () => {
+      const { service, tx } = setup();
+
+      await expect(
+        service.update(
+          REPORT_ID,
+          form({ lostFrom: '2026-12-03T18:00:00.000Z' }),
+          member,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(tx.lostItemReport.updateMany).not.toHaveBeenCalled();
     });
   });
 

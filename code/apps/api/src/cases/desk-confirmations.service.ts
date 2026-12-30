@@ -215,6 +215,17 @@ export class DeskConfirmationsService {
     return toView(confirmation);
   }
 
+  /** Se a perda tem uma posse aprovada, à espera da entrega (US-07). */
+  async hasApprovalFor(
+    tx: Prisma.TransactionClient,
+    lostReportId: string,
+  ): Promise<boolean> {
+    const count = await tx.deskConfirmation.count({
+      where: { lostReportId, status: 'APPROVED' },
+    });
+    return count > 0;
+  }
+
   /** A posse aprovada do objeto, à espera da entrega, ou `null` se não houver (US-24). */
   async approvalOf(foundItemId: string): Promise<DeskApproval | null> {
     const row = await this.prisma.deskConfirmation.findFirst({
