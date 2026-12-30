@@ -56,7 +56,7 @@ Só o dono, a partir de `/lost-items/{id}` (chega-se lá por «As minhas perdas�
 Fora destes estados a api responde 409.
 
 - **Correspondência depois de editar:** o worker volta a pontuar os pares dessa perda quando o conteúdo mudou, também os que antes ficaram abaixo do limiar. A api não repete uma sugestão que já exista: se estiver por decidir, atualiza-lhe a pontuação; um par rejeitado continua rejeitado. Se o par ficar abaixo do limiar, a sugestão por decidir mantém a pontuação anterior e é o vigilante que decide.
-- **Depois de cancelar:** o código do caso deixa de abrir, o objeto pode ser validado para outra pessoa, e uma sugestão nova para a perda cancelada é ignorada. O worker continua a ter a cópia da perda: quem a filtra é a api.
+- **Depois de cancelar:** o código do caso deixa de abrir, o objeto pode ser validado para outra pessoa, e uma sugestão nova para a perda cancelada é ignorada. O mesmo acontece com uma perda resolvida ou expirada (US-25). O worker continua a ter a cópia da perda: quem a filtra é a api.
 
 ## Estados
 

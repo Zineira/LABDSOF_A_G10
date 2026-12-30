@@ -207,7 +207,7 @@ Os valores são uma proposta da equipa: 180 dias aproximam-se do «até ao fim d
 
 | Dado | Sai | Fica |
 |---|---|---|
-| Registo de perda | Dono, descrição, detalhes, locais, código do caso | Estado e datas |
+| Registo de perda | Dono, descrição, detalhes, locais escritos à mão, código do caso | Estado, datas e códigos de espaço (`B201`) |
 | Objeto encontrado | Descrição, local, detalhes privados, quem o entregou | Categoria, estado, datas, código de custódia |
 | Sugestão | Explicação, motivo da rejeição, código do caso | Pontuação, origem e estado |
 | Aviso ao dono | Tudo: é apagado | — |

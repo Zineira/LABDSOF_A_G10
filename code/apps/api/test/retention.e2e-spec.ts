@@ -1,13 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { createEvent } from '../src/events/event.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { matchDedupKey } from '../src/notifications/match-notifications.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { ANONYMIZED } from '../src/privacy/anonymized.js';
 import { RetentionService } from '../src/retention/retention.service.js';
-import { TEST_USERS } from './support/auth.js';
+import type { MatchSuggested } from '../src/suggestions/match-suggested.js';
+import { SuggestionsService } from '../src/suggestions/suggestions.service.js';
+import { asUser, TEST_USERS } from './support/auth.js';
 import { newCaseCode } from './support/case-code.js';
 
 // Os prazos de retenção (US-25) contra a base de dados, com os valores por omissão. Cada
@@ -192,6 +196,60 @@ describe('Retention (e2e)', () => {
     expect((await reportOf(recent)).status).toBe('OPEN');
   });
 
+  it('keeps an expired report out of the queue when the worker suggests it again', async () => {
+    const expired = await newReport({ createdAt: daysAgo(181) });
+    const open = await newReport({ createdAt: daysAgo(10) });
+    const item = await newItem({ createdAt: daysAgo(10) });
+    await retention.run();
+    expect((await reportOf(expired)).status).toBe('EXPIRED');
+
+    // O worker ainda tem a cópia da perda e sugere-a para um objeto novo.
+    const suggestions = app.get(SuggestionsService);
+    for (const lostReportId of [expired, open]) {
+      await suggestions.record(
+        createEvent<MatchSuggested>({
+          type: 'MatchSuggested',
+          lostReportId,
+          foundItemId: item,
+          score: {
+            value: 0.8,
+            origin: 'RULES',
+            version: 'teste',
+            explanation: 'mesma categoria',
+          },
+        }),
+      );
+    }
+
+    expect(
+      await prisma.matchSuggestion.count({ where: { lostReportId: expired } }),
+    ).toBe(0);
+    expect(
+      await prisma.matchSuggestion.count({ where: { lostReportId: open } }),
+    ).toBe(1);
+  });
+
+  it('neither shows nor validates a suggestion whose report closed meanwhile', async () => {
+    // A sugestão entrou no mesmo instante em que a perda fechou.
+    const report = await newReport({ status: 'EXPIRED' });
+    const item = await newItem({ createdAt: daysAgo(10) });
+    const suggestion = await newSuggestion(report, item);
+    const guard = asUser(app, 'guard');
+
+    const queue = await request(app.getHttpServer())
+      .get('/match-suggestions')
+      .set(guard)
+      .expect(200);
+    expect(queue.body.map((s: { id: string }) => s.id)).not.toContain(
+      suggestion,
+    );
+    await request(app.getHttpServer())
+      .post(`/match-suggestions/${suggestion}/validate`)
+      .set(guard)
+      .expect(409);
+    expect((await suggestionOf(suggestion)).status).toBe('PROPOSED');
+  });
+
   it('expires a possible match whose item went to someone else, but not one still waiting', async () => {
     const possibleMatch = {
       createdAt: daysAgo(181),
@@ -310,6 +368,27 @@ describe('Retention (e2e)', () => {
     expect(await confirmation(rejection.id)).toMatchObject({
       rejectionReason: ANONYMIZED,
       caseCode: null,
+    });
+  });
+
+  it('keeps the space codes of an anonymized report, and drops the free text', async () => {
+    const closed = { status: 'CANCELLED', updatedAt: daysAgo(91) } as const;
+    const mixed = await newReport({
+      ...closed,
+      locations: ['B201', 'ao pé do bar', 'H-PORTARIA', 'B', 'sala da Marta'],
+    });
+    const codes = await newReport({ ...closed, locations: ['F501', 'E101'] });
+
+    await retention.run();
+
+    expect((await reportOf(mixed)).locations).toEqual([
+      'B201',
+      'H-PORTARIA',
+      'B',
+    ]);
+    expect(await reportOf(codes)).toMatchObject({
+      description: ANONYMIZED,
+      locations: ['F501', 'E101'],
     });
   });
 

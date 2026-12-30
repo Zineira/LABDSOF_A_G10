@@ -126,6 +126,8 @@ export const MY_REPORTS_LIMIT = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Uma sala do catálogo (B201). Só o edifício (B) ou texto livre não são. */
 const ROOM_CODE = /^[A-Z]\d{3}$/;
+/** Um código do catálogo: o edifício (B), uma sala (B201) ou um espaço (H-PORTARIA). */
+const SPACE_CODE = /^[A-Z](\d{3}|-[A-Z]+)?$/;
 
 /**
  * Exato só com uma sala do catálogo. A api decide, para quem a chama diretamente não
@@ -455,7 +457,8 @@ export class LostItemsService {
 
   /**
    * Anonimiza as perdas fechadas antes de `before` (US-25): saem o dono e tudo o que a
-   * pessoa escreveu. Ficam o estado e as datas, para as estatísticas. Devolve os IDs.
+   * pessoa escreveu. Ficam o estado, as datas e os códigos de espaço, para as
+   * estatísticas (a mesma regra da US-04). Devolve os IDs.
    */
   async anonymizeClosed(
     tx: Prisma.TransactionClient,
@@ -471,16 +474,23 @@ export class LostItemsService {
         ownerId: null,
         description: ANONYMIZED,
         details: null,
-        // Os locais podem ser texto livre (US-30).
-        locations: [],
         location: null,
         timeDescription: null,
         caseCode: null,
         dropOffPointName: null,
         dropOffPointHours: null,
       },
-      select: { id: true },
+      select: { id: true, locations: true },
     });
+    // Os locais podem ser texto livre (US-30): dessas perdas ficam só os códigos.
+    for (const { id, locations } of rows) {
+      const codes = locations.filter((location) => SPACE_CODE.test(location));
+      if (codes.length === locations.length) continue;
+      await tx.lostItemReport.update({
+        where: { id },
+        data: { locations: codes },
+      });
+    }
     return rows.map((row) => row.id);
   }
 
