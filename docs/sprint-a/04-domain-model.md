@@ -1,6 +1,6 @@
 # Modelo de domínio
 
-**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-05
+**Estado:** Concluído · **Responsável:** Nuno Oliveira · **Última revisão:** 2026-12-31
 
 O modelo descreve os conceitos do Lost&Found e as regras que os ligam. Segue o fluxo principal do [backlog](09-product-backlog.md) depois da decisão do FB-01 ([investor-feedback.md](../feedback/investor-feedback.md)):
 
@@ -117,11 +117,14 @@ classDiagram
     class AuditEntry {
         <<Aggregate root>>
         AuditEntryId id
-        UserId actor
-        String action
-        String targetId
-        DateTime at
+        AuditAction action
+        Optional~UserId~ actor
+        Optional~Role~ actorRole
+        Optional~FoundItemId~ foundItem
+        Optional~String~ targetId
+        Optional~String~ detail
         String correlationId
+        DateTime at
     }
 
     class Space {
@@ -238,7 +241,7 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 | `Handover` | Entity (dentro de `DeskConfirmation`) | Registo da entrega (US-24) | Sim |
 | `DetailsRequest` | Entity | Pedido genérico de mais detalhes ao dono, sem informação do objeto encontrado (US-33) | Não |
 | `Notification` | Aggregate root | Aviso a enviar, com tentativas e chave de deduplicação (US-17) | Sim (destinatário) |
-| `AuditEntry` | Aggregate root | Registo imutável de ações sensíveis (US-03) | Sim (ator) |
+| `AuditEntry` | Aggregate root | Registo imutável de ações sensíveis (US-03). Só se acrescentam linhas: a base de dados recusa alterações ([auditoria](../sprint-c/auditoria-das-acoes-sensiveis.md)) | Sim (ator) |
 | `Thanks` | Aggregate root | Agradecimento a quem entregou o objeto, depois da entrega (US-28, Sprint C) | Não |
 
 ## Regras de negócio

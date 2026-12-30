@@ -271,3 +271,6 @@ A demonstração reproduzível destas falhas é a EN-08 (`docs/sprint-b/13-app-s
 | Contratos validados no CI: o OpenAPI com `x-status` por operação e testes que garantem que o que está implementado é o que está no contrato | As outras fatias integram contra o contrato; o CI falha se uma operação marcada como implementada não tiver teste ou não existir | EN-07 |
 | O balcão usa o dono e o estado da perda através de interfaces da F1 | O F3 não acede às tabelas do F1 (regra 4 das fatias) | EN-21 |
 
+## O que mudou no Sprint C
+
+O Sprint C não mudou os componentes nem a forma como comunicam. Acrescentou a auditoria (US-03), as fotos dos objetos ([ADR-010](../adr/ADR-010-fotos-na-base-de-dados.md)), os limites contra abuso (US-23), a retenção (US-25), a proteção do servidor da demo e o dashboard de operação. O que mudou e porquê, e o estado de cada ADR, estão em [Evolução da arquitetura](../sprint-c/evolucao-da-arquitetura.md).
