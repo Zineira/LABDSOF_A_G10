@@ -223,7 +223,7 @@ No PC, na pasta `code/`, os mesmos comandos funcionam com `docker compose` no lu
 | Logs | `dc logs <serviço>` | A api e o worker escrevem uma linha JSON por registo, com o `correlationId` ([10-logs-health-checks-e-metricas.md](10-logs-health-checks-e-metricas.md#logs)) |
 | Health checks | `curl -s localhost:3001/health` (api), `curl -s localhost:3002/health` (worker), https://158-158-40-41.sslip.io/health (web) | O Docker chama-os a cada 10 s; o `dc ps` mostra o resultado |
 | Métricas | `curl -s localhost:3001/metrics` (api), `curl -s localhost:3002/metrics` (worker) | Formato do Prometheus, só na própria máquina ([lista das métricas](10-logs-health-checks-e-metricas.md#métricas)) |
-| Dashboard | Ainda não existe | É a EN-10 (#69), no Sprint C. Até lá, as métricas leem-se com o `curl` |
+| Dashboard | `ssh -L 3003:localhost:3003 azureuser@158.158.40.41` e abrir http://localhost:3003 | Os SLIs numa página, com o Prometheus e o Grafana ([o que diz cada painel](10-logs-health-checks-e-metricas.md#dashboard)) |
 
 Para ver só uma métrica: `curl -s localhost:3001/metrics | grep event_broker_connected`.
 
@@ -242,5 +242,5 @@ Para a base de dados, ver [12-backup-e-reposicao-da-bd.md](12-backup-e-reposicao
 ## Pontos em aberto
 
 1. O [diagrama de deployment](../diagrams/05-deployment.puml) ainda não mostra o proxy.
-2. A VM não tem alertas: se cair, só se nota ao abrir o site (o [EN-05](10-logs-health-checks-e-metricas.md) trata dos logs e das métricas; o dashboard é a EN-10, #69).
+2. A VM não tem alertas: se cair, só se nota ao abrir o site. O [dashboard](10-logs-health-checks-e-metricas.md#dashboard) corre na mesma VM e também não avisa ninguém.
 3. Ainda ninguém fez um deploy só com este guia, sem ajuda de quem o escreveu.

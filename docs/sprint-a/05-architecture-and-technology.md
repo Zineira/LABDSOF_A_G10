@@ -206,6 +206,8 @@ flowchart LR
         spaces["spaces-sim"]
         mail["mailpit"]
         backup["db-backup"]
+        prom["prometheus"]
+        graf["grafana"]
         migrate["migrate (corre e termina)"]
         migrateWorker["migrate-worker (corre e termina)"]
         pull["ollama-pull (corre e termina)"]
@@ -217,6 +219,9 @@ flowchart LR
     api --> spaces
     api --> mail
     backup -.-> db
+    graf --> prom
+    prom -->|"/metrics"| api
+    prom -->|"/metrics"| worker
     migrate -.-> db
     migrateWorker -.-> db
     pull -.-> ollama
@@ -238,6 +243,7 @@ Só a web fica exposta. A api, o worker, o Ollama e a base de dados só são ace
 | rabbitmq | `rabbitmq:4.3.8-management-alpine` | Compose | Credenciais no `.env` |
 | spaces-sim | `node:24-alpine` com o simulador do repositório | Compose | Ficheiro de dados das salas ([05-integracao-catalogo-de-espacos.md](../sprint-b/05-integracao-catalogo-de-espacos.md)) |
 | mailpit | `axllent/mailpit` | Compose (local, CI e demo) | Recebe o SMTP da api; interface em `:8025` só na própria máquina |
+| prometheus, grafana | `prom/prometheus`, `grafana/grafana` | Compose (local, CI e demo) | Métricas e [dashboard](../sprint-b/10-logs-health-checks-e-metricas.md#dashboard) (EN-10), em `code/observability/`; interface em `:3003` só na própria máquina |
 | db-backup | `postgres:18-alpine` | Compose | Backup periódico da base de dados para um volume ([12-backup-e-reposicao-da-bd.md](../sprint-b/12-backup-e-reposicao-da-bd.md)) |
 
 ## Modo degradado
