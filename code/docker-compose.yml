@@ -196,6 +196,14 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:?copiar .env.example para .env}
       # Login simulado (ADR-007): desligado se não estiver no .env. Nunca em produção (T-11).
       MOCK_LOGIN_ENABLED: ${MOCK_LOGIN_ENABLED:-false}
+      # Limites contra abuso (US-23). Vazias, valem os valores da api (abuse-limits.ts).
+      LIMIT_IP_PER_MINUTE: ${LIMIT_IP_PER_MINUTE:-}
+      LIMIT_CHAT_PER_MINUTE: ${LIMIT_CHAT_PER_MINUTE:-}
+      LIMIT_CHAT_PER_DAY: ${LIMIT_CHAT_PER_DAY:-}
+      LIMIT_CHAT_CONCURRENT: ${LIMIT_CHAT_CONCURRENT:-}
+      LIMIT_OPEN_LOST_REPORTS: ${LIMIT_OPEN_LOST_REPORTS:-}
+      LIMIT_DESK_REJECTIONS: ${LIMIT_DESK_REJECTIONS:-}
+      LIMIT_DESK_LOCK_HOURS: ${LIMIT_DESK_LOCK_HOURS:-}
       PORT: 3001
     ports:
       - "127.0.0.1:3001:3001"
