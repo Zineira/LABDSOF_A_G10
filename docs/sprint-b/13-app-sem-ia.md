@@ -19,7 +19,7 @@ Um guião para mostrar que o produto continua a funcionar quando a IA, o email o
 
 **Abrir em separadores:**
 
-1. A aplicação: http://localhost:3000 no PC, ou https://158-158-40-41.sslip.io no servidor. Entrar como **Marta Silva** (membro), porque os avisos vão para ela enquanto a perda não tiver dono.
+1. A aplicação: http://localhost:3000 no PC, ou https://158-158-40-41.sslip.io no servidor, com a [credencial partilhada](11-deploy-no-servidor-de-demo.md#credencial-partilhada). Entrar como **Marta Silva** (membro), porque os avisos vão para ela enquanto a perda não tiver dono.
 2. O Mailpit, a caixa de correio de teste: http://localhost:8025 no PC. No servidor, abrir um túnel noutro terminal com `ssh -L 8025:localhost:8025 azureuser@158.158.40.41` e usar o mesmo endereço.
 3. Um terminal com os logs: `docker compose logs -f api worker`.
 
@@ -96,5 +96,5 @@ Tudo volta a ficar `healthy`. No servidor, confirmar também https://158-158-40-
 1. A correspondência sem IA só se vê nos testes, até o #198, o #199 e o #201 entrarem na `main`. Depois, acrescenta-se um passo: parar o Ollama, registar uma perda e um objeto parecidos, e ver a sugestão «sem IA» na página do vigilante.
 2. O que vai para a dead-letter queue não volta a ser tentado sozinho. Para uma falha de email mais longa, falta uma forma de reenviar (por exemplo, mover as mensagens da `api.notifications.dlq` de volta para a fila na interface do RabbitMQ).
 3. O passo do broker ainda não foi ensaiado no servidor, nem pelas páginas da web: só no PC, com um evento e o script.
-4. O dashboard (EN-10) ainda não existe. Até lá, a falha e a recuperação do broker veem-se no script, nos logs e no `/metrics` da api.
+4. O [dashboard](10-logs-health-checks-e-metricas.md#dashboard) (EN-10) mostra as três falhas e a recuperação, mas este guião ainda não foi ensaiado com ele aberto (EN-19).
 5. Na VM sem GPU, a IA demora 10 a 45 s por resposta. A VM é de CPU partilhada (série B): com muito uso seguido, fica mais lenta, e mais respostas passam o limite de 30 s e caem nas perguntas fixas.

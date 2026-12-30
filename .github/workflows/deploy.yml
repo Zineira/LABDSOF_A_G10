@@ -62,7 +62,12 @@ jobs:
       - name: Smoke test
         run: |
           curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "$APP_URL/health"
-          curl --fail --silent --show-error --output /dev/null "$APP_URL/login"
+          # As páginas não abrem dentro de outro site (#255).
+          curl --fail --silent --show-error --head "$APP_URL/health" | grep -i "^content-security-policy:.*frame-ancestors 'none'"
+          # Sem a credencial partilhada, o proxy não mostra o login (#254).
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$APP_URL/login")" = 401
+          # A página de login responde, vista de dentro do servidor (a credencial só existe lá).
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "curl --fail --silent --show-error --output /dev/null http://localhost:3000/login"
 
       - name: Em caso de falha
         if: failure()

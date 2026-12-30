@@ -23,6 +23,12 @@ export interface ProjectionStore {
   hasProcessed(eventId: string): Promise<boolean>;
   markProcessed(eventId: string): Promise<void>;
   upsert(entry: ProjectionEntry): Promise<void>;
+  find(
+    side: ProjectionEntry['side'],
+    id: string,
+  ): Promise<ProjectionEntry | null>;
+  /** Apaga os candidatos de uma perda, para voltarem a ser pontuados. */
+  forgetCandidates(lostReportId: string): Promise<void>;
   listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]>;
   /** Os candidatos que ainda não existem, sem os gravar. */
   filterNew(candidates: Candidate[]): Promise<Candidate[]>;
@@ -31,6 +37,20 @@ export interface ProjectionStore {
 }
 
 export const PROJECTION_STORE = Symbol('PROJECTION_STORE');
+
+/** Se duas cópias têm o mesmo conteúdo para a correspondência. */
+export function sameEntry(a: ProjectionEntry, b: ProjectionEntry): boolean {
+  const key = (e: ProjectionEntry) =>
+    JSON.stringify([
+      e.category ?? null,
+      e.description,
+      e.locations,
+      e.approximateLocation,
+      Date.parse(e.dates.from),
+      Date.parse(e.dates.to),
+    ]);
+  return key(a) === key(b);
+}
 
 export function toEntry(event: MatchingEvent): ProjectionEntry {
   if (event.type === 'LostItemReported') {
@@ -73,6 +93,19 @@ export class InMemoryProjectionStore implements ProjectionStore {
 
   async upsert(entry: ProjectionEntry): Promise<void> {
     this.entries.set(`${entry.side}:${entry.id}`, entry);
+  }
+
+  async find(
+    side: ProjectionEntry['side'],
+    id: string,
+  ): Promise<ProjectionEntry | null> {
+    return this.entries.get(`${side}:${id}`) ?? null;
+  }
+
+  async forgetCandidates(lostReportId: string): Promise<void> {
+    for (const key of this.candidates) {
+      if (key.startsWith(`${lostReportId}:`)) this.candidates.delete(key);
+    }
   }
 
   async listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]> {

@@ -147,6 +147,46 @@ export type LostReportOwner = { id: string; name: string; email: string };
 /** Margem para o relógio do browser estar um pouco à frente do da api. */
 const CLOCK_SKEW_MS = 5 * 60_000;
 
+/** Os campos do formulário, já validados: os mesmos ao registar e ao editar. */
+function readReport(dto: CreateLostItemDto) {
+  const lostFrom = new Date(dto.lostFrom);
+  const lostTo = new Date(dto.lostTo);
+  if (lostFrom.getTime() > lostTo.getTime()) {
+    throw new BadRequestException(
+      'O início do intervalo tem de ser antes do fim',
+    );
+  }
+  if (lostTo.getTime() > Date.now() + CLOCK_SKEW_MS) {
+    throw new BadRequestException('A hora da perda não pode ser no futuro');
+  }
+  const locations = [...new Set(dto.locations)];
+  return {
+    description: dto.description,
+    locations,
+    approximateLocation: isApproximate(locations, dto.approximateLocation),
+    lostFrom,
+    lostTo,
+  };
+}
+
+/** O `LostItemReported` de um registo, novo ou editado. Sem o dono (NFR-02). */
+function reportedEvent(report: Row) {
+  return createEvent<LostItemReported>({
+    type: 'LostItemReported',
+    lostReportId: report.id,
+    description: forEvent(report.description),
+    ...(report.details && {
+      additionalDescription: forEvent(report.details),
+    }),
+    locations: report.locations,
+    approximateLocation: report.approximateLocation,
+    lostBetween: {
+      from: report.lostFrom!.toISOString(),
+      to: report.lostTo!.toISOString(),
+    },
+  });
+}
+
 @Injectable()
 export class LostItemsService {
   private readonly logger = new Logger(LostItemsService.name);
@@ -169,32 +209,14 @@ export class LostItemsService {
     owner: AuthUser,
     said: { location?: string; timeDescription?: string } = {},
   ): Promise<LostItemView> {
-    const lostFrom = new Date(dto.lostFrom);
-    const lostTo = new Date(dto.lostTo);
-    if (lostFrom.getTime() > lostTo.getTime()) {
-      throw new BadRequestException(
-        'O início do intervalo tem de ser antes do fim',
-      );
-    }
-    if (lostTo.getTime() > Date.now() + CLOCK_SKEW_MS) {
-      throw new BadRequestException('A hora da perda não pode ser no futuro');
-    }
-    const locations = [...new Set(dto.locations)];
-    const approximateLocation = isApproximate(
-      locations,
-      dto.approximateLocation,
-    );
+    const fields = readReport(dto);
 
     const report = await this.prisma.$transaction(async (tx) => {
       await this.checkOpenReports(tx, owner);
       const created = await tx.lostItemReport.create({
         data: {
+          ...fields,
           ownerId: owner.id,
-          description: dto.description,
-          locations,
-          approximateLocation,
-          lostFrom,
-          lostTo,
           details: dto.details,
           // Pelo assistente, também o local e a hora como a pessoa os disse (US-05).
           location: said.location,
@@ -202,23 +224,7 @@ export class LostItemsService {
         },
         select: ROW,
       });
-      await this.outbox.add(
-        tx,
-        createEvent<LostItemReported>({
-          type: 'LostItemReported',
-          lostReportId: created.id,
-          description: forEvent(created.description),
-          ...(created.details && {
-            additionalDescription: forEvent(created.details),
-          }),
-          locations,
-          approximateLocation,
-          lostBetween: {
-            from: lostFrom.toISOString(),
-            to: lostTo.toISOString(),
-          },
-        }),
-      );
+      await this.outbox.add(tx, reportedEvent(created));
       return toView(created);
     });
     // Só o ID no log: a descrição fica fora (NFR-02).
@@ -247,6 +253,85 @@ export class LostItemsService {
         `Já tens ${open} perdas em aberto, o máximo por pessoa.`,
       );
     }
+  }
+
+  /**
+   * O dono corrige uma perda que ainda está a ser procurada (US-07). Volta a publicar
+   * `LostItemReported` na mesma transação, para a correspondência correr de novo.
+   */
+  async update(
+    id: string,
+    dto: CreateLostItemDto,
+    owner: AuthUser,
+  ): Promise<LostItemView> {
+    const fields = readReport(dto);
+    const report = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.lostItemReport.updateMany({
+        where: { id, ownerId: owner.id, status: 'OPEN' },
+        data: {
+          ...fields,
+          details: dto.details ?? null,
+          // O local e a hora em texto do assistente deixam de corresponder.
+          location: null,
+          timeDescription: null,
+        },
+      });
+      if (count === 0) {
+        await this.refuse(
+          tx,
+          id,
+          owner,
+          'Só se edita uma perda que ainda está a ser procurada',
+        );
+      }
+      const updated = await tx.lostItemReport.findUniqueOrThrow({
+        where: { id },
+        select: ROW,
+      });
+      await this.outbox.add(tx, reportedEvent(updated));
+      return toView(updated);
+    });
+    this.logger.log(`Perda ${report.id} editada`);
+    return report;
+  }
+
+  /**
+   * Passa a perda do dono a «Cancelada» (US-07), dentro da transação de quem chama, que
+   * fecha também as sugestões (F4) e confirma que não há posse aprovada (F3).
+   */
+  async cancel(
+    tx: Prisma.TransactionClient,
+    id: string,
+    owner: AuthUser,
+  ): Promise<void> {
+    const { count } = await tx.lostItemReport.updateMany({
+      where: {
+        id,
+        ownerId: owner.id,
+        status: { in: ['OPEN', 'POSSIBLE_MATCH'] },
+      },
+      data: { status: 'CANCELLED' },
+    });
+    if (count === 0) {
+      await this.refuse(tx, id, owner, 'Esta perda já não se pode cancelar');
+    }
+  }
+
+  /** A perda de outro membro dá 404; a própria, num estado que não deixa, dá 409. */
+  private async refuse(
+    tx: Prisma.TransactionClient,
+    id: string,
+    owner: AuthUser,
+    conflict: string,
+  ): Promise<never> {
+    const row = await tx.lostItemReport.findUnique({
+      where: { id },
+      select: { ownerId: true },
+    });
+    if (row?.ownerId !== owner.id) {
+      throw new NotFoundException(`Lost item report ${id} not found`);
+    }
+    throw new ConflictException(conflict);
   }
 
   /** Um registo, para quem o pode ver: o dono, o vigilante e o administrador. */

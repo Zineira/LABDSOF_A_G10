@@ -83,6 +83,24 @@ describe('MatchingService', () => {
     );
   });
 
+  it('scores the pairs again when the loss is edited (US-07)', async () => {
+    const service = newService();
+    await service.handle(lostEvent());
+    await service.handle(foundEvent());
+
+    const edited = lostEvent({
+      eventId: 'e-lost-2',
+      description: 'carregador branco com autocolante azul',
+    });
+
+    expect(await service.handle(edited)).toMatchObject([
+      { lostReportId: 'lost-1', foundItemId: 'found-1' },
+    ]);
+    expect(await service.handle({ ...edited, eventId: 'e-lost-3' })).toEqual(
+      [],
+    );
+  });
+
   it('leaves out items of another category, building or time', async () => {
     const service = newService();
     await service.handle(lostEvent());

@@ -533,6 +533,57 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Perdas]
+      operationId: updateLostItem
+      summary: Edita uma perda (US-07)
+      description: |
+        Só o dono, e só enquanto a perda está `OPEN`. Substitui os campos do formulário e volta a
+        publicar `LostItemReported`, para a correspondência correr de novo. A perda de outra pessoa
+        dá 404.
+      x-slice: F1
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateLostItem' }
+      responses:
+        '200':
+          description: O registo atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LostItemReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /lost-items/{id}/cancel:
+    post:
+      tags: [Perdas]
+      operationId: cancelLostItem
+      summary: Cancela uma perda (US-07)
+      description: |
+        Só o dono, com a perda `OPEN` ou `POSSIBLE_MATCH` e sem posse aprovada no balcão (409). As
+        sugestões por decidir ou validadas ficam obsoletas. A perda de outra pessoa dá 404.
+      x-slice: F1
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: O registo, já cancelado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LostItemReport' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /me/lost-items:
     get:
       tags: [Perdas]

@@ -33,7 +33,12 @@ export default async function MyLostItemsPage() {
           {reports.map((report) => (
             <li key={report.id} className={`status-${report.status}`}>
               <div className="lost-head">
-                <span className="lost-description">{report.description}</span>
+                <Link
+                  href={`/lost-items/${report.id}`}
+                  className="lost-description"
+                >
+                  {report.description}
+                </Link>
                 <span className="lost-status">
                   {STATUS_LABEL[report.status]}
                 </span>

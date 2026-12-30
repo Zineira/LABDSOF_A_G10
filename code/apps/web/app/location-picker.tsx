@@ -8,17 +8,39 @@ import type { Space } from "@/lib/api";
  * edifício e, se souber, uma ou mais salas. Se o local não estiver na lista (o bar, o
  * parque), escreve-o em "Outro local". Sem catálogo, aceita só o local em texto livre.
  */
-export function LocationPicker({ spaces }: { spaces: Space[] | null }) {
-  const [building, setBuilding] = useState("");
+export function LocationPicker({
+  spaces,
+  initial,
+}: {
+  spaces: Space[] | null;
+  /** Ao editar uma perda (US-07), o local já registado. */
+  initial?: {
+    building: string;
+    rooms: string[];
+    otherLocation: string;
+    registeredOther?: string;
+  };
+}) {
+  const [building, setBuilding] = useState(initial?.building ?? "");
+
+  const registered = initial?.registeredOther && (
+    <input
+      type="hidden"
+      name="registeredOther"
+      value={initial.registeredOther}
+    />
+  );
 
   if (!spaces || spaces.length === 0) {
     return (
       <>
+        {registered}
         <label htmlFor="other-location">Onde o perdeste?</label>
         <input
           id="other-location"
           name="otherLocation"
           maxLength={200}
+          defaultValue={initial?.otherLocation}
           placeholder="Por exemplo: sala B201"
           aria-describedby="location-fallback"
         />
@@ -34,6 +56,7 @@ export function LocationPicker({ spaces }: { spaces: Space[] | null }) {
 
   return (
     <>
+      {registered}
       <label htmlFor="building">Em que edifício o perdeste?</label>
       <select
         id="building"
@@ -56,7 +79,12 @@ export function LocationPicker({ spaces }: { spaces: Space[] | null }) {
           </legend>
           {rooms.map((room) => (
             <label key={room.code} className="room">
-              <input type="checkbox" name="rooms" value={room.code} />
+              <input
+                type="checkbox"
+                name="rooms"
+                value={room.code}
+                defaultChecked={initial?.rooms.includes(room.code)}
+              />
               {room.name}
             </label>
           ))}
@@ -68,6 +96,7 @@ export function LocationPicker({ spaces }: { spaces: Space[] | null }) {
         id="other-location"
         name="otherLocation"
         maxLength={200}
+        defaultValue={initial?.otherLocation}
         placeholder="Por exemplo: bar do Bloco B, parque de estacionamento"
         aria-describedby="other-location-hint"
       />
