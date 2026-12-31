@@ -14,6 +14,7 @@ describe('Audit log (e2e)', () => {
   let prisma: PrismaService;
   const items: string[] = [];
   const confirmations: string[] = [];
+  const lostReports: string[] = [];
 
   const privateMarks = 'Autocolante do Porto na tampa';
 
@@ -61,6 +62,9 @@ describe('Audit log (e2e)', () => {
       where: { id: { in: confirmations } },
     });
     await prisma.foundItem.deleteMany({ where: { id: { in: items } } });
+    await prisma.lostItemReport.deleteMany({
+      where: { id: { in: lostReports } },
+    });
     await app.close();
   });
 
@@ -180,6 +184,36 @@ describe('Audit log (e2e)', () => {
       detail: String(res.body.length),
       foundItemId: null,
     });
+  });
+
+  it('records when the guard or the admin opens a lost report, but not when its owner does', async () => {
+    const report = await request(app.getHttpServer())
+      .post('/lost-items')
+      .set(asUser(app, 'member'))
+      .send({
+        description: 'Portátil cinzento',
+        locations: ['B201'],
+        lostFrom: '2026-12-29T08:00:00.000Z',
+        lostTo: '2026-12-29T10:00:00.000Z',
+      })
+      .expect(201);
+    lostReports.push(report.body.id);
+
+    for (const who of ['member', 'guard', 'admin'] as const) {
+      await request(app.getHttpServer())
+        .get(`/lost-items/${report.body.id}`)
+        .set(asUser(app, who))
+        .expect(200);
+    }
+
+    const rows = await prisma.auditEntry.findMany({
+      where: { targetId: report.body.id },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(rows.map((row) => [row.action, row.actorId])).toEqual([
+      ['LOST_REPORT_VIEWED', TEST_USERS.guard.id],
+      ['LOST_REPORT_VIEWED', TEST_USERS.admin.id],
+    ]);
   });
 
   it('keeps personal data out of the audit (NFR-02)', async () => {

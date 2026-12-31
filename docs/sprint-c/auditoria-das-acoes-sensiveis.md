@@ -12,13 +12,16 @@ Cada ação abaixo deixa uma linha na tabela `cases.audit_log`. A tabela seguint
 | --- | --- | --- | --- |
 | `PRIVATE_DETAILS_VIEWED` | O vigilante ou o administrador abre um objeto (`GET /found-items/:id`) ou um caso no balcão, com ou sem aviso | O objeto | A sugestão, quando o caso vem de um aviso |
 | `INVENTORY_VIEWED` | Alguém consulta o inventário (`GET /found-items`) | — | — (o `detail` guarda o número de objetos mostrados) |
+| `LOST_REPORT_VIEWED` | O vigilante ou o administrador abre uma perda (`GET /lost-items/:id`). O dono a abrir a sua não fica registado | — | A perda |
 | `CLAIM_APPROVED` e `CLAIM_REJECTED` | O vigilante decide a posse no balcão (US-21) | O objeto | A confirmação no balcão |
 | `ITEM_HANDED_OVER` | O vigilante regista a entrega (US-24) | O objeto | A confirmação no balcão |
 | `ABUSE_BLOCKED` | Um pedido é bloqueado pelos limites contra abuso (US-23) | — | — (o `detail` guarda o motivo) |
 
 As decisões e a entrega são gravadas na mesma transação que a mudança de estado, por isso uma decisão nunca fica sem linha na auditoria, e uma linha nunca fica sem a decisão. As consultas são gravadas depois de a resposta estar pronta: se a escrita falhar, o pedido não falha, e o erro vai para os logs. Um pedido recusado (403, 404 ou 409) não deixa linha.
 
-A regra 14 também fala em consultar um registo de perda e em pedir detalhes ao dono. A perda só é vista pelo vigilante dentro do caso, que já fica registado, e o pedido de detalhes ainda não existe. Quando existir, deve usar o mesmo serviço.
+A regra 14 também fala em consultar um registo de perda e em pedir detalhes ao dono. A perda fica registada quando o vigilante ou o administrador a abre, e também quando aparece num caso aberto no balcão. O pedido de detalhes (US-33) ainda não existe, e quando existir deve usar o mesmo serviço.
+
+A fila de sugestões (`GET /match-suggestions`) também mostra a descrição, a categoria, o local e a data das perdas, mas não fica registada. O vigilante abre a fila muitas vezes por dia, e cada abertura mostra dezenas de perdas, por isso cada leitura dava uma linha que não diz nada sobre um caso em concreto. A fila não mostra o nome nem o email do dono (T-20), e o que o vigilante faz a seguir (validar, rejeitar, abrir o caso) já fica registado.
 
 ## O que cada linha guarda
 
@@ -28,7 +31,7 @@ O ator pode ficar vazio. Isto acontece num bloqueio por IP, em que ainda não h�
 
 ## Só se acrescentam linhas
 
-A migração `20261230100000_audit_log` cria dois triggers na base de dados. Um recusa qualquer `UPDATE` ou `DELETE` de uma linha, e o outro recusa o `TRUNCATE` da tabela, com a mensagem «A auditoria só aceita linhas novas (US-03)». A regra fica na base de dados e não no código, por isso também vale para quem se ligue diretamente à base de dados. Para apagar linhas antigas, por exemplo com uma política de retenção, seria preciso uma nova migração que desligue o trigger, e essa mudança fica visível no histórico do repositório.
+A migração `20261230100000_audit_log` cria dois triggers na base de dados. Um recusa qualquer `UPDATE` ou `DELETE` de uma linha, e o outro recusa o `TRUNCATE` da tabela, com a mensagem «A auditoria só aceita linhas novas (US-03)». A regra fica na base de dados e não no código, por isso também vale para quem se ligue diretamente à base de dados. Isto tem uma consequência. O [doc 12](../sprint-a/12-security-and-privacy.md#retention-considerations) prevê apagar a auditoria no fim de um prazo maior do que o dos casos, e a tabela, como está, não o permite. É uma limitação conhecida ([EV-07](limitacoes-e-divida-tecnica.md)). Para a resolver é preciso uma função na base de dados que apague só as linhas mais antigas do que o prazo, com um utilizador próprio, e que corra a partir da tarefa de retenção (US-25). Essa mudança precisa de uma nova migração, e por isso fica visível no histórico do repositório.
 
 ## Consultar a auditoria
 
@@ -45,7 +48,7 @@ O formato da resposta está no contrato, em `code/contracts/openapi/api.yaml` (`
 
 Os testes unitários verificam que o serviço de casos e o balcão chamam a auditoria com a ação certa e, nas decisões, dentro da mesma transação (`cases.service.spec.ts` e `desk-confirmations.service.spec.ts`). O teste de integração `audit.e2e-spec.ts` corre contra a base de dados e verifica o seguinte:
 
-- cada ação fica registada com o ator e o correlation ID;
+- cada ação fica registada com o ator e o correlation ID, incluindo a perda aberta pelo vigilante ou pelo administrador, mas não pelo dono;
 - um pedido que falha não deixa linha;
 - os detalhes privados não entram na tabela;
 - o `UPDATE`, o `DELETE` e o `TRUNCATE` são recusados;

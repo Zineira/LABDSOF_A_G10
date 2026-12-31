@@ -1,7 +1,7 @@
 -- US-03: auditoria das ações sensíveis (F2). Só se acrescentam linhas.
 
 -- CreateEnum
-CREATE TYPE "cases"."AuditAction" AS ENUM ('PRIVATE_DETAILS_VIEWED', 'INVENTORY_VIEWED', 'CLAIM_APPROVED', 'CLAIM_REJECTED', 'ITEM_HANDED_OVER', 'ABUSE_BLOCKED');
+CREATE TYPE "cases"."AuditAction" AS ENUM ('PRIVATE_DETAILS_VIEWED', 'INVENTORY_VIEWED', 'LOST_REPORT_VIEWED', 'CLAIM_APPROVED', 'CLAIM_REJECTED', 'ITEM_HANDED_OVER', 'ABUSE_BLOCKED');
 
 -- CreateTable
 CREATE TABLE "cases"."audit_log" (

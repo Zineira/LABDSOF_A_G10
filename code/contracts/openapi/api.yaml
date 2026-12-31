@@ -496,6 +496,7 @@ components:
       enum:
         - PRIVATE_DETAILS_VIEWED
         - INVENTORY_VIEWED
+        - LOST_REPORT_VIEWED
         - CLAIM_APPROVED
         - CLAIM_REJECTED
         - ITEM_HANDED_OVER
