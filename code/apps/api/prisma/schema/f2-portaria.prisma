@@ -133,6 +133,7 @@ model FoundItemPhoto {
 enum AuditAction {
   PRIVATE_DETAILS_VIEWED // o vigilante abriu um objeto ou um caso com os detalhes privados
   INVENTORY_VIEWED // o vigilante viu o inventário, que também mostra os detalhes privados
+  LOST_REPORT_VIEWED // o vigilante ou o administrador abriu uma perda (GET /lost-items/:id)
   CLAIM_APPROVED // o vigilante aprovou a posse no balcão (US-21)
   CLAIM_REJECTED // o vigilante rejeitou a posse no balcão (US-21)
   ITEM_HANDED_OVER // o objeto foi entregue no balcão (US-24)

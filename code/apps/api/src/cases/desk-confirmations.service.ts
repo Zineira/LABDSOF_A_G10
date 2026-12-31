@@ -4,6 +4,8 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { AbuseBlocks } from '../abuse/abuse-blocks.js';
+import { AbuseLimits } from '../abuse/abuse-limits.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/session-token.js';
 import { createEvent } from '../events/event.js';
@@ -14,6 +16,7 @@ import { LostItemsService } from '../lost-items/lost-items.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ClaimDecided } from './claim-decided.js';
 import { type CaseRef, readDecision } from './desk-decision.js';
+import { lockedUntil } from './desk-lock.js';
 import type { CreateDeskConfirmationDto } from './dto/create-desk-confirmation.dto.js';
 import { LostReportResolver } from './lost-report-resolver.js';
 import { ValidatedSuggestions } from './validated-suggestions.js';
@@ -64,6 +67,8 @@ type Target = {
  *   o controlo de concorrência do objeto deixa passar um, e o índice único parcial da
  *   tabela apanha o que escapar. O outro recebe 409.
  * - A decisão, a mudança do objeto e o `ClaimDecided` gravam-se na mesma transação.
+ * - Depois de várias posses rejeitadas à mesma pessoa, não se decide mais nenhuma
+ *   durante algum tempo (US-23). Só se sabe quem é a pessoa quando há uma perda.
  * - A entrega (US-24) só se regista depois de a posse ser aprovada.
  */
 @Injectable()
@@ -77,6 +82,8 @@ export class DeskConfirmationsService {
     private readonly lostItems: LostItemsService,
     private readonly foundItems: FoundItemsService,
     private readonly lostReports: LostReportResolver,
+    private readonly limits: AbuseLimits,
+    private readonly blocks: AbuseBlocks,
     private readonly audit: AuditService,
   ) {}
 
@@ -86,6 +93,7 @@ export class DeskConfirmationsService {
   ): Promise<DeskConfirmationView> {
     const { caseRef, decision } = readDecision(dto);
     const target = await this.target(caseRef);
+    await this.checkLock(target.lostReportId);
 
     let confirmation: DeskConfirmation;
     try {
@@ -266,6 +274,39 @@ export class DeskConfirmationsService {
       : null;
   }
 
+  /**
+   * Recusa a decisão se o dono da perda estiver bloqueado por posses rejeitadas (US-23,
+   * T-01). Conta as rejeições de todas as perdas dessa pessoa.
+   */
+  private async checkLock(lostReportId: string | null): Promise<void> {
+    const { deskRejections: limit, deskLockHours: hours } = this.limits;
+    if (!lostReportId || limit === 0 || hours === 0) return;
+    const owner = await this.lostItems.reportsOfOwner(lostReportId);
+    if (!owner) return;
+
+    const now = new Date();
+    const rejections = await this.prisma.deskConfirmation.findMany({
+      where: {
+        lostReportId: { in: owner.reportIds },
+        status: 'REJECTED',
+        // A janela e o bloqueio duram o mesmo: antes disto, nenhuma conta.
+        createdAt: { gt: new Date(now.getTime() - 2 * hours * 60 * 60_000) },
+      },
+      select: { createdAt: true },
+    });
+    const until = lockedUntil(
+      rejections.map((row) => row.createdAt),
+      { limit, hours },
+      now,
+    );
+    if (until) {
+      this.blocks.record('desk_rejections', owner.ownerId);
+      throw new ConflictException(
+        `Esta pessoa tem ${limit} ou mais posses rejeitadas em ${hours} horas. Só se volta a decidir a partir de ${LISBON.format(until)}.`,
+      );
+    }
+  }
+
   private async target(caseRef: CaseRef): Promise<Target> {
     if (!caseRef.withoutNotice) {
       const suggestion = await this.suggestions.findByCaseCode(
@@ -294,6 +335,13 @@ export class DeskConfirmationsService {
     };
   }
 }
+
+/** A hora do balcão, para a mensagem ao vigilante. */
+const LISBON = new Intl.DateTimeFormat('pt-PT', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+  timeZone: 'Europe/Lisbon',
+});
 
 function toView(row: DeskConfirmation): DeskConfirmationView {
   return {

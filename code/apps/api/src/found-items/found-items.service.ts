@@ -11,6 +11,7 @@ import { OutboxService } from '../events/outbox.service.js';
 import { type FoundItemStatus, Prisma } from '../generated/prisma/client.js';
 import { getCorrelationId } from '../logging/correlation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ANONYMIZED } from '../privacy/anonymized.js';
 import { generateCustodyCode } from './custody-code.js';
 import { CreateFoundItemDto } from './dto/create-found-item.dto.js';
 import type { ListFoundItemsDto } from './dto/list-found-items.dto.js';
@@ -262,6 +263,78 @@ export class FoundItemsService {
       select: { version: true },
     });
     return { version };
+  }
+
+  /**
+   * Os objetos em custódia registados antes de `before` (US-25), exceto os de `except`,
+   * em que o dono já foi avisado.
+   */
+  unclaimedSince(
+    before: Date,
+    except: string[],
+  ): Promise<{ id: string; version: number; categoryId: string }[]> {
+    return this.prisma.foundItem.findMany({
+      where: {
+        status: 'IN_CUSTODY',
+        createdAt: { lt: before },
+        id: { notIn: except },
+      },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, version: true, categoryId: true },
+    });
+  }
+
+  /**
+   * Fim do prazo de um objeto que ninguém reclamou (US-25, regra 15): fica para doação ou
+   * descarte e perde os detalhes privados, que só serviam para confirmar a posse. Lança
+   * 409 se o objeto mudou entretanto.
+   */
+  async dispose(
+    tx: Prisma.TransactionClient,
+    item: { id: string; version: number },
+    to: 'DONATED' | 'DISCARDED',
+  ): Promise<void> {
+    await this.changeStatus(tx, item.id, {
+      from: ['IN_CUSTODY'],
+      to,
+      version: item.version,
+    });
+    await tx.foundItem.update({
+      where: { id: item.id },
+      data: {
+        privateMarks: null,
+        privateContents: null,
+        privateSerialNumber: null,
+      },
+    });
+  }
+
+  /**
+   * Anonimiza os objetos que saíram da custódia antes de `before` (US-25): saem os textos,
+   * os detalhes privados e quem o entregou. Ficam a categoria, o estado e as datas, para
+   * as estatísticas. Devolve os IDs.
+   */
+  async anonymizeClosed(
+    tx: Prisma.TransactionClient,
+    before: Date,
+  ): Promise<string[]> {
+    const rows = await tx.foundItem.updateManyAndReturn({
+      where: {
+        status: { in: ['HANDED_OVER', 'DONATED', 'DISCARDED'] },
+        updatedAt: { lt: before },
+        description: { not: ANONYMIZED },
+      },
+      data: {
+        description: ANONYMIZED,
+        location: null,
+        privateMarks: null,
+        privateContents: null,
+        privateSerialNumber: null,
+        handedInById: null,
+      },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
   }
 
   private async requireReference(categoryId: string, custodyPointId: string) {

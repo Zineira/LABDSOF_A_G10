@@ -5,6 +5,7 @@ import type {
 } from '../cases/validated-suggestions.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ANONYMIZED } from '../privacy/anonymized.js';
 
 /**
  * As sugestões validadas da F4 para o balcão (F3, balcao.md): o módulo dos casos usa
@@ -78,5 +79,86 @@ export class SuggestionsForDesk implements ValidatedSuggestions {
       },
       data: { status: 'OBSOLETE' },
     });
+  }
+
+  /** Os objetos com o dono avisado depois de `since`, que ainda o esperam (US-25). */
+  async itemsNoticedSince(since: Date): Promise<string[]> {
+    const rows = await this.prisma.matchSuggestion.findMany({
+      where: { status: 'VALIDATED', decidedAt: { gte: since } },
+      select: { foundItemId: true },
+    });
+    return rows.map((row) => row.foundItemId);
+  }
+
+  /** As perdas com uma sugestão validada, que têm um objeto à espera no balcão (US-25). */
+  async reportsWaiting(tx: Prisma.TransactionClient): Promise<string[]> {
+    const rows = await tx.matchSuggestion.findMany({
+      where: { status: 'VALIDATED' },
+      select: { lostReportId: true },
+    });
+    return rows.map((row) => row.lostReportId);
+  }
+
+  /**
+   * O objeto saiu da custódia sem ser entregue (US-25): as sugestões dele ficam obsoletas.
+   * Devolve os códigos dos casos que estavam validados.
+   */
+  async closeForItem(
+    tx: Prisma.TransactionClient,
+    foundItemId: string,
+  ): Promise<string[]> {
+    const rows = await tx.matchSuggestion.updateManyAndReturn({
+      where: { foundItemId, status: { in: ['PROPOSED', 'VALIDATED'] } },
+      data: { status: 'OBSOLETE' },
+      select: { caseCode: true },
+    });
+    return rows.flatMap((row) => row.caseCode ?? []);
+  }
+
+  /** As perdas expiraram (US-25): as sugestões delas ficam obsoletas. */
+  async closeForReports(
+    tx: Prisma.TransactionClient,
+    reportIds: string[],
+  ): Promise<void> {
+    if (reportIds.length === 0) return;
+    await tx.matchSuggestion.updateMany({
+      where: {
+        lostReportId: { in: reportIds },
+        status: { in: ['PROPOSED', 'VALIDATED'] },
+      },
+      data: { status: 'OBSOLETE' },
+    });
+  }
+
+  /**
+   * Anonimiza as sugestões de perdas ou objetos já anonimizados (US-25): a explicação e o
+   * motivo citam as descrições. Ficam a pontuação, a origem e o estado, para se saber
+   * quantas se aceitaram. Devolve os IDs.
+   */
+  async anonymize(
+    tx: Prisma.TransactionClient,
+    { reportIds, itemIds }: { reportIds: string[]; itemIds: string[] },
+  ): Promise<string[]> {
+    if (reportIds.length + itemIds.length === 0) return [];
+    const ofCase = {
+      OR: [
+        { lostReportId: { in: reportIds } },
+        { foundItemId: { in: itemIds } },
+      ],
+    };
+    await tx.matchSuggestion.updateMany({
+      where: { ...ofCase, status: { in: ['PROPOSED', 'VALIDATED'] } },
+      data: { status: 'OBSOLETE' },
+    });
+    await tx.matchSuggestion.updateMany({
+      where: { ...ofCase, rejectionReason: { not: null } },
+      data: { rejectionReason: ANONYMIZED },
+    });
+    const rows = await tx.matchSuggestion.updateManyAndReturn({
+      where: ofCase,
+      data: { explanation: ANONYMIZED, caseCode: null },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
   }
 }
