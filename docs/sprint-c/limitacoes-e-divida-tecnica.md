@@ -21,6 +21,7 @@ Uma limitação é algo que o produto não faz, por decisão ou por falta de tem
 | A IA só compara texto: não vê as fotos (US-08.2) | Um objeto mal descrito pelo vigilante pode não gerar sugestão | As fotos ajudam o vigilante a reconhecer o objeto no balcão |
 | As fotos só aceitam JPEG e PNG | Uma foto em HEIC ou WebP é recusada, com uma mensagem a dizê-lo | No telemóvel, o campo abre a câmara, que normalmente grava em JPEG |
 | A auditoria mostra as 200 linhas mais recentes que cumprem os filtros, sem páginas nem exportação (US-03) | Para ver mais linhas, o administrador tem de estreitar os filtros (datas, ação, objeto) | Os filtros cobrem as investigações previstas: um objeto, um vigilante ou um intervalo de datas |
+| A auditoria não se pode apagar, nem no fim do prazo que o doc 12 prevê para ela (US-03) | Para quem usa, nada muda: as linhas só têm ids, sem dados pessoais. Mas ficam guardadas para sempre, contra o doc 12 | Uma função na base de dados que apague só as linhas mais antigas do que o prazo, chamada pela tarefa de retenção (US-25), com uma migração nova ([auditoria](auditoria-das-acoes-sensiveis.md#só-se-acrescentam-linhas)) |
 | Ainda não é possível pedir mais detalhes ao dono (US-33, #100) | Se a descrição da perda não chegar, o vigilante tem de esperar que a pessoa venha ao balcão | O aviso diz à pessoa para trazer o código do caso, e as perguntas fazem-se no balcão |
 
 ## Dívida técnica
@@ -32,12 +33,11 @@ A dívida técnica é o que ficou mais simples do que devia no código, e que te
 | «Sair» não invalida o token na api, e a api arranca em produção com o `AUTH_SECRET` do `.env.example` | O login simulado guardou só um token assinado, sem lista de tokens revogados | Um token copiado serve até expirar (8 h). Com o segredo do exemplo, qualquer pessoa assina um token de vigilante | 3 pontos | #256 |
 | A api liga-se à base de dados com o utilizador administrador do PostgreSQL | O mesmo utilizador corre as migrações e a aplicação ([ADR-004](../adr/ADR-004-base-de-dados.md)) | Um erro ou um ataque à api pode ler o schema do worker ou apagar tabelas | 2 pontos: um utilizador para migrar e outro para a aplicação, como o `matching_worker` (EN-14) | A criar |
 | O contrato ainda marca como `planned` operações que já existem (`POST` e `GET /found-items`, `GET /drop-off-points`, `POST /auth/mock-login`, as notificações), e não tem `GET /found-items/{id}`, `GET /categories`, `GET /auth/me` nem as preferências de notificação | As fatias implementaram as rotas antes de atualizar o contrato (EN-07) | O teste de contrato não as verifica, por isso uma mudança na resposta pode partir a web sem o CI falhar | 2 pontos | A criar |
-| O aviso de outra pessoa dá 403 em vez de 404 | O serviço das notificações não segue a regra das perdas | Revela que o aviso existe, embora os IDs sejam difíceis de adivinhar | 1 ponto | #257 |
+| O aviso de outra pessoa dá 403 em vez de 404 | O serviço das notificações não segue a regra das perdas | Revela que o aviso existe, embora os IDs sejam difíceis de adivinhar | 1 ponto | #257 (corrigido pelo #302, em review) |
 | O modelo `FoundItemReport`, do walking skeleton, continua na base de dados | Fica até a US-09 passar a criar um objeto por confirmar | Duas formas de guardar um objeto encontrado; quem lê o esquema pode usar a errada | 2 pontos, com a US-09 | #39 |
 | A web não tem testes unitários nem testes no browser | A DoD só pede testes à api e ao worker ([07-plano-de-testes.md](../sprint-b/07-plano-de-testes.md)) | Um erro numa página ou numa server action só se vê à mão | 5 pontos | #246, #251 |
 | A cobertura de testes é medida no CI mas não bloqueia o merge | Ficou por decidir na retrospetiva (plano de testes, ponto em aberto 1) | A cobertura pode descer sem ninguém reparar | 1 ponto | A criar |
 | Os alertas médios e baixos do Dependabot passam no CI | O CI só falha com vulnerabilidades altas ou críticas | Uma vulnerabilidade média fica sem prazo para ser corrigida | Contínuo: a regra está proposta no plano de testes (ponto em aberto 4) | A criar |
-| Com a retenção (US-25, #299) e as fotos (US-08.2, #126), o fim do prazo tem de apagar também as fotos | Os dois PRs foram feitos ao mesmo tempo | Um objeto doado ou descartado ficaria com as fotos, contra o doc 12 | 1 ponto, no PR que entrar em segundo | #55, #126 |
 
 ## O que não corre no ambiente de avaliação
 
@@ -45,7 +45,7 @@ O ambiente de avaliação é um computador com o Docker Compose, sem os sistemas
 
 | O quê | Porquê | O que corre no lugar |
 | --- | --- | --- |
-| SSO do ISEP | Não há acesso ao sistema de autenticação do ISEP | Login simulado com quatro utilizadores de teste, um por papel ([ADR-007](../adr/ADR-007-autenticacao.md)) |
+| SSO do ISEP | Não há acesso ao sistema de autenticação do ISEP | Login simulado com quatro utilizadores de teste: dois membros, um vigilante e um administrador ([ADR-007](../adr/ADR-007-autenticacao.md)) |
 | Catálogo de espaços do ISEP | Não há acesso à API real | O `spaces-sim`, com um ficheiro de salas ([ADR-006](../adr/ADR-006-integracao-externa.md)) |
 | Envio de emails | Não há um fornecedor de email contratado | O Mailpit, que mostra os emails em `localhost:8025` |
 | O modelo de linguagem, num computador com menos de 8 GB de memória ou sem rede no primeiro arranque | O `ollama-pull` descarrega o modelo (cerca de 2 GB), e o modelo precisa de memória livre | O modo degradado: perguntas fixas no assistente e correspondência só por regras ([13-app-sem-ia.md](../sprint-b/13-app-sem-ia.md)) |
@@ -59,7 +59,7 @@ A revisão de segurança do Sprint C é a EV-05 (#75), que atualiza o [doc 12](.
 | Ameaça | O que falta | Onde se acompanha |
 | --- | --- | --- |
 | T-11: sessão roubada ou login simulado fora da demo | Invalidar o token ao sair e recusar um segredo fraco em produção | #256 |
-| T-07: um membro acede a dados de outra pessoa | O aviso de outra pessoa ainda dá 403, o que revela que existe | #257 |
+| T-07: um membro acede a dados de outra pessoa | O aviso de outra pessoa ainda dá 403, o que revela que existe. O #302, em review, corrige-o | #257 |
 | T-09: abuso interno por um vigilante | A auditoria regista quem viu o quê (US-03), mas ninguém é avisado: o administrador só descobre se consultar | Indicadores do serviço (US-27, #57) |
-| T-10 e T-19: pedidos em massa e sondagem pelo assistente | Os limites por pessoa e por IP estão no PR da US-23 (#298), ainda aberto | #53 |
+| T-10 e T-19: pedidos em massa e sondagem pelo assistente | Os limites por pessoa e por IP entraram com a US-23 (#298) | #53 |
 | T-13: dados pessoais em backups | Os backups não são cifrados e ficam na mesma máquina ([12-backup-e-reposicao-da-bd.md](../sprint-b/12-backup-e-reposicao-da-bd.md)) | EV-05 (#75) |
