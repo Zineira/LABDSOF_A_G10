@@ -8,6 +8,8 @@ Este documento descreve as fotos dos objetos em custódia da US-08.2 (#126): com
 
 Depois de registar um objeto, o vigilante fica na página do objeto, onde vê o código de custódia para a etiqueta. Nessa página há uma secção «Fotos», onde pode juntar uma foto de cada vez, até cinco. No telemóvel, o campo abre a câmara traseira. As fotos aparecem também no caso do balcão, ao lado dos detalhes privados, para o vigilante reconhecer o objeto na prateleira. Depois da entrega, da doação ou do descarte, já não se juntam fotos.
 
+As fotos são apagadas com os detalhes privados, nos prazos da retenção (US-25): quando o objeto fica para doação ou descarte por ninguém o ter reclamado, e quando o caso fechado é anonimizado. Servem só para reconhecer o objeto no balcão, por isso não ficam para as estatísticas.
+
 ## Regras
 
 A api aplica as seguintes regras a cada foto:
@@ -32,7 +34,7 @@ Os três estão no contrato (`FoundItemPhoto`) e na tabela de permissões.
 
 ## Testes
 
-O teste unitário `photo-image.spec.ts` verifica o reconhecimento do tipo, a remoção dos metadados, a orientação e o perfil de cor que ficam, e o corte depois do fim da imagem. A limpeza também foi experimentada com fotos JPEG reais, normais e progressivas, com orientação, GPS e perfil de cor: os píxeis ficaram iguais, a orientação e o perfil ficaram, e o GPS, o modelo da câmara e o vídeo saíram. O teste de integração `found-item-photos.e2e-spec.ts` corre contra a base de dados e verifica o seguinte:
+O teste `retention.e2e-spec.ts` verifica que as fotos saem nos dois prazos e que as de um objeto recente ficam. O teste unitário `photo-image.spec.ts` verifica o reconhecimento do tipo, a remoção dos metadados, a orientação e o perfil de cor que ficam, e o corte depois do fim da imagem. A limpeza também foi experimentada com fotos JPEG reais, normais e progressivas, com orientação, GPS e perfil de cor: os píxeis ficaram iguais, a orientação e o perfil ficaram, e o GPS, o modelo da câmara e o vídeo saíram. O teste de integração `found-item-photos.e2e-spec.ts` corre contra a base de dados e verifica o seguinte:
 
 - uma ou mais fotos ficam guardadas e listadas;
 - a imagem volta com o tipo certo, sem cache, e fica na auditoria;
