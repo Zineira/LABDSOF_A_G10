@@ -17,6 +17,8 @@ export default defineConfig({
       LIMIT_CHAT_CONCURRENT: '0',
       LIMIT_OPEN_LOST_REPORTS: '0',
       LIMIT_DESK_REJECTIONS: '0',
+      // A tarefa de retenção não corre sozinha: o retention.e2e-spec.ts chama-a.
+      RETENTION_INTERVAL_HOURS: '0',
     },
     reporters: reportersFor('integration'),
     coverage,

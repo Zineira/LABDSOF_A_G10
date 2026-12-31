@@ -173,7 +173,7 @@ Princípios:
 ## Retention considerations
 
 - **Cada dado tem um prazo, um evento que o inicia e uma ação no fim:** apagar ou anonimizar.
-- **Os prazos são parâmetros que o administrador configura**, e não valores fixos no código. A tarefa de retenção aplica-os automaticamente (US-25).
+- **Os prazos são parâmetros**, e não valores fixos no código. A [tarefa de retenção](#tarefa-de-retenção) aplica-os automaticamente (US-25). Por agora mudam-se por variável de ambiente; não há uma página para o administrador.
 - **O objeto e os dados têm prazos diferentes.** O destino do objeto não reclamado (doação ou descarte) segue o prazo legal ou o regulamento aplicável; o regulamento da FCTUC serve de referência [R5]. Os dados do caso seguem a tabela abaixo.
 - **A eliminação chega às cópias:** backups e dead-letter queue expiram por rotação. O texto enviado ao modelo não é guardado, porque o modelo é local (ADR-001).
 - **O que é agregado mantém-se** (indicadores, avaliação da IA), porque não tem dados pessoais.
@@ -181,7 +181,7 @@ Princípios:
 | Dado | Início do prazo | No fim do prazo |
 |---|---|---|
 | Conversa com o assistente | Criação do registo de perda | Não é guardada  |
-| Registo de perda sem correspondência | Criação | Passa a "Expirado" e é apagado |
+| Registo de perda sem correspondência | Criação | Passa a "Expirado" e, depois do prazo dos casos fechados, os dados pessoais são anonimizados (US-25) |
 | Registo de perda resolvido ou cancelado | Fecho do caso | Os dados pessoais são anonimizados (US-25) |
 | Objeto encontrado não reclamado | Registo na portaria | Fica marcado para doação ou descarte (US-25); as fotos e os detalhes privados são apagados |
 | Confirmação no balcão e registo da entrega | Entrega | Anonimizados, depois do tempo necessário para resolver disputas |
@@ -189,6 +189,38 @@ Princípios:
 | Auditoria | Registo | Apagada. O prazo deve ser maior do que o dos casos, para permitir investigar abusos  |
 | Logs, backups e dead-letter queue | Criação | Apagados por rotação |
 | Texto enviado ao LLM | Pedido | Não é guardado: o modelo é local (ADR-001) |
+
+### Tarefa de retenção
+
+Corre na api ao arrancar e a cada 6 horas, porque o servidor da demo se desliga à noite (US-25). Pode repetir-se: o que já foi tratado não volta a ser.
+
+| Prazo | Valor por omissão | O que acontece no fim | Variável |
+|---|---|---|---|
+| Objeto em custódia sem ser reclamado | 180 dias desde o registo | Fica para doação, ou para descarte se for uma chave ou um cartão, e perde os detalhes privados | `RETENTION_UNCLAIMED_ITEM_DAYS`, `RETENTION_DISCARD_CATEGORIES` |
+| Espera pelo dono já avisado | 30 dias desde a validação | Até lá, o objeto não sai da custódia | `RETENTION_NOTICE_GRACE_DAYS` |
+| Perda por resolver, sem objeto à espera no balcão | 180 dias desde o registo | Passa a «Expirado» | `RETENTION_OPEN_REPORT_DAYS` |
+| Caso fechado | 90 dias desde a última alteração | É anonimizado | `RETENTION_CLOSED_CASE_DAYS` |
+
+Os valores são uma proposta da equipa: 180 dias aproximam-se do «até ao fim do semestre» do Bloco B (C1). Com `0`, o prazo fica desligado, e um valor inválido impede a api de arrancar. `RETENTION_INTERVAL_HOURS` muda de quanto em quanto tempo a tarefa corre.
+
+**O que a anonimização tira e o que fica:**
+
+| Dado | Sai | Fica |
+|---|---|---|
+| Registo de perda | Dono, descrição, detalhes, locais escritos à mão, código do caso | Estado, datas e códigos de espaço (`B201`) |
+| Objeto encontrado | Descrição, local, detalhes privados, quem o entregou | Categoria, estado, datas, código de custódia |
+| Sugestão | Explicação, motivo da rejeição, código do caso | Pontuação, origem e estado |
+| Aviso ao dono | Tudo: é apagado | — |
+| Confirmação no balcão | Motivo da rejeição, código do caso | Decisão, datas e o vigilante que decidiu |
+
+**O que ainda não cobre:**
+
+- **A cópia do worker e os eventos do outbox.** Guardam a descrição do objeto e da perda, já sem emails, telefones nem IBAN e sem o ID do dono, mas não têm prazo.
+- **O vigilante que decidiu** fica na confirmação, até a auditoria existir (US-03).
+- **Um objeto «Em confirmação» que não chegou a ser entregue** não tem prazo.
+- **Cartão de Cidadão.** Tem de ser encaminhado de imediato pelo vigilante; a tarefa não o distingue dos outros cartões.
+
+**Baixar um prazo apaga dados na passagem seguinte**, e só um [backup](../sprint-b/12-backup-e-reposicao-da-bd.md) os recupera.
 
 
 

@@ -9,6 +9,10 @@ import type { SuggestionValidated } from './suggestion-validated.js';
 
 export const MATCH_FOUND = 'MATCH_FOUND';
 
+/** A chave do aviso de uma sugestão: um só por sugestão, mesmo que o evento se repita. */
+export const matchDedupKey = (suggestionId: string) =>
+  `${MATCH_FOUND}:${suggestionId}`;
+
 /**
  * Avisa por email quem perdeu um objeto, depois de o vigilante validar a sugestão (US-17).
  *
@@ -55,7 +59,7 @@ export class MatchNotificationsService implements OnModuleInit {
       return;
     }
 
-    const dedupKey = `${MATCH_FOUND}:${event.suggestionId}`;
+    const dedupKey = matchDedupKey(event.suggestionId);
     await this.prisma.notification.createMany({
       data: [
         {

@@ -13,6 +13,7 @@ import { createEvent } from '../events/event.js';
 import { OutboxService } from '../events/outbox.service.js';
 import type { LostReportStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ANONYMIZED } from '../privacy/anonymized.js';
 import { redactPersonalData } from '../privacy/personal-data.js';
 import { CreateLostItemDto } from './dto/create-lost-item.dto.js';
 import type { SuggestionValidated } from '../notifications/suggestion-validated.js';
@@ -125,6 +126,8 @@ export const MY_REPORTS_LIMIT = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Uma sala do catálogo (B201). Só o edifício (B) ou texto livre não são. */
 const ROOM_CODE = /^[A-Z]\d{3}$/;
+/** Um código do catálogo: o edifício (B), uma sala (B201) ou um espaço (H-PORTARIA). */
+const SPACE_CODE = /^[A-Z](\d{3}|-[A-Z]+)?$/;
 
 /**
  * Exato só com uma sala do catálogo. A api decide, para quem a chama diretamente não
@@ -408,6 +411,87 @@ export class LostItemsService {
       select: { id: true, name: true, email: true },
     });
     return owner && { ...owner, description: report.description };
+  }
+
+  /**
+   * O objeto destas correspondências já não está em custódia (US-25): a perda volta a
+   * «Aberto», sem o código do caso, para o dono não ir ao balcão à procura dele.
+   */
+  async reopenCases(
+    tx: Prisma.TransactionClient,
+    caseCodes: string[],
+  ): Promise<void> {
+    if (caseCodes.length === 0) return;
+    await tx.lostItemReport.updateMany({
+      where: { caseCode: { in: caseCodes }, status: 'POSSIBLE_MATCH' },
+      data: {
+        status: 'OPEN',
+        caseCode: null,
+        dropOffPointName: null,
+        dropOffPointHours: null,
+      },
+    });
+  }
+
+  /**
+   * As perdas por resolver registadas antes de `before` expiram (US-25), exceto as de
+   * `waiting`, que têm um objeto à espera no balcão. Também expira uma «Possível
+   * correspondência» cujo objeto foi entregue a outra pessoa. Devolve os IDs.
+   */
+  async expireOpen(
+    tx: Prisma.TransactionClient,
+    before: Date,
+    waiting: string[],
+  ): Promise<string[]> {
+    const rows = await tx.lostItemReport.updateManyAndReturn({
+      where: {
+        status: { in: ['OPEN', 'POSSIBLE_MATCH'] },
+        createdAt: { lt: before },
+        id: { notIn: waiting },
+      },
+      data: { status: 'EXPIRED' },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  /**
+   * Anonimiza as perdas fechadas antes de `before` (US-25): saem o dono e tudo o que a
+   * pessoa escreveu. Ficam o estado, as datas e os códigos de espaço, para as
+   * estatísticas (a mesma regra da US-04). Devolve os IDs.
+   */
+  async anonymizeClosed(
+    tx: Prisma.TransactionClient,
+    before: Date,
+  ): Promise<string[]> {
+    const rows = await tx.lostItemReport.updateManyAndReturn({
+      where: {
+        status: { in: ['RESOLVED', 'CANCELLED', 'EXPIRED'] },
+        updatedAt: { lt: before },
+        description: { not: ANONYMIZED },
+      },
+      data: {
+        ownerId: null,
+        description: ANONYMIZED,
+        details: null,
+        location: null,
+        timeDescription: null,
+        caseCode: null,
+        dropOffPointName: null,
+        dropOffPointHours: null,
+      },
+      select: { id: true, locations: true },
+    });
+    // Os locais podem ser texto livre (US-30): dessas perdas ficam só os códigos.
+    for (const { id, locations } of rows) {
+      const codes = locations.filter((location) => SPACE_CODE.test(location));
+      if (codes.length === locations.length) continue;
+      await tx.lostItemReport.update({
+        where: { id },
+        data: { locations: codes },
+      });
+    }
+    return rows.map((row) => row.id);
   }
 
   /**
