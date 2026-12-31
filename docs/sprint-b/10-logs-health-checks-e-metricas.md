@@ -82,6 +82,9 @@ A api e o worker expõem `GET /metrics` no formato do Prometheus. Em produção 
 |---|---|---|---|---|
 | `http_requests_total` | Counter | `method`, `route`, `status` | api, worker | Pedidos e taxa de erros 5xx (NFR-06) |
 | `http_request_duration_seconds` | Histogram | `method`, `route`, `status` | api, worker | Latência p95: ≤ 0,5 s nos endpoints síncronos e ≤ 5 s no assistente (NFR-04) |
+| `abuse_blocks_total` | Counter | `reason` | api | Pedidos recusados pelos limites contra abuso, por limite (US-23) |
+| `retention_records_total` | Counter | `action` | api | Registos tratados pela tarefa de retenção, por ação (US-25) |
+| `retention_last_success_timestamp_seconds` | Gauge | — | api | Quando a tarefa de retenção acabou sem erros pela última vez. Fica a 0 até à primeira passagem |
 | `llm_requests_total` | Counter | `outcome`: `success`, `error` ou `timeout` | worker | Chamadas ao modelo e falhas |
 | `llm_request_duration_seconds` | Histogram | `outcome` | worker | Tempo das chamadas ao modelo |
 | `llm_available` | Gauge | — | worker | 1 se o modelo está pronto, 0 se não está (NFR-06) |

@@ -271,7 +271,7 @@ No skeleton, um objeto encontrado também pode ser registado pelo assistente. No
 
 **Retenção**
 
-15. Os prazos são parâmetros configurados pelo administrador. No fim, o objeto passa a `DONATED` ou `DISCARDED` e os dados pessoais são anonimizados (US-25, [12](12-security-and-privacy.md#retention-considerations)). Hoje, o Bloco B guarda os objetos até ao fim do semestre (C1).
+15. Os prazos são parâmetros, configurados por variável de ambiente. No fim, o objeto passa a `DONATED` ou `DISCARDED` e os dados pessoais são anonimizados (US-25, [12](12-security-and-privacy.md#retention-considerations)). Hoje, o Bloco B guarda os objetos até ao fim do semestre (C1).
 
 **Participação**
 
@@ -283,7 +283,7 @@ Os estados seguem o [backlog](09-product-backlog.md#abstração-do-produto), ali
 
 | Entidade | Estados | Transições | Quem as faz |
 |---|---|---|---|
-| `LostReport` | `OPEN` (Aberto), `POSSIBLE_MATCH` (Possível correspondência), `RESOLVED`, `CANCELLED`, `EXPIRED` | `OPEN → POSSIBLE_MATCH` quando o vigilante valida a sugestão e o dono é avisado (até lá o dono vê «Aberto») · `POSSIBLE_MATCH → OPEN` se a posse for rejeitada · `POSSIBLE_MATCH → RESOLVED` na entrega · `OPEN → RESOLVED` numa entrega sem aviso ligada a este registo (US-24) · `→ CANCELLED` pelo dono · `→ EXPIRED` sem atividade | Sistema, vigilante, dono |
+| `LostReport` | `OPEN` (Aberto), `POSSIBLE_MATCH` (Possível correspondência), `RESOLVED`, `CANCELLED`, `EXPIRED` | `OPEN → POSSIBLE_MATCH` quando o vigilante valida a sugestão e o dono é avisado (até lá o dono vê «Aberto») · `POSSIBLE_MATCH → OPEN` se a posse for rejeitada, ou se o objeto sair da custódia no fim da retenção · `POSSIBLE_MATCH → RESOLVED` na entrega · `OPEN → RESOLVED` numa entrega sem aviso ligada a este registo (US-24) · `→ CANCELLED` pelo dono · `OPEN/POSSIBLE_MATCH → EXPIRED` no fim do prazo, se não houver um objeto à espera no balcão (US-25) | Sistema, vigilante, dono |
 | `FoundItem` | `PENDING_CONFIRMATION`, `IN_CUSTODY` (Em custódia), `IN_CONFIRMATION` (Em confirmação), `HANDED_OVER` (Entregue), `DONATED`, `DISCARDED` | `PENDING_CONFIRMATION → IN_CUSTODY` quando o vigilante recebe · `IN_CUSTODY → IN_CONFIRMATION` quando o vigilante aprova a posse no balcão (abrir o caso só lê; rejeitar deixa-o em custódia, [balcão](../sprint-b/06-balcao-confirmar-posse-e-entregar.md)) · `IN_CONFIRMATION → HANDED_OVER` na entrega · `IN_CUSTODY → DONATED/DISCARDED` no fim da retenção | Vigilante, sistema |
 | `MatchSuggestion` | `PROPOSED`, `CONFIRMED` (Confirmada no balcão), `REJECTED`, `OBSOLETE` | `PROPOSED → REJECTED` pelo vigilante ("não corresponde") · `PROPOSED` validada pelo vigilante gera o código do caso e o aviso, e fica com `validatedBy` e `validatedAt` · `PROPOSED → CONFIRMED` na entrega ([balcão](../sprint-b/06-balcao-confirmar-posse-e-entregar.md)) · `→ OBSOLETE` quando a perda ou o objeto deixa de estar ativo | Vigilante, sistema |
 | `DeskConfirmation` | `APPROVED`, `REJECTED`, `HANDED_OVER` | `APPROVED → HANDED_OVER` na entrega | Vigilante |

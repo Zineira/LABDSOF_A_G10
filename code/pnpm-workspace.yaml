@@ -23,3 +23,6 @@ overrides:
   'mysql2@<3.25.0': ^3.25.0
   'semver@>=6.0.0 <6.3.2': ^6.3.2
   'semver@>=7.0.0 <7.8.6': ^7.8.6
+  # O js-yaml vem do @eslint/eslintrc, só para o lint (GHSA-2xrw-5p2q-h55j, 2026-12-30).
+  # Tirar quando o @eslint/eslintrc pedir >=4.3.3.
+  'js-yaml@>=4.0.0 <4.3.3': ^4.3.3
