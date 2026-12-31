@@ -286,7 +286,7 @@ export class FoundItemsService {
 
   /**
    * Fim do prazo de um objeto que ninguém reclamou (US-25, regra 15): fica para doação ou
-   * descarte e perde os detalhes privados, que só serviam para confirmar a posse. Lança
+   * descarte e perde os detalhes privados e as fotos, que só serviam para confirmar a posse. Lança
    * 409 se o objeto mudou entretanto.
    */
   async dispose(
@@ -307,11 +307,13 @@ export class FoundItemsService {
         privateSerialNumber: null,
       },
     });
+    // As fotos também só serviam para o balcão (US-08.2, doc 12).
+    await tx.foundItemPhoto.deleteMany({ where: { foundItemId: item.id } });
   }
 
   /**
    * Anonimiza os objetos que saíram da custódia antes de `before` (US-25): saem os textos,
-   * os detalhes privados e quem o entregou. Ficam a categoria, o estado e as datas, para
+   * os detalhes privados, as fotos e quem o entregou. Ficam a categoria, o estado e as datas, para
    * as estatísticas. Devolve os IDs.
    */
   async anonymizeClosed(
@@ -334,7 +336,10 @@ export class FoundItemsService {
       },
       select: { id: true },
     });
-    return rows.map((row) => row.id);
+    const ids = rows.map((row) => row.id);
+    // As fotos saem com os detalhes privados (US-08.2, doc 12).
+    await tx.foundItemPhoto.deleteMany({ where: { foundItemId: { in: ids } } });
+    return ids;
   }
 
   private async requireReference(categoryId: string, custodyPointId: string) {

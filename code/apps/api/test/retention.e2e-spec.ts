@@ -13,6 +13,7 @@ import type { MatchSuggested } from '../src/suggestions/match-suggested.js';
 import { SuggestionsService } from '../src/suggestions/suggestions.service.js';
 import { asUser, TEST_USERS } from './support/auth.js';
 import { newCaseCode } from './support/case-code.js';
+import { jpeg } from './support/photos.js';
 
 // Os prazos de retenção (US-25) contra a base de dados, com os valores por omissão. Cada
 // teste cria linhas com datas antigas; as dos outros testes são de hoje e não expiram.
@@ -119,6 +120,18 @@ describe('Retention (e2e)', () => {
     prisma.lostItemReport.findUniqueOrThrow({ where: { id } });
   const suggestionOf = (id: string) =>
     prisma.matchSuggestion.findUniqueOrThrow({ where: { id } });
+  const addPhoto = (foundItemId: string) =>
+    prisma.foundItemPhoto.create({
+      data: {
+        foundItemId,
+        contentType: 'image/jpeg',
+        data: new Uint8Array(jpeg()),
+        size: jpeg().length,
+        addedById: TEST_USERS.guard.id,
+      },
+    });
+  const photosOf = (foundItemId: string) =>
+    prisma.foundItemPhoto.count({ where: { foundItemId } });
 
   it('marks unclaimed items for donation or discard, without the private details', async () => {
     const coat = await newItem({ createdAt: daysAgo(181) });
@@ -143,6 +156,23 @@ describe('Retention (e2e)', () => {
       status: 'IN_CUSTODY',
       privateMarks: 'Etiqueta com o nome Marta',
     });
+  });
+
+  it('deletes the photos with the private details, when the period ends or the case is closed (US-08.2)', async () => {
+    const unclaimed = await newItem({ createdAt: daysAgo(181) });
+    const closed = await newItem({
+      createdAt: daysAgo(120),
+      status: 'HANDED_OVER',
+      updatedAt: daysAgo(91),
+    });
+    const recent = await newItem({ createdAt: daysAgo(179) });
+    for (const id of [unclaimed, closed, recent]) await addPhoto(id);
+
+    await retention.run();
+
+    expect(await photosOf(unclaimed)).toBe(0);
+    expect(await photosOf(closed)).toBe(0);
+    expect(await photosOf(recent)).toBe(1);
   });
 
   it('waits for an owner who was told recently, and gives up on an old notice', async () => {

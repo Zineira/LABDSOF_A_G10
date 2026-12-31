@@ -474,6 +474,16 @@ components:
       properties:
         userId: { type: string }
         role: { enum: [MEMBER, GUARD, ADMIN] }
+    FoundItemPhoto:
+      description: Uma foto de um objeto, sem a imagem (US-08.2). A imagem vem de `GET /found-items/{id}/photos/{photoId}`.
+      type: object
+      required: [id, contentType, size, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        contentType: { enum: [image/jpeg, image/png] }
+        size: { type: integer, description: Bytes, já sem os metadados EXIF }
+        createdAt: { type: string, format: date-time }
+      additionalProperties: false
     AuditEntry:
       description: Uma linha da auditoria (US-03). Só ids, a ação e o ator, nunca os detalhes privados nem dados pessoais (NFR-02).
       type: object
@@ -765,6 +775,82 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/FoundItem' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /found-items/{id}/photos:
+    post:
+      tags: [Objetos encontrados]
+      operationId: addFoundItemPhoto
+      summary: Junta uma foto ao objeto (US-08.2)
+      description: JPEG ou PNG (pelo conteúdo), até 5 MB, até 5 fotos por objeto. Os metadados EXIF saem antes de guardar. Não publica nenhum evento, por isso a foto nunca chega ao worker nem ao modelo.
+      x-slice: F2
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary }
+      responses:
+        '201':
+          description: A foto guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FoundItemPhoto' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413':
+          description: A foto passa dos 5 MB
+    get:
+      tags: [Objetos encontrados]
+      operationId: listFoundItemPhotos
+      summary: As fotos do objeto, das mais antigas para as mais recentes (US-08.2)
+      x-slice: F2
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: As fotos, sem a imagem
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FoundItemPhoto' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /found-items/{id}/photos/{photoId}:
+    get:
+      tags: [Objetos encontrados]
+      operationId: getFoundItemPhoto
+      summary: A imagem de uma foto (US-08.2)
+      description: Com `Cache-Control private, no-store`. Fica na auditoria como `PRIVATE_DETAILS_VIEWED` (US-03).
+      x-slice: F2
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: photoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: A imagem
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /match-suggestions:
     get:
       tags: [Correspondência]

@@ -1,7 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { registerFoundItem } from "@/lib/api";
+import { addFoundItemPhoto, registerFoundItem } from "@/lib/api";
 
 export type FoundItemFormState = { error?: string };
 
@@ -48,4 +49,28 @@ export async function registerItem(
     return { error: "Não foi possível registar o objeto. Tenta novamente." };
   }
   redirect(`/portaria/objetos/${id}`);
+}
+
+export type PhotoFormState = { error?: string };
+
+/** Junta uma foto ao objeto (US-08.2) e volta a mostrar a página com ela. */
+export async function addPhoto(
+  foundItemId: string,
+  _prev: PhotoFormState,
+  formData: FormData,
+): Promise<PhotoFormState> {
+  const photo = formData.get("photo");
+  if (!(photo instanceof File) || photo.size === 0) {
+    return { error: "Escolhe uma foto." };
+  }
+  try {
+    const result = await addFoundItemPhoto(foundItemId, photo);
+    if ("error" in result) {
+      return { error: result.error };
+    }
+  } catch {
+    return { error: "Não foi possível juntar a foto. Tenta novamente." };
+  }
+  revalidatePath(`/portaria/objetos/${foundItemId}`);
+  return {};
 }

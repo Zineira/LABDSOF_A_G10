@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
-import type { DeskApproval, DeskCase, DeskLostReport, Option } from "@/lib/api";
+import type {
+  DeskApproval,
+  DeskCase,
+  DeskLostReport,
+  FoundItemPhoto,
+  Option,
+} from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/found-item-status";
+import { PhotoGallery } from "../objetos/photo-gallery";
 import { DecisionForm } from "./decision-form";
 import { HandoverForm } from "./handover-form";
 import { IDENTITY_LABELS } from "./identity-checks";
@@ -68,10 +75,13 @@ export function DeskMessage({ children }: { children: ReactNode }) {
 export function CaseView({
   deskCase,
   categories,
+  photos,
   decided,
 }: {
   deskCase: DeskCase;
   categories: Option[];
+  /** As fotos do objeto (US-08.2), para o vigilante o reconhecer na prateleira. */
+  photos: FoundItemPhoto[];
   /** A decisão acabada de registar, para a mostrar no topo. */
   decided?: DecisionResult;
 }) {
@@ -202,6 +212,7 @@ export function CaseView({
                 <dd>{foundItem.dropOffPoint.name}</dd>
               </div>
             </dl>
+            <PhotoGallery foundItemId={foundItem.id} photos={photos} />
           </div>
         </section>
       </div>

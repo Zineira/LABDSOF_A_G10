@@ -13,6 +13,7 @@ Cada decisão de arquitetura ou tecnologia importante fica registada num ficheir
 | [ADR-007](ADR-007-autenticacao.md) | Login simulado preparado para o SSO do ISEP | Aceite (implementado no Sprint B, US-01) | 2026-10-31 |
 | [ADR-008](ADR-008-deployment-e-ci-cd.md) | Docker Compose e GitHub Actions | Aceite (implementado no Sprint B: CI EN-02, deploy contínuo EN-03) | 2026-10-31 |
 | [ADR-009](ADR-009-sem-catalogo-e-confirmacao-no-balcao.md) | Membros sem acesso a objetos encontrados e confirmação no balcão (FB-01) | Aceite | 2026-10-31 |
+| [ADR-010](ADR-010-fotos-na-base-de-dados.md) | Fotos dos objetos guardadas na base de dados (US-08.2) | Proposto | 2026-12-31 |
 
 ## Decisões a registar no Sprint A
 

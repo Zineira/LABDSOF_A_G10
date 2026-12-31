@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Não dizer nas respostas que software corre no servidor (#255).
   poweredByHeader: false,
+  // Uma foto de telemóvel passa de 1 MB, o limite das server actions. A api aceita
+  // até 5 MB por foto (US-08.2); a folga é para o resto do formulário.
+  experimental: {
+    serverActions: { bodySizeLimit: "6mb" },
+  },
 };
 
 export default nextConfig;

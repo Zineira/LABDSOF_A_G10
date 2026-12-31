@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCategories, getFoundItem } from "@/lib/api";
+import { getCategories, getFoundItem, listFoundItemPhotos } from "@/lib/api";
 import { sessionUser } from "@/lib/session";
+import { PhotoGallery } from "../photo-gallery";
+import { PhotoForm } from "./photo-form";
+
+// Os mesmos limites da api (US-08.2).
+const MAX_PHOTOS = 5;
+const OPEN = ["PENDING_CONFIRMATION", "IN_CUSTODY", "IN_CONFIRMATION"];
 
 const dateTime = (value: string) =>
   new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
@@ -10,10 +16,11 @@ export default async function FoundItemPage({
   params,
 }: PageProps<"/portaria/objetos/[id]">) {
   const { id } = await params;
-  const [item, categories, user] = await Promise.all([
+  const [item, categories, user, photos] = await Promise.all([
     getFoundItem(id),
     getCategories(),
     sessionUser(),
+    listFoundItemPhotos(id),
   ]);
   if (!item) {
     notFound();
@@ -74,6 +81,14 @@ export default async function FoundItemPage({
           <dd>{dateTime(item.createdAt)}</dd>
         </div>
       </dl>
+      <section className="photo-section" aria-labelledby="photos-title">
+        <h2 id="photos-title">Fotos</h2>
+        <PhotoGallery foundItemId={item.id} photos={photos} />
+        {/* Só enquanto o objeto está na portaria; a api também o recusa (409). */}
+        {OPEN.includes(item.status) && photos.length < MAX_PHOTOS && (
+          <PhotoForm foundItemId={item.id} />
+        )}
+      </section>
       <div className="actions">
         <Link href="/portaria/objetos/novo" className="button">
           Registar outro objeto
