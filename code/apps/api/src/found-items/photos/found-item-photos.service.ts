@@ -69,6 +69,9 @@ export class FoundItemPhotosService {
     }
 
     return this.prisma.$transaction(async (tx) => {
+      // Bloqueia o objeto até ao fim da transação: dois envios ao mesmo tempo contam as
+      // fotos um de cada vez, e não passam os dois do limite.
+      await tx.$queryRaw`SELECT id FROM "cases"."found_items" WHERE id = ${foundItemId}::uuid FOR UPDATE`;
       const item = await tx.foundItem.findUnique({
         where: { id: foundItemId },
         select: { status: true, _count: { select: { photos: true } } },

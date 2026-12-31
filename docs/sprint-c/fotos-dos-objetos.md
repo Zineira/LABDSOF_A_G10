@@ -13,8 +13,9 @@ Depois de registar um objeto, o vigilante fica na página do objeto, onde vê o 
 A api aplica as seguintes regras a cada foto:
 
 - só aceita JPEG e PNG, reconhecidos pelos primeiros bytes do ficheiro, e não pelo nome nem pelo tipo que o browser envia;
-- recusa ficheiros com mais de 5 MB (413) e mais de cinco fotos por objeto (409);
-- tira os metadados antes de guardar, como a localização GPS, a data e o modelo da câmara, sem mudar a imagem;
+- recusa ficheiros com mais de 5 MB (413) e mais de cinco fotos por objeto (409). O objeto fica bloqueado enquanto se conta, por isso dois envios ao mesmo tempo não passam do limite;
+- tira os metadados antes de guardar, como a localização GPS, a data e o modelo da câmara, sem mudar a imagem. Ficam só a orientação, para a foto tirada ao alto não aparecer deitada, e o perfil de cor;
+- guarda a foto só até ao fim da imagem principal: o que vier a seguir, como o vídeo de uma «foto com movimento», não é guardado;
 - serve a imagem só ao vigilante e ao administrador, sem cache no browser, e regista cada visualização na auditoria como `PRIVATE_DETAILS_VIEWED`.
 
 Juntar uma foto não publica nenhum evento, por isso a foto nunca chega ao worker nem ao modelo de linguagem. O browser também nunca fala com a api: a web pede a imagem com a sessão do vigilante, em `/api/fotos/…`, e devolve só a imagem.
@@ -31,13 +32,13 @@ Os três estão no contrato (`FoundItemPhoto`) e na tabela de permissões.
 
 ## Testes
 
-O teste unitário `photo-image.spec.ts` verifica o reconhecimento do tipo e a remoção dos metadados. O teste de integração `found-item-photos.e2e-spec.ts` corre contra a base de dados e verifica o seguinte:
+O teste unitário `photo-image.spec.ts` verifica o reconhecimento do tipo, a remoção dos metadados, a orientação e o perfil de cor que ficam, e o corte depois do fim da imagem. A limpeza também foi experimentada com fotos JPEG reais, normais e progressivas, com orientação, GPS e perfil de cor: os píxeis ficaram iguais, a orientação e o perfil ficaram, e o GPS, o modelo da câmara e o vídeo saíram. O teste de integração `found-item-photos.e2e-spec.ts` corre contra a base de dados e verifica o seguinte:
 
 - uma ou mais fotos ficam guardadas e listadas;
 - a imagem volta com o tipo certo, sem cache, e fica na auditoria;
 - o EXIF sai antes de guardar;
 - o membro recebe sempre 403;
 - não se publica nenhum evento;
-- os ficheiros que não são JPEG nem PNG, os grandes demais, a sexta foto e as fotos de objetos já entregues são recusados.
+- os ficheiros que não são JPEG nem PNG, os grandes demais, a sexta foto (também com envios ao mesmo tempo) e as fotos de objetos já entregues são recusados.
 
 As imagens dos testes são geradas no próprio teste (`test/support/photos.ts`), para não haver ficheiros binários no repositório.

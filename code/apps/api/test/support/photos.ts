@@ -3,8 +3,19 @@ import { deflateSync } from 'node:zlib';
 // Imagens pequenas e válidas para os testes das fotos (US-08.2), feitas aqui para não
 // haver ficheiros binários no repositório.
 
-/** Um JPEG mínimo (1×1), com um segmento EXIF quando se pede. */
-export function jpeg(options: { exif?: string } = {}): Buffer {
+/**
+ * Um JPEG mínimo (1×1). Pode levar um segmento EXIF com texto (`exif`) ou com a
+ * orientação e uma posição GPS (`orientation`), um perfil de cor (`icc`) e bytes
+ * depois do fim da imagem (`trailer`), como o vídeo de uma «foto com movimento».
+ */
+export function jpeg(
+  options: {
+    exif?: string;
+    orientation?: number;
+    icc?: boolean;
+    trailer?: string;
+  } = {},
+): Buffer {
   const segment = (marker: number, body: Buffer) => {
     const head = Buffer.from([0xff, marker, 0, 0]);
     head.writeUInt16BE(body.length + 2, 2);
@@ -17,6 +28,27 @@ export function jpeg(options: { exif?: string } = {}): Buffer {
   const exif = options.exif
     ? [segment(0xe1, Buffer.from(`Exif\0\0${options.exif}`, 'latin1'))]
     : [];
+  if (options.orientation) {
+    // TIFF little-endian com uma entrada (Orientation) e um texto de GPS a seguir.
+    const tiff = Buffer.alloc(26);
+    tiff.write('II', 0, 'latin1');
+    tiff.writeUInt16LE(42, 2);
+    tiff.writeUInt32LE(8, 4);
+    tiff.writeUInt16LE(1, 8);
+    tiff.writeUInt16LE(0x0112, 10);
+    tiff.writeUInt16LE(3, 12);
+    tiff.writeUInt32LE(1, 14);
+    tiff.writeUInt16LE(options.orientation, 18);
+    const body = Buffer.concat([
+      Buffer.from('Exif\0\0', 'latin1'),
+      tiff,
+      Buffer.from('GPS 41.1780 -8.6080', 'latin1'),
+    ]);
+    exif.push(segment(0xe1, body));
+  }
+  const icc = options.icc
+    ? [segment(0xe2, Buffer.from('ICC_PROFILE\0\x01\x01perfil', 'latin1'))]
+    : [];
   // Tabela de quantização, frame, tabela de Huffman e dados da imagem, de um JPEG 1×1.
   const image = Buffer.from(
     'ffdb004300080606070605080707070909080a0c140d0c0b0b0c1912130f141d1a1f1e1d1a1c1c20242e2720222c231c1c2837292c30313434341f27393d38323c2e333432' +
@@ -25,7 +57,17 @@ export function jpeg(options: { exif?: string } = {}): Buffer {
       'ffda0008010100003f00d2cf20ffd9',
     'hex',
   );
-  return Buffer.concat([Buffer.from([0xff, 0xd8]), jfif, ...exif, image]);
+  const trailer = options.trailer
+    ? [Buffer.from(options.trailer, 'latin1')]
+    : [];
+  return Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    jfif,
+    ...icc,
+    ...exif,
+    image,
+    ...trailer,
+  ]);
 }
 
 /** Um PNG mínimo (1×1, cinzento), com um bloco de texto quando se pede. */

@@ -194,6 +194,24 @@ describe('Found item photos (e2e)', () => {
     await upload(id, jpeg()).expect(409);
   });
 
+  it(`does not go past ${MAX_PHOTOS_PER_ITEM} photos when two are sent at the same time`, async () => {
+    const id = await newItem();
+    for (let n = 0; n < MAX_PHOTOS_PER_ITEM - 1; n++) {
+      await upload(id, jpeg()).expect(201);
+    }
+
+    const results = await Promise.all([
+      upload(id, jpeg()),
+      upload(id, jpeg()),
+      upload(id, jpeg()),
+    ]);
+
+    expect(results.map((res) => res.status).sort()).toEqual([201, 409, 409]);
+    expect(
+      await prisma.foundItemPhoto.count({ where: { foundItemId: id } }),
+    ).toBe(MAX_PHOTOS_PER_ITEM);
+  });
+
   it('refuses photos for an item that is no longer at the desk', async () => {
     const id = await newItem();
     await prisma.foundItem.update({
