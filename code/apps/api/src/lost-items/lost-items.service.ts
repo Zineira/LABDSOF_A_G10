@@ -17,6 +17,7 @@ import { ANONYMIZED } from '../privacy/anonymized.js';
 import { redactPersonalData } from '../privacy/personal-data.js';
 import { CreateLostItemDto } from './dto/create-lost-item.dto.js';
 import type { SuggestionValidated } from '../notifications/suggestion-validated.js';
+import type { LostItemErased } from './lost-item-erased.js';
 import type { LostItemReported } from './lost-item-reported.js';
 
 const ROW = {
@@ -460,16 +461,72 @@ export class LostItemsService {
    * pessoa escreveu. Ficam o estado, as datas e os códigos de espaço, para as
    * estatísticas (a mesma regra da US-04). Devolve os IDs.
    */
-  async anonymizeClosed(
+  anonymizeClosed(
     tx: Prisma.TransactionClient,
     before: Date,
   ): Promise<string[]> {
+    return this.anonymize(tx, {
+      status: { in: ['RESOLVED', 'CANCELLED', 'EXPIRED'] },
+      updatedAt: { lt: before },
+      description: { not: ANONYMIZED },
+    });
+  }
+
+  /** Todas as perdas do dono, com tudo o que escreveu, para as exportar (US-04). */
+  async exportMine(owner: AuthUser): Promise<LostItemView[]> {
+    const rows = await this.prisma.lostItemReport.findMany({
+      where: { ownerId: owner.id },
+      orderBy: { createdAt: 'desc' },
+      select: ROW,
+    });
+    return rows.map(toView);
+  }
+
+  /** Os IDs das perdas do dono, dentro da transação de quem as vai apagar (US-04). */
+  async idsOf(
+    tx: Prisma.TransactionClient,
+    owner: AuthUser,
+  ): Promise<string[]> {
+    const rows = await tx.lostItemReport.findMany({
+      where: { ownerId: owner.id },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  /**
+   * O dono apaga os seus dados (US-04): as perdas por resolver são canceladas e todas
+   * perdem o dono e o texto, pela mesma regra do fim do prazo (US-25). Pede ao worker que
+   * apague a cópia e tira do outbox os eventos com a descrição. Devolve os IDs.
+   */
+  async erase(
+    tx: Prisma.TransactionClient,
+    owner: AuthUser,
+    ids: string[],
+  ): Promise<string[]> {
+    const mine = { id: { in: ids }, ownerId: owner.id };
+    await tx.lostItemReport.updateMany({
+      where: { ...mine, status: { in: ['OPEN', 'POSSIBLE_MATCH'] } },
+      data: { status: 'CANCELLED' },
+    });
+    const erased = await this.anonymize(tx, mine);
+    await this.outbox.forgetReports(tx, erased);
+    for (const lostReportId of erased) {
+      await this.outbox.add(
+        tx,
+        createEvent<LostItemErased>({ type: 'LostItemErased', lostReportId }),
+      );
+    }
+    return erased;
+  }
+
+  /** Tira o dono e tudo o que a pessoa escreveu. Devolve os IDs. */
+  private async anonymize(
+    tx: Prisma.TransactionClient,
+    where: Prisma.LostItemReportWhereInput,
+  ): Promise<string[]> {
     const rows = await tx.lostItemReport.updateManyAndReturn({
-      where: {
-        status: { in: ['RESOLVED', 'CANCELLED', 'EXPIRED'] },
-        updatedAt: { lt: before },
-        description: { not: ANONYMIZED },
-      },
+      where,
       data: {
         ownerId: null,
         description: ANONYMIZED,

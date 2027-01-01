@@ -29,6 +29,9 @@ export interface ProjectionStore {
   ): Promise<ProjectionEntry | null>;
   /** Apaga os candidatos de uma perda, para voltarem a ser pontuados. */
   forgetCandidates(lostReportId: string): Promise<void>;
+  /** Apaga a cópia de uma perda e os seus pares, e não a volta a aceitar (US-04). */
+  eraseReport(lostReportId: string): Promise<void>;
+  wasErased(lostReportId: string): Promise<boolean>;
   listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]>;
   /** Os candidatos que ainda não existem, sem os gravar. */
   filterNew(candidates: Candidate[]): Promise<Candidate[]>;
@@ -82,6 +85,7 @@ export class InMemoryProjectionStore implements ProjectionStore {
   private readonly processed = new Set<string>();
   private readonly entries = new Map<string, ProjectionEntry>();
   private readonly candidates = new Set<string>();
+  private readonly erased = new Set<string>();
 
   async hasProcessed(eventId: string): Promise<boolean> {
     return this.processed.has(eventId);
@@ -106,6 +110,16 @@ export class InMemoryProjectionStore implements ProjectionStore {
     for (const key of this.candidates) {
       if (key.startsWith(`${lostReportId}:`)) this.candidates.delete(key);
     }
+  }
+
+  async eraseReport(lostReportId: string): Promise<void> {
+    this.erased.add(lostReportId);
+    this.entries.delete(`lost:${lostReportId}`);
+    await this.forgetCandidates(lostReportId);
+  }
+
+  async wasErased(lostReportId: string): Promise<boolean> {
+    return this.erased.has(lostReportId);
   }
 
   async listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]> {

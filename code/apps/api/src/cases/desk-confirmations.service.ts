@@ -13,6 +13,7 @@ import { FoundItemsService } from '../found-items/found-items.service.js';
 import { type DeskConfirmation, Prisma } from '../generated/prisma/client.js';
 import { LostItemsService } from '../lost-items/lost-items.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ANONYMIZED } from '../privacy/anonymized.js';
 import type { ClaimDecided } from './claim-decided.js';
 import { type CaseRef, readDecision } from './desk-decision.js';
 import { lockedUntil } from './desk-lock.js';
@@ -232,6 +233,37 @@ export class DeskConfirmationsService {
       where: { lostReportId, status: 'APPROVED' },
     });
     return count > 0;
+  }
+
+  /** Destas perdas, as que têm a posse aprovada e o objeto por entregar (US-04). */
+  async awaitingHandover(
+    lostReportIds: string[],
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<string[]> {
+    const rows = await tx.deskConfirmation.findMany({
+      where: { lostReportId: { in: lostReportIds }, status: 'APPROVED' },
+      select: { lostReportId: true },
+    });
+    return rows.flatMap((row) => row.lostReportId ?? []);
+  }
+
+  /**
+   * O dono apagou estas perdas (US-04): sai o código do caso e o motivo da rejeição, que
+   * pode falar da pessoa. A decisão, as datas e o vigilante ficam.
+   */
+  async forgetReports(
+    tx: Prisma.TransactionClient,
+    lostReportIds: string[],
+  ): Promise<void> {
+    const ofReports = { lostReportId: { in: lostReportIds } };
+    await tx.deskConfirmation.updateMany({
+      where: ofReports,
+      data: { caseCode: null },
+    });
+    await tx.deskConfirmation.updateMany({
+      where: { ...ofReports, rejectionReason: { not: null } },
+      data: { rejectionReason: ANONYMIZED },
+    });
   }
 
   /** A posse aprovada do objeto, à espera da entrega, ou `null` se não houver (US-24). */

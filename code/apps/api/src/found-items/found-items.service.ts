@@ -265,6 +265,24 @@ export class FoundItemsService {
     return { version };
   }
 
+  /** Quantos objetos este membro entregou e ficaram ligados a ele (US-04). */
+  countHandedInBy(userId: string): Promise<number> {
+    return this.prisma.foundItem.count({ where: { handedInById: userId } });
+  }
+
+  /**
+   * Os objetos que este membro entregou deixam de estar ligados a ele (US-04). Em SQL para
+   * não mexer no `updated_at`: é dele que se conta o prazo de retenção (US-25).
+   */
+  async forgetHandedInBy(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<void> {
+    await tx.$executeRaw`
+      UPDATE cases.found_items SET handed_in_by_id = NULL
+      WHERE handed_in_by_id = ${userId}::uuid`;
+  }
+
   /**
    * Os objetos em custódia registados antes de `before` (US-25), exceto os de `except`,
    * em que o dono já foi avisado.

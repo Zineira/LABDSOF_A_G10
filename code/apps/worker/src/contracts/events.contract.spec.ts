@@ -5,6 +5,7 @@ import addFormats from 'ajv-formats';
 import { createEvent, type DomainEvent } from '../events/event.js';
 import type {
   FoundItemRegistered,
+  LostItemErased,
   LostItemReported,
 } from '../matching/events.js';
 import { RULES_VERSION, type Score } from '../matching/scoring.js';
@@ -53,6 +54,12 @@ describe('event contracts in the worker', () => {
       expect(typeof event.approximateLocation).toBe('boolean');
       expect(Date.parse(event.lostBetween.from)).not.toBeNaN();
       expect(Date.parse(event.lostBetween.to)).not.toBeNaN();
+    }
+  });
+
+  it('the LostItemErased examples only say which loss to erase (US-04)', () => {
+    for (const event of examplesOf<LostItemErased>('LostItemErased')) {
+      expect(event.lostReportId).toEqual(expect.any(String));
     }
   });
 

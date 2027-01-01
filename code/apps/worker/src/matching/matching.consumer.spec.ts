@@ -3,6 +3,7 @@ import { createEvent, type DomainEvent } from '../events/event.js';
 import { EventPublisher, InMemoryEventBus } from '../events/event-bus.js';
 import type {
   FoundItemRegistered,
+  LostItemErased,
   LostItemReported,
   MatchSuggested,
 } from './events.js';
@@ -128,6 +129,35 @@ describe('MatchingConsumer (US-12.1, US-12.2)', () => {
     await redeliver(bus, event);
 
     expect(suggestions(bus)).toHaveLength(1);
+  });
+
+  it('forgets an erased loss, even if its report is delivered again (US-04)', async () => {
+    const { bus } = setup();
+    const event = lost();
+    await bus.publish(
+      createEvent<LostItemErased & DomainEvent>({
+        type: 'LostItemErased',
+        lostReportId: 'lost-1',
+      }),
+    );
+    await bus.publish(event);
+    await bus.publish(found());
+
+    expect(suggestions(bus)).toEqual([]);
+  });
+
+  it('stops suggesting a loss that was already known when it is erased (US-04)', async () => {
+    const { bus } = setup();
+    await bus.publish(lost());
+    await bus.publish(
+      createEvent<LostItemErased & DomainEvent>({
+        type: 'LostItemErased',
+        lostReportId: 'lost-1',
+      }),
+    );
+    await bus.publish(found());
+
+    expect(suggestions(bus)).toEqual([]);
   });
 
   it('suggests the pair again when the broker failed the first time', async () => {

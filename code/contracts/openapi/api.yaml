@@ -137,6 +137,47 @@ components:
           minLength: 1
           maxLength: 500
       additionalProperties: false
+    MyData:
+      description: O que o sistema guarda sobre a pessoa (US-04).
+      type: object
+      required: [account, lostReports, awaitingHandover, notifications, notificationPreferences, handedInItems]
+      properties:
+        account:
+          type: object
+          required: [name, email]
+          properties:
+            name: { type: string }
+            email: { type: string }
+          additionalProperties: false
+        lostReports:
+          type: array
+          items: { $ref: '#/components/schemas/LostItemReport' }
+        awaitingHandover:
+          description: Os IDs das perdas com a posse aprovada e o objeto por entregar. Só se apagam depois da entrega.
+          type: array
+          items: { type: string, format: uuid }
+        notifications:
+          type: array
+          items: { $ref: '#/components/schemas/Notification' }
+        notificationPreferences:
+          description: Se quer os avisos também por email (US-19).
+          type: object
+          required: [email]
+          properties:
+            email: { type: boolean }
+          additionalProperties: false
+        handedInItems:
+          description: Quantos objetos entregou. Só o número, porque os membros não veem objetos encontrados (FB-01).
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ErasedData:
+      type: object
+      required: [erasedReports, keptReports]
+      properties:
+        erasedReports: { type: integer, minimum: 0 }
+        keptReports: { type: integer, minimum: 0 }
+      additionalProperties: false
     LostItemReport:
       description: Um registo de perda, como o dono o vê. Só o dono, o vigilante e o administrador o leem.
       type: object
@@ -602,6 +643,42 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/MyLostReport' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/data:
+    get:
+      tags: [Perdas]
+      operationId: exportMyData
+      summary: O que o sistema guarda sobre o próprio (US-04)
+      x-slice: F1
+      x-status: implemented
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Os dados do próprio, para ver ou descarregar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Perdas]
+      operationId: eraseMyData
+      summary: Apagar os dados do próprio (US-04)
+      description: >-
+        Cancela as perdas por resolver e tira de todas o dono e o texto; ficam o estado, as
+        datas e os códigos de espaço. Apaga os avisos e a preferência de notificação, e
+        desliga da pessoa os objetos que entregou. Uma perda com a posse aprovada no balcão
+        fica até à entrega. A conta não é apagada.
+      x-slice: F1
+      x-status: implemented
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Quantas perdas se apagaram e quantas ficaram, à espera da entrega
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErasedData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /spaces:
     get:
       tags: [Perdas]

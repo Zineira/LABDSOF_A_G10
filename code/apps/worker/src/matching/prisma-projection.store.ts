@@ -71,6 +71,27 @@ export class PrismaProjectionStore implements ProjectionStore {
     await this.prisma.candidate.deleteMany({ where: { lostReportId } });
   }
 
+  /**
+   * O ID da perda fica em `processed_events`, como o de um evento já tratado: assim, um
+   * `LostItemReported` atrasado (numa repetição do broker) não volta a criar a cópia.
+   */
+  async eraseReport(lostReportId: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.processedEvent.createMany({
+        data: [{ eventId: lostReportId }],
+        skipDuplicates: true,
+      }),
+      this.prisma.projectionEntry.deleteMany({
+        where: { side: 'lost', id: lostReportId },
+      }),
+      this.prisma.candidate.deleteMany({ where: { lostReportId } }),
+    ]);
+  }
+
+  wasErased(lostReportId: string): Promise<boolean> {
+    return this.hasProcessed(lostReportId);
+  }
+
   async listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]> {
     const rows = await this.prisma.projectionEntry.findMany({
       where: { side },

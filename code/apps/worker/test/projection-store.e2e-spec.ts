@@ -65,7 +65,7 @@ describe('Projection in the matching schema (e2e, EN-14)', () => {
       where: { id: { in: [lostReportId, foundItemId] } },
     });
     await prisma.processedEvent.deleteMany({
-      where: { eventId: { in: eventIds } },
+      where: { eventId: { in: [...eventIds, lostReportId] } },
     });
     await Promise.all(clients.map((client) => client.$disconnect()));
   });
@@ -102,6 +102,19 @@ describe('Projection in the matching schema (e2e, EN-14)', () => {
       { lostReportId, foundItemId },
     ]);
     expect(await freshWorker().service.handle(repeated)).toEqual([]);
+  });
+
+  it('erases the copy of a loss and does not take it back (US-04)', async () => {
+    const { prisma, service } = freshWorker();
+    await service.erase(lostReportId);
+
+    const late = { ...lost, eventId: randomUUID() };
+    expect(await freshWorker().service.handle(late)).toEqual([]);
+
+    expect(
+      await prisma.projectionEntry.count({ where: { id: lostReportId } }),
+    ).toBe(0);
+    expect(await prisma.candidate.count({ where: { lostReportId } })).toBe(0);
   });
 
   it('only reaches the matching schema, never the api tables in cases', async () => {

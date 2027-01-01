@@ -1,6 +1,6 @@
 # Contratos
 
-**Estado:** Aceite · **Responsável:** Lourenço Mendes (EN-07) · **Última revisão:** 2026-12-03
+**Estado:** Aceite · **Responsável:** Lourenço Mendes (EN-07) · **Última revisão:** 2026-12-30
 
 Os contratos entre as fatias e entre a api e o worker (EN-07, #66). Cada fatia constrói contra eles desde o primeiro dia, com stubs das outras, sem esperar que o resto esteja feito.
 
@@ -24,6 +24,7 @@ Para ver o contrato com outro aspeto, abre o ficheiro no [Swagger Editor](https:
 | Evento | Quem publica | Quem consome |
 |---|---|---|
 | `LostItemReported` | api · F1 | worker · F4 (correspondência) |
+| `LostItemErased` | api · F1 | worker · F4 (apaga a cópia da perda, US-04) |
 | `FoundItemRegistered` | api · F2 | worker · F4 (correspondência) |
 | `MatchSuggested` | worker · F4 | api · F4 (fila do vigilante) |
 | `SuggestionValidated` | api · F4 | api · F5 (aviso por email) |

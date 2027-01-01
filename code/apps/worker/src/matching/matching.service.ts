@@ -50,6 +50,10 @@ export class MatchingService {
 
     const entry = toEntry(event);
     if (entry.side === 'lost') {
+      if (await this.store.wasErased(entry.id)) {
+        this.logger.log(`Perda ${entry.id} ignorada: o dono apagou-a`);
+        return [];
+      }
       const previous = await this.store.find('lost', entry.id);
       // Perda editada (US-07): os pares já pontuados, mesmo os que ficaram abaixo do
       // limiar, voltam a ser avaliados. A api não repete a sugestão.
@@ -89,5 +93,11 @@ export class MatchingService {
     await this.store.addCandidates(fresh);
     await this.store.markProcessed(event.eventId);
     return scored;
+  }
+
+  /** O dono apagou os seus dados (US-04). Repetir não faz mal: não há nada para apagar. */
+  async erase(lostReportId: string): Promise<void> {
+    await this.store.eraseReport(lostReportId);
+    this.logger.log(`Cópia da perda ${lostReportId} apagada`);
   }
 }
