@@ -58,8 +58,11 @@ components:
             lostTo: { type: string, format: date-time }
           additionalProperties: false
         usedAi:
-          description: O modelo foi usado nesta mensagem. Falso no modo degradado (perguntas fixas).
+          description: O modelo foi usado nesta mensagem. Falso no modo degradado (perguntas fixas) e quando as regras chegam.
           type: boolean
+        aiFailed:
+          description: Só quando se tentou usar o modelo e ele não respondeu, ou ainda está a carregar (#223).
+          const: true
       additionalProperties: false
     Error:
       type: object
@@ -78,8 +81,11 @@ components:
       properties:
         status: { enum: [ok] }
         llm:
-          description: Sem o modelo, o worker continua com perguntas fixas e regras (modo degradado).
-          enum: [up, down]
+          description: |
+            `up` só com o modelo na memória; `cold` se está descarregado mas fora da memória, e a
+            resposta seguinte demora. Sem o modelo (`down`), o worker continua com perguntas
+            fixas e regras (modo degradado).
+          enum: [up, cold, down]
         model: { type: string }
 paths:
   /chat:

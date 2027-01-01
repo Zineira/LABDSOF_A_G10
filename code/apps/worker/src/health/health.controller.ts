@@ -5,10 +5,14 @@ import { OllamaService } from '../ollama/ollama.service.js';
 export class HealthController {
   constructor(private readonly ollama: OllamaService) {}
 
-  // Sem o modelo, o worker continua a responder com perguntas fixas (modo degradado).
+  // Sempre 200: sem o modelo, o worker responde com perguntas fixas (modo degradado). O
+  // `llm` só passa a `up` com o modelo na memória (#223).
   @Get()
   async check() {
-    const ready = await this.ollama.isReady();
-    return { status: 'ok', llm: ready ? 'up' : 'down', model: this.ollama.model };
+    return {
+      status: 'ok',
+      llm: await this.ollama.status(),
+      model: this.ollama.model,
+    };
   }
 }

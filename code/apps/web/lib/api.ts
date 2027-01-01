@@ -106,6 +106,8 @@ export type ChatReply = {
   reply: string;
   draft: ChatDraft;
   usedAi: boolean;
+  /** Tentou-se usar o modelo e não respondeu (#223). */
+  aiFailed?: true;
   saved?: { kind: "lost" | "found"; id: string };
 };
 

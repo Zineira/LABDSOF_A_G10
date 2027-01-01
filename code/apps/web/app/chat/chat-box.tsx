@@ -16,6 +16,34 @@ type Message = { from: "user" | "assistant"; text: string; link?: string };
 const GREETING =
   "Olá! Sou o assistente de perdidos e achados do ISEP. Perdeste ou encontraste algum objeto? Conta-me o que aconteceu.";
 
+/** Sem GPU, o modelo pode demorar: ao fim deste tempo, diz-se à pessoa (#223). */
+const SLOW_AFTER_MS = 5000;
+
+function Thinking() {
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <span className="message-text">
+      <span className="thinking">A pensar…</span>
+      {slow && (
+        <>
+          {" "}
+          Está a demorar mais do que o normal. Podes esperar ou{" "}
+          <Link href="/#formulario" className="message-link">
+            usar o formulário
+          </Link>
+          .
+        </>
+      )}
+    </span>
+  );
+}
+
 export function ChatBox() {
   const [messages, setMessages] = useState<Message[]>([
     { from: "assistant", text: GREETING },
@@ -47,11 +75,10 @@ export function ChatBox() {
         setError(result.error);
         return;
       }
-      // Os detalhes e o «sim» do resumo nunca passam pelo modelo, por isso não dizem
-      // nada sobre ele.
-      if (draft.asking !== "details" && draft.asking !== "confirm") {
-        setAiDown(!result.usedAi);
-      }
+      // Há mensagens que não precisam do modelo («na B201», os detalhes, o «sim»): não
+      // dizem nada sobre ele, e o aviso fica como estava.
+      if (result.usedAi) setAiDown(false);
+      else if (result.aiFailed) setAiDown(true);
       setDraft(result.draft);
       setMessages((current) => [
         ...current,
@@ -94,7 +121,7 @@ export function ChatBox() {
         {pending && (
           <li className="message assistant">
             <span className="message-from">Assistente</span>
-            <span className="message-text thinking">A pensar…</span>
+            <Thinking />
           </li>
         )}
       </ol>

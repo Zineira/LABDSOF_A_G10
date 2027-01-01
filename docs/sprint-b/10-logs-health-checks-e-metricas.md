@@ -69,7 +69,7 @@ No PowerShell, troca o `grep` por `Select-String`.
 | Serviço | Endpoint | O que diz | Quando falha |
 |---|---|---|---|
 | api | `GET /health` | `{"status":"ok","database":"up"}` | 503 se a base de dados não responder |
-| worker | `GET /health` | `{"status":"ok","llm":"up"}`, ou `"down"` sem o modelo | Nunca por causa do modelo: sem ele, o worker continua em modo degradado |
+| worker | `GET /health` | `{"status":"ok","llm":"up"}` com o modelo na memória, `"cold"` se está descarregado mas ainda não carregou, ou `"down"` sem ele | Nunca por causa do modelo: sem ele, o worker continua em modo degradado |
 | web | `GET /health` | `{"status":"ok"}` | Só se o servidor do web não responder. Não depende da api |
 
 O Docker Compose chama-os a cada 10 s (`healthcheck`), e `docker compose ps` mostra `(healthy)`. O CI espera por eles com `docker compose up --wait`.

@@ -1,4 +1,5 @@
 import { Draft, Field, Kind } from './draft.js';
+import { alreadySaid } from './rules.js';
 import { formatInterval, type Interval } from './when.js';
 import { formatPlace, type Place } from './where.js';
 
@@ -21,10 +22,22 @@ export function question(field: Field, draft: Draft): string {
     case 'details':
       return `${
         lost
-          ? `Que detalhes permitem reconhecer: ${draft.description}? Por exemplo cor, marca, autocolantes, danos ou o que tinha dentro.`
-          : `Que detalhes tem: ${draft.description}? Por exemplo cor, marca, autocolantes, danos ou o que tem dentro.`
-      } ${privacyNote(draft.kind)}`;
+          ? `Que detalhes permitem reconhecer: ${draft.description}?`
+          : `Que detalhes tem: ${draft.description}?`
+      } Por exemplo ${detailExamples(draft)}. ${privacyNote(draft.kind)}`;
   }
+}
+
+/** Exemplos de detalhes, sem a cor e a marca se a descrição já as disser (#223). */
+function detailExamples({ kind, description }: Draft): string {
+  const said = alreadySaid(description);
+  const examples = [
+    ...(said.colour ? [] : ['cor']),
+    ...(said.brand ? [] : ['marca']),
+    'autocolantes',
+    'danos',
+  ];
+  return `${examples.join(', ')} ou o que ${kind === 'found' ? 'tem' : 'tinha'} dentro`;
 }
 
 export function privacyNote(kind: Kind | undefined): string {

@@ -283,3 +283,119 @@ describe('ChatService against prompt injection and personal data (US-15)', () =>
     expect(turn.usedAi).toBe(false);
   });
 });
+
+describe('ChatService: does not ask what was already said (#223)', () => {
+  const FIRST =
+    'Perdi uma garrafa azul da Decathlon ontem à tarde na biblioteca';
+
+  it('keeps every field of the first message when the model runs out of time', async () => {
+    const generateJson = vi
+      .fn()
+      .mockRejectedValue(new DOMException('too slow', 'TimeoutError'));
+
+    const turn = await serviceWith(generateJson).reply({}, FIRST, NOW);
+
+    expect(turn).toMatchObject({
+      usedAi: false,
+      aiFailed: true,
+      draft: {
+        kind: 'lost',
+        description: 'garrafa azul da Decathlon',
+        location: 'biblioteca',
+        timeDescription: 'ontem à tarde',
+        asking: 'details',
+      },
+    });
+    // A cor e a marca já foram ditas, e não se esperou outra vez pelo modelo.
+    expect(turn.reply).not.toMatch(/\b(cor|marca)\b/);
+    expect(generateJson).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the fields when the model fails in the middle of the conversation', async () => {
+    const generateJson = vi
+      .fn()
+      .mockResolvedValueOnce({
+        kind: 'lost',
+        item: 'mochila preta',
+        location: '',
+        time: '',
+      })
+      .mockRejectedValue(new DOMException('too slow', 'TimeoutError'));
+    const service = serviceWith(generateJson);
+
+    let turn = await service.reply({}, 'Perdi a minha mochila preta', NOW);
+    expect(turn.draft.asking).toBe('location');
+    turn = await service.reply(
+      turn.draft,
+      'ao pé da máquina de café, ontem à tarde',
+      NOW,
+    );
+
+    expect(turn.aiFailed).toBe(true);
+    expect(turn.draft).toEqual({
+      kind: 'lost',
+      description: 'mochila preta',
+      location: 'ao pé da máquina de café',
+      timeDescription: 'ontem à tarde',
+      asking: 'details',
+    });
+    turn = await service.reply(turn.draft, 'tem um autocolante', NOW);
+    turn = await service.reply(turn.draft, 'sim', NOW);
+    expect(turn.complete).toBe(true);
+  });
+
+  it('completes what the model shortened, like the brand', async () => {
+    const generateJson = vi
+      .fn()
+      .mockResolvedValueOnce({
+        kind: 'lost',
+        item: 'garrafa azul',
+        location: 'biblioteca',
+        time: 'ontem',
+      })
+      .mockResolvedValueOnce({ question: 'Qual é a cor da garrafa?' });
+
+    const turn = await serviceWith(generateJson).reply({}, FIRST, NOW);
+
+    expect(turn.draft).toMatchObject({
+      description: 'garrafa azul da Decathlon',
+      timeDescription: 'ontem à tarde',
+    });
+    // O modelo voltou a perguntar a cor: fica a pergunta fixa.
+    expect(turn.reply).toMatch(/^Que detalhes permitem reconhecer/);
+    expect(turn.usedAi).toBe(true);
+    expect(turn.aiFailed).toBeUndefined();
+  });
+
+  it('answers without the model when the reply is only a room and a time', async () => {
+    const generateJson = vi.fn().mockResolvedValue({ question: 'Tem autocolantes?' });
+
+    const turn = await serviceWith(generateJson).reply(
+      { kind: 'lost', description: 'mochila', asking: 'location' },
+      'na B204',
+      NOW,
+    );
+
+    expect(generateJson).not.toHaveBeenCalled();
+    expect(turn.draft).toMatchObject({
+      location: 'B204',
+      asking: 'timeDescription',
+    });
+    expect(turn.usedAi).toBe(false);
+    expect(turn.aiFailed).toBeUndefined();
+  });
+
+  it('does not wait for a model that is still loading', async () => {
+    const generateJson = vi.fn();
+    const service = new ChatService({
+      generateJson,
+      warmingUp: true,
+    } as unknown as OllamaService);
+
+    const turn = await service.reply({}, FIRST, NOW);
+
+    expect(generateJson).not.toHaveBeenCalled();
+    expect(turn.aiFailed).toBe(true);
+    expect(turn.draft.asking).toBe('details');
+  });
+});

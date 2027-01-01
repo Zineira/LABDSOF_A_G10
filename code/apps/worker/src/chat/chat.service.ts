@@ -29,6 +29,12 @@ import {
   question,
   TIME_AGAIN,
 } from './texts.js';
+import {
+  extractByRules,
+  asksAgain,
+  type Said,
+  saysOnlyWhereAndWhen,
+} from './rules.js';
 import { parseWhen } from './when.js';
 import { parseWhere } from './where.js';
 
@@ -44,6 +50,21 @@ function normalize(text: string): string {
 }
 
 /**
+ * Junta o que o modelo e as regras tiraram da mensagem. Vale o do modelo, a não ser que as
+ * regras tenham o mesmo com mais: ele encurta («garrafa azul», sem a marca).
+ */
+function complete(model: Said, rules: Said): Said {
+  const result: Said = { ...model };
+  for (const [key, value] of Object.entries(rules) as [keyof Said, string][]) {
+    const fromModel = result[key];
+    if (!fromModel || normalize(value).includes(normalize(fromModel))) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
+/**
  * Conduz a conversa até ter o tipo, o objeto, o local, a hora e os detalhes, e
  * mostra um resumo para a pessoa confirmar antes de gravar (US-05).
  *
@@ -51,9 +72,10 @@ function normalize(text: string): string {
  * formulário (US-31), com regras fixas (`where.ts`, `when.ts`). Uma hora que não se
  * percebe volta a ser perguntada.
  *
- * O modelo só ajuda: tira vários campos de uma frase e personaliza a pergunta
- * dos detalhes. Se falhar, a mensagem conta como resposta à última pergunta e
- * as perguntas são as fixas, por isso a conversa chega sempre ao fim.
+ * O modelo só ajuda: tira vários campos de uma frase e personaliza a pergunta dos
+ * detalhes. As regras (`rules.ts`) completam o que ele deixa de fora e fazem o mesmo
+ * quando ele falha, e as perguntas passam a ser as fixas: a conversa chega sempre ao fim
+ * sem perguntar o que a pessoa já disse (#223).
  */
 @Injectable()
 export class ChatService {
@@ -67,30 +89,45 @@ export class ChatService {
     }
     const next: Draft = { ...draft, kind: draft.kind ?? detectKind(message) };
     let usedAi = false;
+    let aiFailed = false;
     let understoodOtherField = false;
 
     // Os detalhes servem para verificar a posse e nunca vão para o modelo (US-15).
     if (draft.asking !== 'details') {
-      const extraction = await this.extract(message, draft);
+      // Só um local do catálogo e uma hora: as regras chegam, e a resposta sai logo.
+      const obvious =
+        (draft.asking === 'location' || draft.asking === 'timeDescription') &&
+        saysOnlyWhereAndWhen(message);
+      const extraction = obvious
+        ? undefined
+        : await this.extract(message, draft);
+      aiFailed = !obvious && !extraction;
+      const said = extractByRules(
+        message,
+        extraction ? undefined : draft.asking,
+      );
       if (extraction) {
         usedAi = true;
         if (extraction.kind !== 'unknown') {
           next.kind ??= extraction.kind;
         }
-        const values = groundedFields(
+      }
+      const values = complete(
+        groundedFields(
           {
-            description: extraction.item,
-            location: extraction.location,
-            timeDescription: extraction.time,
+            description: extraction?.item,
+            location: extraction?.location,
+            timeDescription: extraction?.time,
           },
           message,
           draft.asking,
-        );
-        next.description ??= values.description;
-        next.location ??= values.location;
-        next.timeDescription ??= values.timeDescription;
-        understoodOtherField = Object.keys(values).length > 0;
-      }
+        ),
+        said,
+      );
+      next.description ??= values.description;
+      next.location ??= values.location;
+      next.timeDescription ??= values.timeDescription;
+      understoodOtherField = Object.keys(values).length > 0;
     }
 
     // Se o modelo não percebeu nada (ou está em baixo), a mensagem é a resposta à
@@ -111,7 +148,7 @@ export class ChatService {
 
     const missing = FIELDS.find((field) => !next[field]);
     if (!missing) {
-      return this.askToConfirm(next, usedAi, now);
+      return this.askToConfirm(next, usedAi, now, aiFailed);
     }
 
     if (missing === 'timeDescription' && timeUnclear) {
@@ -120,25 +157,36 @@ export class ChatService {
         draft: { ...next, asking: missing },
         complete: false,
         usedAi,
+        ...(aiFailed && { aiFailed }),
       };
     }
-    const ask = await this.ask(missing, next);
+    // Se o modelo acabou de falhar, não se espera por ele outra vez na mesma mensagem.
+    const ask = aiFailed
+      ? { text: question(missing, next), usedAi: false, aiFailed }
+      : await this.ask(missing, next);
     const repeated = missing === asking ? 'Não percebi bem. ' : '';
     return {
       reply: `${repeated}${ask.text}`,
       draft: { ...next, asking: missing },
       complete: false,
       usedAi: usedAi || ask.usedAi,
+      ...(ask.aiFailed && { aiFailed: true }),
     };
   }
 
   /** O resumo para confirmar: numa perda, com o local e a hora como vão ser gravados. */
-  private askToConfirm(draft: Draft, usedAi: boolean, now: Date): Turn {
+  private askToConfirm(
+    draft: Draft,
+    usedAi: boolean,
+    now: Date,
+    aiFailed = false,
+  ): Turn {
     return {
       reply: confirmation(draft, this.lostReport(draft, now)),
       draft: { ...draft, asking: 'confirm' },
       complete: false,
       usedAi,
+      ...(aiFailed && { aiFailed }),
     };
   }
 
@@ -235,6 +283,11 @@ export class ChatService {
       draft.asking === 'confirm'
         ? 'Is this summary right? Say what to change.'
         : draft.asking && question(draft.asking, draft);
+    // Enquanto o modelo carrega, esperar por ele gastava os 30 s e falhava na mesma.
+    if (this.ollama.warmingUp) {
+      this.logger.warn('Extração sem modelo: ainda está a carregar');
+      return undefined;
+    }
     try {
       return await this.ollama.generateJson<Extraction>(
         EXTRACTION_PROMPT,
@@ -251,8 +304,14 @@ export class ChatService {
   private async ask(
     field: Field,
     draft: Draft,
-  ): Promise<{ text: string; usedAi: boolean }> {
-    if (field === 'details' && draft.kind && draft.description) {
+  ): Promise<{ text: string; usedAi: boolean; aiFailed?: boolean }> {
+    let aiFailed = false;
+    if (
+      field === 'details' &&
+      draft.kind &&
+      draft.description &&
+      !this.ollama.warmingUp
+    ) {
       try {
         const { question: text } = await this.ollama.generateJson<{
           question: string;
@@ -266,7 +325,8 @@ export class ChatService {
         if (
           trimmed.endsWith('?') &&
           trimmed.length <= 300 &&
-          isSafeQuestion(trimmed)
+          isSafeQuestion(trimmed) &&
+          !asksAgain(trimmed, draft.description)
         ) {
           return {
             text: `${trimmed} ${privacyNote(draft.kind)}`,
@@ -275,8 +335,9 @@ export class ChatService {
         }
       } catch (error) {
         this.logger.warn(`Pergunta dos detalhes sem modelo: ${String(error)}`);
+        aiFailed = true;
       }
     }
-    return { text: question(field, draft), usedAi: false };
+    return { text: question(field, draft), usedAi: false, aiFailed };
   }
 }

@@ -43,6 +43,8 @@ export type Turn = {
   report?: LostReportFields;
   /** O modelo de linguagem foi usado nesta mensagem. */
   usedAi: boolean;
+  /** Tentou-se usar o modelo e não respondeu. Sem isto e sem `usedAi`, não foi preciso. */
+  aiFailed?: true;
 };
 
 export const MAX_FIELD_LENGTH = 500;
