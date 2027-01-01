@@ -1,6 +1,6 @@
 # Contexto de build: pasta code/ (ver docker-compose.yml).
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 RUN corepack enable
 WORKDIR /repo
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -10,7 +10,7 @@ RUN pnpm install --frozen-lockfile --filter web
 COPY apps/web apps/web
 RUN pnpm --filter web build
 
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
