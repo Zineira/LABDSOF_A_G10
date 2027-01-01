@@ -925,7 +925,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Notification' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /auth/mock-login:
     post:

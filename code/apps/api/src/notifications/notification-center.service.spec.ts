@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { NotificationCenterService } from './notification-center.service.js';
 
@@ -24,9 +24,9 @@ describe('NotificationCenterService.open', () => {
     await expect(service.open('me', id)).rejects.toThrow(NotFoundException);
   });
 
-  it("throws ForbiddenException for someone else's notification and does not mark it", async () => {
+  it("throws the same NotFoundException for someone else's notification and does not mark it", async () => {
     const { service, prisma } = serviceWith({ recipientId: 'other', readAt: null });
-    await expect(service.open('me', id)).rejects.toThrow(ForbiddenException);
+    await expect(service.open('me', id)).rejects.toThrow(NotFoundException);
     expect(prisma.notification.updateMany).not.toHaveBeenCalled();
   });
 });
