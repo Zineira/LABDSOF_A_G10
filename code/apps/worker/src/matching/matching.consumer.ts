@@ -5,6 +5,7 @@ import { EventPublisher, EventSubscriber } from '../events/event-bus.js';
 import { runWithCorrelationId } from '../logging/correlation.js';
 import type {
   FoundItemRegistered,
+  LostItemErased,
   LostItemReported,
   MatchingEvent,
   MatchSuggested,
@@ -46,6 +47,11 @@ export class MatchingConsumer implements OnModuleInit {
       'FoundItemRegistered',
       MATCHING_CONSUMER,
       (event) => this.consume(event),
+    );
+    this.subscriber.subscribe<LostItemErased & { occurredAt: string }>(
+      'LostItemErased',
+      MATCHING_CONSUMER,
+      (event) => this.matching.erase(event.lostReportId),
     );
   }
 

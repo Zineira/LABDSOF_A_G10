@@ -35,6 +35,12 @@ export type FoundItemRegistered = Envelope & {
   foundAt: string;
 };
 
+/** O dono apagou os seus dados (US-04): a cópia da perda sai da projeção. */
+export type LostItemErased = Envelope & {
+  type: 'LostItemErased';
+  lostReportId: string;
+};
+
 export type MatchingEvent = LostItemReported | FoundItemRegistered;
 
 /** Publicado pelo worker para cada par acima do limiar (US-12.2). Consumido pela api, que o põe na fila do vigilante. */

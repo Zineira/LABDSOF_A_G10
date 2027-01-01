@@ -19,7 +19,7 @@ import { createEvent } from '../src/events/event.js';
 import type { MatchSuggested } from '../src/suggestions/match-suggested.js';
 import { SuggestionsService } from '../src/suggestions/suggestions.service.js';
 import { setupHttp } from '../src/setup-http.js';
-import { asUser } from './support/auth.js';
+import { asUser, asUserId } from './support/auth.js';
 import { newCaseCode } from './support/case-code.js';
 
 // Teste de contrato (EN-07): as respostas reais da api, contra a base de dados,
@@ -170,6 +170,55 @@ describe('api contract (e2e)', () => {
       .set(asUser(app, 'member'))
       .expect(409);
     expectSchema(again.body, 'Error');
+  });
+
+  it('GET and DELETE /me/data return the data and what was erased', async () => {
+    op('GET', '/me/data');
+    op('DELETE', '/me/data');
+    // Uma pessoa só deste teste: apagar os dados da Marta estragava os outros.
+    const prisma = app.get(PrismaService);
+    const id = randomUUID();
+    await prisma.user.create({
+      data: { id, name: 'Teste', email: `${id}@isep.test`, role: 'MEMBER' },
+    });
+    try {
+      const created = await request(app.getHttpServer())
+        .post('/lost-items')
+        .set(asUserId(app, id))
+        .send({
+          description: 'guarda-chuva verde',
+          locations: ['B201'],
+          lostFrom: '2026-12-03T13:00:00.000Z',
+          lostTo: '2026-12-03T17:00:00.000Z',
+        })
+        .expect(201);
+      createdIds.push(created.body.id);
+      await prisma.notification.create({
+        data: {
+          recipientId: id,
+          type: 'MATCH_FOUND',
+          dedupKey: `contract:${id}`,
+          subject: 'Aviso',
+          body: 'Texto',
+        },
+      });
+
+      const data = await request(app.getHttpServer())
+        .get('/me/data')
+        .set(asUserId(app, id))
+        .expect(200);
+      expectResponse(data.body, '/me/data', 'get');
+      expect(data.body.lostReports).toHaveLength(1);
+      expect(data.body.notifications).toHaveLength(1);
+
+      const erased = await request(app.getHttpServer())
+        .delete('/me/data')
+        .set(asUserId(app, id))
+        .expect(200);
+      expectResponse(erased.body, '/me/data', 'delete');
+    } finally {
+      await prisma.user.delete({ where: { id } });
+    }
   });
 
   it('errors from /lost-items have the Error shape', async () => {

@@ -22,6 +22,7 @@ const EVENTS_DIR = join(CONTRACTS, 'events');
 
 const EVENT_TYPES = [
   'LostItemReported',
+  'LostItemErased',
   'FoundItemRegistered',
   'MatchSuggested',
   'SuggestionValidated',

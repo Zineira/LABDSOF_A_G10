@@ -50,6 +50,21 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
     });
   }
 
+  /**
+   * Apaga os eventos com a descrição destas perdas, publicados ou não (US-04): a linha
+   * fica na tabela depois de publicada, e era uma cópia do que a pessoa escreveu.
+   */
+  async forgetReports(
+    tx: Prisma.TransactionClient,
+    lostReportIds: string[],
+  ): Promise<void> {
+    if (lostReportIds.length === 0) return;
+    await tx.$executeRaw`
+      DELETE FROM cases.outbox_events
+      WHERE type = 'LostItemReported'
+        AND payload->>'lostReportId' = ANY(${lostReportIds})`;
+  }
+
   onApplicationBootstrap() {
     watchOutbox(() =>
       this.prisma.outboxEvent.count({ where: { publishedAt: null } }),
@@ -74,7 +89,8 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
       });
       for (const row of pending) {
         await this.publisher.publish(row.payload as unknown as DomainEvent);
-        await this.prisma.outboxEvent.update({
+        // `updateMany`: a linha pode ter sido apagada entretanto (`forgetReports`).
+        await this.prisma.outboxEvent.updateMany({
           where: { id: row.id },
           data: { publishedAt: new Date() },
         });

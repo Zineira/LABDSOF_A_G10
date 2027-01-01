@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { isUUID } from 'class-validator';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { NotificationPreferencesDto } from './dto/notification-preferences.dto.js';
 
@@ -41,5 +42,13 @@ export class NotificationPreferencesService {
       throw new NotFoundException();
     }
     return { email: preferences.email };
+  }
+
+  /** Apaga a escolha do membro (US-04): volta ao valor de quem nunca escolheu. */
+  async reset(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+    await tx.user.updateMany({
+      where: { id: userId },
+      data: { emailNotifications: true },
+    });
   }
 }

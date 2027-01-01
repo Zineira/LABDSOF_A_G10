@@ -69,6 +69,23 @@ export class NotificationCenterService {
     });
   }
 
+  /** Todos os avisos do membro, sem o limite da lista, para os exportar (US-04). */
+  exportFor(userId: string) {
+    return this.prisma.notification.findMany({
+      where: { recipientId: userId },
+      orderBy: { createdAt: 'desc' },
+      select: visible,
+    });
+  }
+
+  /** Apaga todos os avisos do membro (US-04). */
+  async forgetMember(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<void> {
+    await tx.notification.deleteMany({ where: { recipientId: userId } });
+  }
+
   /**
    * Apaga os avisos destas sugestões, com o caso já anonimizado (US-25): ligavam o caso à
    * pessoa e diziam o que ela perdeu.

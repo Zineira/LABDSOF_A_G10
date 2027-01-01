@@ -305,6 +305,37 @@ export async function setNotificationPreferences(
   return res.json();
 }
 
+/** O que o sistema guarda sobre a pessoa (US-04). */
+export type MyData = {
+  account: { name: string; email: string };
+  lostReports: LostItemReport[];
+  /** Perdas com a posse aprovada e o objeto por entregar: ainda não se apagam. */
+  awaitingHandover: string[];
+  notifications: AppNotification[];
+  notificationPreferences: NotificationPreferences;
+  handedInItems: number;
+};
+
+export async function getMyData(): Promise<MyData> {
+  const res = await apiFetch("/me/data", { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Apaga os dados da pessoa (US-04). Diz quantas perdas ficaram até à entrega. */
+export async function eraseMyData(): Promise<{
+  erasedReports: number;
+  keptReports: number;
+}> {
+  const res = await apiFetch("/me/data", { method: "DELETE" });
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return res.json();
+}
+
 export type Option = { id: string; name: string };
 export type DropOffPoint = Option & { openingHours: string };
 

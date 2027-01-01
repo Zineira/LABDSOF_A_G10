@@ -175,7 +175,7 @@ Princípios:
 - **Cada dado tem um prazo, um evento que o inicia e uma ação no fim:** apagar ou anonimizar.
 - **Os prazos são parâmetros**, e não valores fixos no código. A [tarefa de retenção](#tarefa-de-retenção) aplica-os automaticamente (US-25). Por agora mudam-se por variável de ambiente; não há uma página para o administrador.
 - **O objeto e os dados têm prazos diferentes.** O destino do objeto não reclamado (doação ou descarte) segue o prazo legal ou o regulamento aplicável; o regulamento da FCTUC serve de referência [R5]. Os dados do caso seguem a tabela abaixo.
-- **A eliminação chega às cópias:** backups e dead-letter queue expiram por rotação. O texto enviado ao modelo não é guardado, porque o modelo é local (ADR-001).
+- **A eliminação chega às cópias:** backups e dead-letter queue expiram por rotação. O texto enviado ao modelo não é guardado, porque o modelo é local (ADR-001). Quando a pessoa apaga os seus dados (US-04), a cópia da perda no worker e os eventos no outbox são apagados logo.
 - **O que é agregado mantém-se** (indicadores, avaliação da IA), porque não tem dados pessoais.
 
 | Dado | Início do prazo | No fim do prazo |

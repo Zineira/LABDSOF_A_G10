@@ -27,7 +27,10 @@ const GUARD_LINKS = [
 ];
 
 const LINKS: Record<SessionUser["role"], { href: string; label: string }[]> = {
-  MEMBER: [{ href: "/minhas-perdas", label: "As minhas perdas" }],
+  MEMBER: [
+    { href: "/minhas-perdas", label: "As minhas perdas" },
+    { href: "/os-meus-dados", label: "Os meus dados" },
+  ],
   GUARD: [...GUARD_LINKS, { href: "/portaria/balcao", label: "Balcão" }],
   ADMIN: GUARD_LINKS,
 };
@@ -55,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {user && (
               <SiteMenu
                 userName={user.name}
-                navLabel={user.role === "MEMBER" ? "Perdas" : "Portaria"}
+                navLabel={user.role === "MEMBER" ? "Perdas e dados" : "Portaria"}
                 links={LINKS[user.role]}
               />
             )}

@@ -11,6 +11,7 @@ import { HealthController } from './health/health.controller.js';
 import { LostCancellationModule } from './lost-cancellation/lost-cancellation.module.js';
 import { LostItemsModule } from './lost-items/lost-items.module.js';
 import { MetricsController } from './metrics/metrics.controller.js';
+import { MyDataModule } from './my-data/my-data.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RetentionModule } from './retention/retention.module.js';
@@ -30,6 +31,7 @@ import { SuggestionsModule } from './suggestions/suggestions.module.js';
     FoundItemsModule,
     CasesModule,
     LostCancellationModule,
+    MyDataModule,
     ChatModule,
     NotificationsModule,
     RetentionModule,

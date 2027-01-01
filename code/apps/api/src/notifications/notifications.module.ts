@@ -22,7 +22,7 @@ import { Recipients } from './recipients.js';
     // O dono da perda (F1). O `TestRecipients` fica para os testes.
     { provide: Recipients, useExisting: OwnerRecipients },
   ],
-  // Para a tarefa de retenção (US-25).
-  exports: [NotificationCenterService],
+  // Para a tarefa de retenção (US-25) e para «Os meus dados» (US-04).
+  exports: [NotificationCenterService, NotificationPreferencesService],
 })
 export class NotificationsModule {}

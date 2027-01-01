@@ -1,6 +1,6 @@
 # Registo de perdas (F1)
 
-**Estado:** Rascunho · **Responsável:** Lourenço Mendes (F1) · **Última revisão:** 2026-12-27
+**Estado:** Rascunho · **Responsável:** Lourenço Mendes (F1) · **Última revisão:** 2026-12-30
 
 Como se regista uma perda, pelo formulário (US-31, #98) ou pelo assistente (US-05, #35), e o que acontece a seguir.
 
@@ -57,6 +57,27 @@ Fora destes estados a api responde 409.
 
 - **Correspondência depois de editar:** o worker volta a pontuar os pares dessa perda quando o conteúdo mudou, também os que antes ficaram abaixo do limiar. A api não repete uma sugestão que já exista: se estiver por decidir, atualiza-lhe a pontuação; um par rejeitado continua rejeitado. Se o par ficar abaixo do limiar, a sugestão por decidir mantém a pontuação anterior e é o vigilante que decide.
 - **Depois de cancelar:** o código do caso deixa de abrir, o objeto pode ser validado para outra pessoa, e uma sugestão nova para a perda cancelada é ignorada. O mesmo acontece com uma perda resolvida ou expirada (US-25). O worker continua a ter a cópia da perda: quem a filtra é a api.
+
+## Os meus dados (US-04)
+
+Em `/os-meus-dados`, cada membro vê o que o sistema guarda sobre si, descarrega-o em JSON e apaga-o, depois de confirmar. Vem de `GET /me/data` e `DELETE /me/data`.
+
+| O quê | Ao apagar |
+|---|---|
+| Perdas | As que estão por resolver passam a `CANCELLED`. De todas saem o dono e o texto; ficam o estado, as datas e os códigos de espaço, pela mesma regra do fim do prazo (US-25) |
+| Perda com a posse aprovada | Fica até à entrega, porque o vigilante precisa dela. As outras apagam-se na mesma, e a página diz qual ficou e porquê |
+| Sugestões e decisões do balcão | Ficam para as estatísticas, sem a explicação, o motivo da rejeição e o código do caso |
+| Avisos | São apagados |
+| Preferência de avisos | Volta ao valor inicial (na aplicação e por email) |
+| Objetos que entregou | Deixam de estar ligados à pessoa. A exportação só diz quantos são (FB-01) |
+| Cópia no worker | A api publica `LostItemErased` por cada perda, e o worker apaga a cópia e os pares. Um `LostItemReported` atrasado dessa perda é ignorado |
+| Outbox | Os eventos com a descrição são apagados, mesmo os já publicados |
+
+Na api é tudo numa transação. A cópia no worker sai logo a seguir, quando o evento chega.
+
+**O que não se apaga:** a conta (o login é simulado), os emails já recebidos, e as cópias de segurança e a dead-letter queue, que expiram por rotação.
+
+**Limitação conhecida:** o bloqueio por posses rejeitadas (US-23) conta as perdas da pessoa. Quem apagar os seus dados deixa de estar bloqueado.
 
 ## Estados
 
