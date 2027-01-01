@@ -1,0 +1,173 @@
+{
+  "startedAt": "2027-01-01T21:45:59.618Z",
+  "seconds": 151,
+  "services": {
+    "api": {
+      "cpuCores": 0.06,
+      "maxMemoryMb": 361,
+      "maxEventLoopP99Ms": 40,
+      "maxQueuedEvents": 0,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": 5,
+      "llm": null,
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 40,
+          "errors5xx": 0,
+          "avgMs": 23828,
+          "p95Ms": null,
+          "busySeconds": 953.1
+        },
+        {
+          "route": "GET /match-suggestions",
+          "requests": 707,
+          "errors5xx": 0,
+          "avgMs": 15,
+          "p95Ms": 50,
+          "busySeconds": 10.9
+        },
+        {
+          "route": "POST /lost-items",
+          "requests": 39,
+          "errors5xx": 0,
+          "avgMs": 56,
+          "p95Ms": 250,
+          "busySeconds": 2.2
+        },
+        {
+          "route": "POST /match-suggestions/:id/validate",
+          "requests": 29,
+          "errors5xx": 0,
+          "avgMs": 36,
+          "p95Ms": 250,
+          "busySeconds": 1.1
+        },
+        {
+          "route": "POST /found-items",
+          "requests": 39,
+          "errors5xx": 0,
+          "avgMs": 16,
+          "p95Ms": 50,
+          "busySeconds": 0.6
+        },
+        {
+          "route": "POST /desk-confirmations",
+          "requests": 20,
+          "errors5xx": 0,
+          "avgMs": 25,
+          "p95Ms": 50,
+          "busySeconds": 0.5
+        },
+        {
+          "route": "POST /desk-confirmations/:id/handover",
+          "requests": 20,
+          "errors5xx": 0,
+          "avgMs": 17,
+          "p95Ms": 50,
+          "busySeconds": 0.3
+        },
+        {
+          "route": "GET /lost-items/:id",
+          "requests": 39,
+          "errors5xx": 0,
+          "avgMs": 6,
+          "p95Ms": 50,
+          "busySeconds": 0.2
+        },
+        {
+          "route": "GET /found-items",
+          "requests": 39,
+          "errors5xx": 0,
+          "avgMs": 4,
+          "p95Ms": 50,
+          "busySeconds": 0.2
+        },
+        {
+          "route": "GET /cases/:caseCode",
+          "requests": 20,
+          "errors5xx": 0,
+          "avgMs": 11,
+          "p95Ms": 50,
+          "busySeconds": 0.2
+        },
+        {
+          "route": "GET /me/notifications",
+          "requests": 40,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0.1
+        },
+        {
+          "route": "GET /me/notification-preferences",
+          "requests": 20,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0.1
+        },
+        {
+          "route": "POST /auth/mock-login",
+          "requests": 2,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0
+        },
+        {
+          "route": "GET /spaces",
+          "requests": 39,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0
+        },
+        {
+          "route": "GET /me/notifications/unread-count",
+          "requests": 20,
+          "errors5xx": 0,
+          "avgMs": 2,
+          "p95Ms": 50,
+          "busySeconds": 0
+        }
+      ]
+    },
+    "worker": {
+      "cpuCores": 0.02,
+      "maxMemoryMb": 203,
+      "maxEventLoopP99Ms": 72,
+      "maxQueuedEvents": 15,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": null,
+      "llm": {
+        "calls": 704,
+        "errors": 658,
+        "p95Ms": 60000,
+        "available": 1
+      },
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 40,
+          "errors5xx": 0,
+          "avgMs": 23823,
+          "p95Ms": null,
+          "busySeconds": 952.9
+        }
+      ]
+    }
+  },
+  "scrapes": {
+    "api": {
+      "total": 32,
+      "failed": 0,
+      "firstError": null
+    },
+    "worker": {
+      "total": 32,
+      "failed": 0,
+      "firstError": null
+    }
+  }
+}

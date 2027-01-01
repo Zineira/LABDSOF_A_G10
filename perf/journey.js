@@ -2,6 +2,7 @@
 //
 //   k6 run perf/journey.js                          # 20 utilizadores durante 2 min (NFR-04)
 //   k6 run -e SCENARIO=capacity perf/journey.js     # sobe até 100, para ver onde parte
+//   k6 run -e VUS=1 perf/journey.js                 # outro número de utilizadores
 //   k6 run -e API_URL=https://... -e WEB_URL=https://... perf/journey.js
 //
 // Entra com o login simulado (MOCK_LOGIN_ENABLED=true na api), como o membro e como o
@@ -19,12 +20,15 @@ import { Trend } from 'k6/metrics';
 const API_URL = __ENV.API_URL || 'http://localhost:3001';
 const WEB_URL = __ENV.WEB_URL || 'http://localhost:3000';
 const SCENARIO = __ENV.SCENARIO || 'nfr';
+// Só para o cenário `nfr`: o NFR-04 pede 20, outros valores mostram onde o assistente parte.
+const VUS = Number(__ENV.VUS || 20);
+const RUN = SCENARIO === 'nfr' && VUS !== 20 ? `nfr-${VUS}vu` : SCENARIO;
 
 const scenarios = {
   // O que o NFR-04 pede: 20 utilizadores em simultâneo.
   nfr: {
     executor: 'constant-vus',
-    vus: 20,
+    vus: VUS,
     duration: __ENV.DURATION || '2m',
   },
   // Para o relatório dizer até quantos utilizadores o ambiente aguenta.
@@ -127,6 +131,7 @@ export default function ({ token, guardToken }) {
   const tag = `ref${__VU}x${__ITER}`;
   const now = Date.now();
   let lostReportId;
+  let caseCode;
 
   group('formulário', () => {
     const home = http.get(`${WEB_URL}/`, sync('GET /'));
@@ -202,6 +207,7 @@ export default function ({ token, guardToken }) {
       guardSync('POST /match-suggestions/:id/validate'),
     );
     check(validated, { 'sugestão validada 200': (r) => r.status === 200 });
+    if (validated.status === 200) caseCode = validated.json('caseCode');
   });
 
   sleep(1 + Math.random() * 2);
@@ -242,13 +248,38 @@ export default function ({ token, guardToken }) {
   });
 
   sleep(1 + Math.random() * 2);
+
+  group('balcão', () => {
+    if (!caseCode) return;
+    // A dona vem ao balcão com o código do aviso: o vigilante abre o caso (US-20),
+    // aprova a posse (US-21) e regista a entrega (US-24).
+    const opened = http.get(`${API_URL}/cases/${caseCode}`, guardSync('GET /cases/:caseCode'));
+    check(opened, { 'caso aberto 200': (r) => r.status === 200 });
+
+    const approved = http.post(
+      `${API_URL}/desk-confirmations`,
+      JSON.stringify({ caseCode, result: 'APPROVED', identityCheck: 'ISEP_CARD' }),
+      { ...guardJson, tags: guardSync('POST /desk-confirmations').tags },
+    );
+    check(approved, { 'posse aprovada 201': (r) => r.status === 201 });
+    if (approved.status !== 201) return;
+
+    const handedOver = http.post(
+      `${API_URL}/desk-confirmations/${approved.json('id')}/handover`,
+      null,
+      guardSync('POST /desk-confirmations/:id/handover'),
+    );
+    check(handedOver, { 'entrega registada 201': (r) => r.status === 201 });
+  });
+
+  sleep(1 + Math.random() * 2);
 }
 
 export function handleSummary(data) {
   // Sem o token da sessão, que vem do setup().
   delete data.setup_data;
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-  const file = `perf/results/${stamp}-${SCENARIO}.json`;
+  const file = `perf/results/${stamp}-${RUN}.json`;
   return {
     [file]: JSON.stringify(data, null, 2),
     stdout: textSummary(data, file),
@@ -257,7 +288,7 @@ export function handleSummary(data) {
 
 /** Resumo curto: o p95 de cada tipo de pedido, contra os limites do NFR-04. */
 function textSummary(data, file) {
-  const lines = [`Cenário: ${SCENARIO} · resumo completo em ${file}`, ''];
+  const lines = [`Cenário: ${RUN} · resumo completo em ${file}`, ''];
   for (const [name, metric] of Object.entries(data.metrics)) {
     if (name.startsWith('http_req_duration{') && metric.thresholds) {
       const p95 = metric.values['p(95)'];
