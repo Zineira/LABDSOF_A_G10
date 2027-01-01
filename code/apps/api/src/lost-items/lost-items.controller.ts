@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators.js';
@@ -18,6 +19,15 @@ export class LostItemsController {
   @Post()
   create(@Body() dto: CreateLostItemDto, @CurrentUser() user: AuthUser) {
     return this.lostItems.create(dto, user);
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateLostItemDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.lostItems.update(id, dto, user);
   }
 
   @Get(':id')

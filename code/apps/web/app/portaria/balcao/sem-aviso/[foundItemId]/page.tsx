@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getCaseWithoutNotice, getCategories } from "@/lib/api";
 import { CaseView, DeskMessage, decisionResult } from "../../case-view";
 
+export const metadata = { title: "Caso sem aviso" };
+
 export const dynamic = "force-dynamic";
 
 // US-20: sem aviso, o caso abre-se a partir de um objeto do inventário.

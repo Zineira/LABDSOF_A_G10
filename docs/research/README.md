@@ -133,7 +133,7 @@ As notas sobre a verificação de cada fonte estão na [análise de concorrênci
 |---|---|---|---|
 | Pesquisa de alternativas (sites, lojas de apps, legislação, regulamentos) | Fontes públicas | Existem alternativas que resolvem o problema para a comunidade do ISEP? | Feito (1.ª ronda a 2026-10-27, 2.ª ronda e verificação de fontes a 2026-10-29) |
 | Observação de grupos de alunos | Grupos do ISEP/P.Porto onde a equipa está | A comunidade usa canais informais para objetos perdidos? Há verificação de quem reclama? | Adiado para o Sprint B, por falta de tempo no Sprint A; por agora, só existe a observação pessoal O1 |
-| Chamada telefónica com a portaria/segurança (a deslocação ao ISEP não foi possível) | Funcionária responsável pelos perdidos e achados do Bloco B | Como funciona hoje o processo no ISEP? | Feito (2026-10-30): ver C1. 2.ª chamada, para validar a adoção (A1), planeada para o Sprint B (SA-16) |
+| Chamada telefónica com a portaria/segurança (a deslocação ao ISEP não foi possível) | Funcionária responsável pelos perdidos e achados do Bloco B | Como funciona hoje o processo no ISEP? | Feito (2026-10-30): ver C1. A 2.ª chamada, para validar a adoção (A1), não se faz neste projeto (RS-01, #109, decidido a 2026-12-28) |
 | Inquérito online anónimo ([detalhe](inquerito-estudantes.md)) | Estudantes do ISEP | Perdem-se objetos com frequência; vai-se várias vezes à portaria; os estudantes aceitam avisos e sugestões automáticas com decisão humana | Feito (2026-10-30 a 2026-11-01): ver I1 |
 | Relatos informais | 2 estudantes do ISEP | Os objetos chegam com atraso; ir perguntar várias vezes é o principal custo de quem perde | Feito: ver R1 e R2 |
 

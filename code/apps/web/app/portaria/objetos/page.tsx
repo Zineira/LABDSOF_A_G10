@@ -7,6 +7,8 @@ import {
 } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/found-item-status";
 
+export const metadata = { title: "Inventário" };
+
 export const dynamic = "force-dynamic";
 
 const FILTERS = [
@@ -139,7 +141,7 @@ export default async function InventoryPage({
             />
           </div>
           <div className="field">
-            <label htmlFor="to">até</label>
+            <label htmlFor="to">Encontrado até</label>
             <input id="to" name="to" type="date" defaultValue={filters.to} />
           </div>
           <div className="inventory-actions">

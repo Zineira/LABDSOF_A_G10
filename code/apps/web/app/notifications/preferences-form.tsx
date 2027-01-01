@@ -1,11 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { FormError } from "../form-error";
 import { savePreferences } from "./actions";
 
 /** Escolher como ser avisado (US-19). O aviso na aplicação sai sempre. */
 export function PreferencesForm({ email }: { email: boolean }) {
   const [state, formAction, pending] = useActionState(savePreferences, {});
+
+  // O botão fica desativado durante o envio e perde o foco: devolve-se depois de guardar.
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (state.saved) button.current?.focus();
+  }, [state]);
 
   return (
     <form action={formAction} className="panel preferences" aria-labelledby="preferences-title">
@@ -36,17 +43,18 @@ export function PreferencesForm({ email }: { email: boolean }) {
           Quando houver uma possível correspondência para um objeto que perdeste,
           avisamos-te sempre aqui, mesmo com o email desligado.
         </p>
-        {state.error && (
-          <p role="alert" className="error">
-            {state.error}
-          </p>
-        )}
+        <FormError state={state} />
         {state.saved && !pending && (
           <p role="status" className="muted">
             Preferência guardada.
           </p>
         )}
-        <button type="submit" className="button" disabled={pending}>
+        <button
+          ref={button}
+          type="submit"
+          className="button"
+          disabled={pending}
+        >
           {pending ? "A guardar…" : "Guardar"}
         </button>
       </fieldset>

@@ -139,6 +139,12 @@ jobs:
           curl --fail --silent -X POST http://localhost:3001/chat \
             -H "$auth" -H 'Content-Type: application/json' \
             -d '{"message":"Perdi a minha mochila"}' | jq -e '.reply | length > 0'
+      # O Prometheus lê a api e o worker, e o Grafana mostra o dashboard sem login (EN-10).
+      - name: Dashboard operacional
+        run: |
+          docker compose up --detach --wait prometheus grafana
+          timeout 60 bash -c 'until [ "$(curl --silent "http://localhost:9090/api/v1/query?query=sum(up)" | jq -r ".data.result[0].value[1]")" = 2 ]; do sleep 2; done'
+          curl --fail --silent http://localhost:3003/api/dashboards/uid/lostfound-operacao | jq -e '.dashboard.panels | length > 0'
       # Backup, reposição numa base de dados à parte e comparação das linhas (EN-11, NFR-09).
       - name: Ensaio da reposição do backup
         run: docker compose run --rm --entrypoint sh db-backup /scripts/test-restore.sh

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { listMatchSuggestions } from "@/lib/api";
+import { Notice } from "../../notice";
 import { DecisionForm } from "./decision-form";
+
+export const metadata = { title: "Possíveis correspondências" };
 
 export const dynamic = "force-dynamic";
 
@@ -16,13 +19,16 @@ const CASE_CODE = /^CASO-[A-HJKMNP-Z2-9]{6}$/;
 function DecisionResult({
   validated,
   rejected,
+  remaining,
 }: {
   validated?: string;
   rejected: boolean;
+  /** Quantas sugestões faltam decidir. */
+  remaining: number;
 }) {
   if (validated && CASE_CODE.test(validated)) {
     return (
-      <div role="status" className="case-result">
+      <Notice key={validated}>
         <p>
           Sugestão validada. O dono vai ser avisado com o código do caso{" "}
           <strong className="custody-code">{validated}</strong>, que mostra no
@@ -33,14 +39,15 @@ function DecisionResult({
             Abrir o caso no balcão
           </Link>
         </div>
-      </div>
+      </Notice>
     );
   }
   if (rejected) {
+    // Rejeitar duas seguidas dá o mesmo endereço: a chave muda com a fila.
     return (
-      <p role="status" className="case-result">
-        Sugestão marcada como «não corresponde». Ninguém é avisado.
-      </p>
+      <Notice key={`rejeitada-${remaining}`}>
+        <p>Sugestão marcada como «não corresponde». Ninguém é avisado.</p>
+      </Notice>
     );
   }
   return null;
@@ -61,6 +68,7 @@ export default async function SuggestionsPage({
         <DecisionResult
           validated={typeof validada === "string" ? validada : undefined}
           rejected={rejeitada === "1"}
+          remaining={suggestions.length}
         />
       )}
       {suggestions === null ? (
@@ -79,7 +87,9 @@ export default async function SuggestionsPage({
             {suggestions.map((s) => (
               <li key={s.id} className="suggestion">
                 <p>
-                  <strong>Possível correspondência · {percent(s.score.value)}</strong>
+                  <strong>
+                    Possível correspondência · {percent(s.score.value)}
+                  </strong>
                   {s.withoutAi && <span className="muted"> · sem IA</span>}
                 </p>
                 <p className="muted">{s.score.explanation}</p>

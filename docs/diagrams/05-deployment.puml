@@ -14,6 +14,8 @@ node "Servidor (Docker Compose)" {
   component "spaces-sim" as spaces
   component "mailpit" as mail
   component "db-backup" as backup
+  component "prometheus" as prom
+  component "grafana" as graf
   component "migrate\n(corre e termina)" as migrate
   component "migrate-worker\n(corre e termina)" as migrateWorker
   component "ollama-pull\n(corre e termina)" as pull
@@ -30,6 +32,9 @@ mq --> worker
 api --> spaces
 api --> mail
 backup ..> db
+graf --> prom
+prom --> api : /metrics
+prom --> worker : /metrics
 migrate ..> db
 migrateWorker ..> db
 pull ..> ollama

@@ -40,6 +40,8 @@ node perf/metrics.mjs -- k6 run -e SCENARIO=capacity perf/journey.js
 k6 run -e API_URL=https://... -e WEB_URL=https://... perf/journey.js
 ```
 
+**Antes de correr, desligar os limites contra abuso** (US-23) no `.env`, com `LIMIT_IP_PER_MINUTE=0`, `LIMIT_CHAT_PER_MINUTE=0`, `LIMIT_CHAT_PER_DAY=0`, `LIMIT_CHAT_CONCURRENT=0` e `LIMIT_OPEN_LOST_REPORTS=0`, e reiniciar a api. O guião usa um só membro e um só IP para todos os utilizadores virtuais, e sem isto quase tudo dava `409` ou `429`. No fim, voltar a ligá-los.
+
 O `k6 run` também corre sozinho, sem as métricas dos serviços. Fora do Docker, ou em produção, o endereço do `/metrics` muda-se com `API_METRICS` e `WORKER_METRICS`. Em produção, o `/metrics` só se lê na rede interna.
 
 O resumo completo do k6 fica em `perf/results/<data>-<cenário>.json` e o das métricas em `perf/results/<data>-metrics.json`. No ecrã aparece o p95 de cada tipo de pedido, com OK ou FALHA, e o resumo de cada serviço.

@@ -1,0 +1,9 @@
+apiVersion: 1
+
+# O dashboard vem do git: muda-se no ficheiro JSON e não na interface.
+providers:
+  - name: lostfound
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

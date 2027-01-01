@@ -1,4 +1,10 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+import type { AbuseBlocks } from '../abuse/abuse-blocks.js';
+import type { AbuseLimits } from '../abuse/abuse-limits.js';
 import type { AuthUser } from '../auth/session-token.js';
 import type { DomainEvent } from '../events/event.js';
 import type { OutboxService } from '../events/outbox.service.js';
@@ -44,10 +50,16 @@ function row(overrides: Record<string, unknown> = {}) {
 }
 
 /** Um LostItemsService com o Prisma e o outbox falsos. Guarda os eventos publicados. */
-function setup() {
+function setup({ open = 0, limit = 10 } = {}) {
   const events: DomainEvent[] = [];
+  const blocks = { record: vi.fn() };
   const tx = {
+    $executeRaw: vi.fn().mockResolvedValue(1),
     lostItemReport: {
+      count: vi.fn().mockResolvedValue(open),
+      updateMany: vi.fn(() => Promise.resolve({ count: 1 })),
+      findUnique: vi.fn(() => Promise.resolve(row())),
+      findUniqueOrThrow: vi.fn(() => Promise.resolve(row())),
       create: vi.fn(({ data }: { data: Record<string, unknown> }) =>
         Promise.resolve(row(data)),
       ),
@@ -72,8 +84,10 @@ function setup() {
   const service = new LostItemsService(
     prisma as unknown as PrismaService,
     outbox as unknown as OutboxService,
+    { openLostReports: limit } as AbuseLimits,
+    blocks as unknown as AbuseBlocks,
   );
-  return { service, prisma, tx, outbox, events };
+  return { service, prisma, tx, outbox, events, blocks };
 }
 
 function form(overrides: Partial<CreateLostItemDto> = {}): CreateLostItemDto {
@@ -88,6 +102,31 @@ function form(overrides: Partial<CreateLostItemDto> = {}): CreateLostItemDto {
 
 describe('LostItemsService', () => {
   describe('create', () => {
+    it('refuses another report when the person already has the maximum open (US-23)', async () => {
+      const { service, tx, events, blocks } = setup({ open: 10 });
+
+      await expect(service.create(form(), member)).rejects.toThrow(
+        'Já tens 10 perdas em aberto',
+      );
+      expect(tx.lostItemReport.count).toHaveBeenCalledWith({
+        where: { ownerId: member.id, status: 'OPEN' },
+      });
+      expect(tx.lostItemReport.create).not.toHaveBeenCalled();
+      expect(events).toEqual([]);
+      expect(blocks.record).toHaveBeenCalledExactlyOnceWith(
+        'open_reports',
+        member.id,
+      );
+    });
+
+    it('accepts the last report below the maximum', async () => {
+      const { service } = setup({ open: 9 });
+
+      await expect(service.create(form(), member)).resolves.toMatchObject({
+        status: 'OPEN',
+      });
+    });
+
     it('stores the report for the member and publishes LostItemReported in the same transaction', async () => {
       const { service, tx, outbox, events } = setup();
 
@@ -247,6 +286,60 @@ describe('LostItemsService', () => {
         }),
       );
       expect(outbox.add).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('update (US-07)', () => {
+    it('updates only my open report and publishes LostItemReported again', async () => {
+      const { service, tx, events } = setup();
+
+      await service.update(REPORT_ID, form({ details: 'capa azul' }), member);
+
+      expect(tx.lostItemReport.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: REPORT_ID, ownerId: member.id, status: 'OPEN' },
+          data: expect.objectContaining({
+            details: 'capa azul',
+            location: null,
+            timeDescription: null,
+          }),
+        }),
+      );
+      expect(events).toMatchObject([
+        { type: 'LostItemReported', lostReportId: REPORT_ID },
+      ]);
+    });
+
+    it('answers 409 when the report is no longer open, and publishes nothing', async () => {
+      const { service, tx, events } = setup();
+      tx.lostItemReport.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.update(REPORT_ID, form(), member)).rejects.toThrow(
+        ConflictException,
+      );
+      expect(events).toEqual([]);
+    });
+
+    it('answers 404 to another member', async () => {
+      const { service, tx } = setup();
+      tx.lostItemReport.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.update(REPORT_ID, form(), otherMember),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('validates the form as on create', async () => {
+      const { service, tx } = setup();
+
+      await expect(
+        service.update(
+          REPORT_ID,
+          form({ lostFrom: '2026-12-03T18:00:00.000Z' }),
+          member,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(tx.lostItemReport.updateMany).not.toHaveBeenCalled();
     });
   });
 
