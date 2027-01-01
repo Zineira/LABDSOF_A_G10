@@ -41,7 +41,7 @@ services:
   # Simulador de email (EN-15): recebe os emails da api e não os entrega a ninguém.
   # A caixa de entrada fica em http://localhost:8025 (no servidor, por túnel SSH).
   mailpit:
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.1
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
