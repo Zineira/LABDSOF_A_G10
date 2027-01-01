@@ -1,6 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { AbuseBlocks } from '../abuse/abuse-blocks.js';
 import type { AbuseLimits } from '../abuse/abuse-limits.js';
+import type { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/session-token.js';
 import type { OutboxService } from '../events/outbox.service.js';
 import type {
@@ -91,6 +92,7 @@ function setup() {
     changeStatus: vi.fn().mockResolvedValue({ version: 5 }),
   };
   const lostReports = { resolve: vi.fn().mockResolvedValue(undefined) };
+  const audit = { record: vi.fn().mockResolvedValue(undefined) };
   const service = new DeskConfirmationsService(
     prisma as unknown as PrismaService,
     outbox as unknown as OutboxService,
@@ -100,9 +102,11 @@ function setup() {
     lostReports as unknown as LostReportResolver,
     { deskRejections: 3, deskLockHours: 24 } as AbuseLimits,
     blocks as unknown as AbuseBlocks,
+    audit as unknown as AuditService,
   );
   return {
     service,
+    audit,
     prisma,
     tx,
     outbox,
@@ -253,6 +257,29 @@ describe('DeskConfirmationsService', () => {
     expect(event).not.toContain(guard.id);
   });
 
+  it('records the decision in the audit, in the same transaction (US-03)', async () => {
+    const { service, tx, audit } = setup();
+
+    await service.decide(approve, guard);
+    await service.decide(reject, guard);
+
+    expect(audit.record).toHaveBeenNthCalledWith(
+      1,
+      {
+        action: 'CLAIM_APPROVED',
+        actor: guard,
+        foundItemId: ITEM,
+        targetId: 'confirmation-1',
+      },
+      tx,
+    );
+    expect(audit.record).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ action: 'CLAIM_REJECTED' }),
+      tx,
+    );
+  });
+
   it('decides on the case of the notice: its lost report, suggestion and code', async () => {
     const { service, suggestions } = setup();
     suggestions.findByCaseCode.mockResolvedValue({
@@ -352,6 +379,24 @@ describe('DeskConfirmationsService', () => {
         caseCode: 'K7Q-4MZ',
         handedOverAt: new Date('2026-12-04T10:05:00.000Z'),
       });
+    });
+
+    it('records the handover in the audit, in the same transaction (US-03)', async () => {
+      const { service, tx, audit } = setup();
+      tx.deskConfirmation.findUnique.mockResolvedValue(approved());
+      tx.deskConfirmation.findUniqueOrThrow.mockResolvedValue(handedOver());
+
+      await service.handOver('confirmation-1', guard);
+
+      expect(audit.record).toHaveBeenCalledWith(
+        {
+          action: 'ITEM_HANDED_OVER',
+          actor: guard,
+          foundItemId: ITEM,
+          targetId: 'confirmation-1',
+        },
+        tx,
+      );
     });
 
     it('closes the suggestions (F4) and resolves the lost report (F1) in the same transaction', async () => {

@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/session-token.js';
 import {
   type FoundItemForGuard,
@@ -63,6 +64,7 @@ export class CasesService {
     private readonly lostItems: LostItemsService,
     private readonly foundItems: FoundItemsService,
     private readonly confirmations: DeskConfirmationsService,
+    private readonly audit: AuditService,
   ) {}
 
   /** Com aviso: a pessoa mostra o código do caso que recebeu (US-17). */
@@ -76,7 +78,13 @@ export class CasesService {
       this.foundItems.findForGuard(suggestion.foundItemId),
       this.confirmations.approvalOf(suggestion.foundItemId),
     ]);
-    // Só IDs no log: é o registo provisório até à auditoria (US-03, Sprint C).
+    // O caso mostra os detalhes privados: fica na auditoria (US-03). Só IDs no log.
+    await this.audit.recordRead({
+      action: 'PRIVATE_DETAILS_VIEWED',
+      actor: guard,
+      foundItemId: foundItem.id,
+      targetId: suggestion.suggestionId,
+    });
     this.logger.log(
       `Caso aberto no balcão pelo vigilante ${guard.id}: objeto ${foundItem.id}, sugestão ${suggestion.suggestionId}`,
     );
@@ -100,6 +108,11 @@ export class CasesService {
       this.foundItems.findForGuard(foundItemId),
       this.confirmations.approvalOf(foundItemId),
     ]);
+    await this.audit.recordRead({
+      action: 'PRIVATE_DETAILS_VIEWED',
+      actor: guard,
+      foundItemId: foundItem.id,
+    });
     this.logger.log(
       `Caso sem aviso aberto no balcão pelo vigilante ${guard.id}: objeto ${foundItem.id}`,
     );

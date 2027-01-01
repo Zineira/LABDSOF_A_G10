@@ -474,6 +474,44 @@ components:
       properties:
         userId: { type: string }
         role: { enum: [MEMBER, GUARD, ADMIN] }
+    AuditEntry:
+      description: Uma linha da auditoria (US-03). Só ids, a ação e o ator, nunca os detalhes privados nem dados pessoais (NFR-02).
+      type: object
+      required: [id, action, actor, foundItemId, targetId, detail, correlationId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        action: { $ref: '#/components/schemas/AuditAction' }
+        actor:
+          description: Quem fez a ação. `null` quando não há sessão (por exemplo, um bloqueio por IP).
+          oneOf:
+            - type: object
+              required: [id, role, name]
+              properties:
+                id: { type: string, format: uuid }
+                role: { enum: [MEMBER, GUARD, ADMIN] }
+                name: { type: [string, 'null'] }
+              additionalProperties: false
+            - type: 'null'
+        foundItemId: { type: [string, 'null'], format: uuid }
+        targetId:
+          description: A sugestão, a confirmação no balcão ou outro registo a que a ação se refere.
+          type: [string, 'null']
+          format: uuid
+        detail:
+          description: Um valor curto sem dados pessoais, como o número de objetos de uma listagem.
+          type: [string, 'null']
+        correlationId: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+      additionalProperties: false
+    AuditAction:
+      enum:
+        - PRIVATE_DETAILS_VIEWED
+        - INVENTORY_VIEWED
+        - LOST_REPORT_VIEWED
+        - CLAIM_APPROVED
+        - CLAIM_REJECTED
+        - ITEM_HANDED_OVER
+        - ABUSE_BLOCKED
     # --- Operação ---
     Health:
       type: object
@@ -949,6 +987,42 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '404':
           description: O login simulado está desligado
+  /audit-log:
+    get:
+      tags: [Identidade]
+      operationId: listAuditLog
+      summary: Auditoria das ações sensíveis, só para o administrador (US-03)
+      description: As 200 linhas mais recentes que cumprem os filtros, das mais recentes para as mais antigas. A tabela só aceita linhas novas.
+      x-slice: F2
+      x-status: implemented
+      security: [{ session: [] }]
+      parameters:
+        - name: action
+          in: query
+          schema: { $ref: '#/components/schemas/AuditAction' }
+        - name: actorId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: foundItemId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: As linhas da auditoria
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AuditEntry' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /health:
     get:
       tags: [Operação]

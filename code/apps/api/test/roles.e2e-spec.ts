@@ -47,6 +47,8 @@ const ENDPOINTS: Endpoint[] = [
     path: `/desk-confirmations/${id}/handover`,
     allowed: ['guard'],
   },
+  // Auditoria (F2, US-03): só o administrador consulta, e ninguém a altera
+  { method: 'get', path: '/audit-log', allowed: ['admin'] },
   // Perdas e avisos (F1, F5): qualquer pessoa com sessão, cada uma só com os seus dados
   { method: 'get', path: '/auth/me', allowed: ANY_ROLE },
   { method: 'post', path: '/lost-items', allowed: ANY_ROLE },
