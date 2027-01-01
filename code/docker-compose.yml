@@ -54,7 +54,7 @@ services:
   # Simulador do catálogo de espaços do ISEP (US-30): o sistema externo de onde a api
   # tira os edifícios e as salas. SIM_FAILURE_RATE e SIM_DELAY_MS simulam falhas (EN-08).
   spaces-sim:
-    image: node:24-alpine
+    image: node:26-alpine
     command: ["node", "/sim/server.mjs"]
     volumes:
       - ./simulators/spaces:/sim:ro
