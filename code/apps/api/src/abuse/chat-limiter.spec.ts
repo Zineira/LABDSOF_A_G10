@@ -2,6 +2,9 @@ import type { AbuseBlocks } from './abuse-blocks.js';
 import type { AbuseLimits } from './abuse-limits.js';
 import { ChatLimiter } from './chat-limiter.js';
 
+const ana = { id: 'ana', role: 'MEMBER' as const };
+const rui = { id: 'rui', role: 'MEMBER' as const };
+
 function setup(overrides: Partial<AbuseLimits> = {}) {
   const record = vi.fn();
   const limiter = new ChatLimiter(
@@ -13,7 +16,7 @@ function setup(overrides: Partial<AbuseLimits> = {}) {
     } as AbuseLimits,
     { record } as unknown as AbuseBlocks,
   );
-  const send = (who = 'ana') => limiter.run(who, () => Promise.resolve('ok'));
+  const send = (who = ana) => limiter.run(who, () => Promise.resolve('ok'));
   return { limiter, record, send };
 }
 
@@ -29,8 +32,8 @@ describe('ChatLimiter', () => {
       status: 429,
       retryAfterSeconds: 60,
     });
-    expect(record).toHaveBeenCalledExactlyOnceWith('chat_rate', 'ana');
-    await expect(send('rui')).resolves.toBe('ok');
+    expect(record).toHaveBeenCalledExactlyOnceWith('chat_rate', ana);
+    await expect(send(rui)).resolves.toBe('ok');
   });
 
   it('lets the person write again after a minute', async () => {
@@ -55,13 +58,13 @@ describe('ChatLimiter', () => {
     const { limiter, record, send } = setup();
     let finish = () => {};
     const slow = () =>
-      limiter.run('ana', () => new Promise<void>((done) => (finish = done)));
+      limiter.run(ana, () => new Promise<void>((done) => (finish = done)));
     const first = slow();
     const finishFirst = finish;
     const second = slow();
 
     await expect(send()).rejects.toMatchObject({ status: 429 });
-    expect(record).toHaveBeenCalledExactlyOnceWith('chat_concurrent', 'ana');
+    expect(record).toHaveBeenCalledExactlyOnceWith('chat_concurrent', ana);
 
     finishFirst();
     await first;
@@ -73,7 +76,7 @@ describe('ChatLimiter', () => {
   it('frees the place when the assistant fails', async () => {
     const { limiter, send } = setup({ chatConcurrent: 1 });
     await expect(
-      limiter.run('ana', () => Promise.reject(new Error('worker em baixo'))),
+      limiter.run(ana, () => Promise.reject(new Error('worker em baixo'))),
     ).rejects.toThrow('worker em baixo');
 
     await expect(send()).resolves.toBe('ok');

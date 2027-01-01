@@ -209,6 +209,7 @@ describe('DeskConfirmationsService', () => {
       expect(tx.deskConfirmation.create).not.toHaveBeenCalled();
       expect(blocks.record).toHaveBeenCalledExactlyOnceWith(
         'desk_rejections',
+        guard,
         'member-1',
       );
     });

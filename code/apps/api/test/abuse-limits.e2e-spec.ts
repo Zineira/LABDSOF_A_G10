@@ -6,7 +6,7 @@ import { AbuseLimits } from '../src/abuse/abuse-limits.js';
 import { AppModule } from '../src/app.module.js';
 import { WorkerClient } from '../src/chat/worker.client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { asUser, asUserId } from './support/auth.js';
+import { asUser, asUserId, TEST_USERS } from './support/auth.js';
 
 // Os limites contra abuso (US-23) na api inteira, contra a base de dados. Os outros testes
 // correm com os limites desligados (vitest.config.e2e.ts); aqui ligam-se com valores baixos,
@@ -89,6 +89,19 @@ describe('Abuse limits (e2e)', () => {
     return res.body.id as string;
   };
 
+  /** As linhas da auditoria, como o administrador as vê. A escrita não faz esperar o pedido. */
+  const blocksOf = async (filter: { actorId?: string }, count: number) =>
+    vi.waitFor(async () => {
+      const res = await request(app.getHttpServer())
+        .get('/audit-log')
+        .query({ action: 'ABUSE_BLOCKED', ...filter })
+        .set(asUser(app, 'admin'))
+        .expect(200);
+      const rows = res.body as Array<Record<string, unknown>>;
+      expect(rows.length).toBeGreaterThanOrEqual(count);
+      return rows;
+    });
+
   const decide = (body: object) =>
     request(app.getHttpServer())
       .post('/desk-confirmations')
@@ -109,6 +122,16 @@ describe('Abuse limits (e2e)', () => {
 
     expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
     await send(newPerson()).expect(200);
+
+    // Mais pedidos recusados na mesma hora não enchem a auditoria.
+    await send(person).expect(429);
+    expect(await blocksOf({ actorId: person }, 1)).toEqual([
+      expect.objectContaining({
+        actor: { id: person, role: 'MEMBER', name: null },
+        targetId: null,
+        detail: 'chat_rate',
+      }),
+    ]);
   });
 
   it('keeps the maximum of open reports even with requests at the same time', async () => {
@@ -124,6 +147,10 @@ describe('Abuse limits (e2e)', () => {
     expect(
       await prisma.lostItemReport.count({ where: { ownerId: person } }),
     ).toBe(3);
+    // A recusa desfaz a transação do registo, mas a linha da auditoria fica.
+    expect(await blocksOf({ actorId: person }, 1)).toEqual([
+      expect.objectContaining({ detail: 'open_reports' }),
+    ]);
   });
 
   it('accepts a new report after one is closed', async () => {
@@ -163,6 +190,17 @@ describe('Abuse limits (e2e)', () => {
       identityCheck: 'ISEP_CARD',
     }).expect(409);
     expect(blocked.body.message).toMatch(/^Esta pessoa tem 3 ou mais/);
+    // Quem pediu foi o vigilante; a pessoa bloqueada é o dono da perda.
+    await vi.waitFor(async () => {
+      const rows = await blocksOf({ actorId: TEST_USERS.guard.id }, 1);
+      expect(rows).toContainEqual(
+        expect.objectContaining({
+          actor: expect.objectContaining({ role: 'GUARD' }),
+          targetId: person,
+          detail: 'desk_rejections',
+        }),
+      );
+    });
 
     // O objeto continua em custódia, e o verdadeiro dono ainda o pode levantar.
     const owner = (await report(newPerson()).expect(201)).body.id;

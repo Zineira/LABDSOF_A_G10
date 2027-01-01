@@ -15,9 +15,11 @@ Cada ação abaixo deixa uma linha na tabela `cases.audit_log`. A tabela seguint
 | `LOST_REPORT_VIEWED` | O vigilante ou o administrador abre uma perda (`GET /lost-items/:id`). O dono a abrir a sua não fica registado | — | A perda |
 | `CLAIM_APPROVED` e `CLAIM_REJECTED` | O vigilante decide a posse no balcão (US-21) | O objeto | A confirmação no balcão |
 | `ITEM_HANDED_OVER` | O vigilante regista a entrega (US-24) | O objeto | A confirmação no balcão |
-| `ABUSE_BLOCKED` | Um pedido é bloqueado pelos limites contra abuso (US-23) | — | — (o `detail` guarda o motivo) |
+| `ABUSE_BLOCKED` | Um pedido é bloqueado pelos limites contra abuso (US-23), no máximo uma linha por hora para cada limite e pessoa | — | O utilizador bloqueado, quando não é o ator (no balcão, o ator é o vigilante). O `detail` guarda o limite |
 
-As decisões e a entrega são gravadas na mesma transação que a mudança de estado, por isso uma decisão nunca fica sem linha na auditoria, e uma linha nunca fica sem a decisão. As consultas são gravadas depois de a resposta estar pronta: se a escrita falhar, o pedido não falha, e o erro vai para os logs. Um pedido recusado (403, 404 ou 409) não deixa linha.
+As decisões e a entrega são gravadas na mesma transação que a mudança de estado, por isso uma decisão nunca fica sem linha na auditoria, e uma linha nunca fica sem a decisão. As consultas são gravadas depois de a resposta estar pronta: se a escrita falhar, o pedido não falha, e o erro vai para os logs. Um pedido recusado (403, 404 ou 409) não deixa linha, a não ser que seja um bloqueio por abuso.
+
+Nos bloqueios por abuso, só o primeiro de cada hora fica na tabela, para cada limite e pessoa. Como as linhas não se podem apagar, uma por pedido recusado deixava que o próprio abuso a enchesse. Todos os bloqueios contam na métrica `abuse_blocks_total` e ficam nos logs. Os bloqueios por IP dão uma só linha por hora, sem o IP e sem ator. Esta contagem está na memória da api e recomeça quando ela reinicia.
 
 A regra 14 também fala em consultar um registo de perda e em pedir detalhes ao dono. A perda fica registada quando o vigilante ou o administrador a abre, e também quando aparece num caso aberto no balcão. O pedido de detalhes (US-33) ainda não existe, e quando existir deve usar o mesmo serviço.
 
@@ -54,5 +56,7 @@ Os testes unitários verificam que o serviço de casos e o balcão chamam a audi
 - o `UPDATE`, o `DELETE` e o `TRUNCATE` são recusados;
 - só o administrador consulta a auditoria;
 - os filtros inválidos dão 400.
+
+Os bloqueios por abuso testam-se em `abuse-blocks.spec.ts` (uma linha por hora) e em `abuse-limits.e2e-spec.ts` (o assistente, as perdas abertas e o balcão, contra a base de dados).
 
 A rota também está na tabela de permissões (`roles.e2e-spec.ts`) e no teste de contrato (`contracts.e2e-spec.ts`).

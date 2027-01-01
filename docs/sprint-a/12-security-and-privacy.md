@@ -106,14 +106,14 @@ O que a api recusa desde a US-23, contra as ameaças T-01, T-02, T-10 e T-19:
 | Perdas no estado «Aberto» por pessoa | 10 | `409` | `LIMIT_OPEN_LOST_REPORTS` |
 | Posses rejeitadas no balcão à mesma pessoa | 3 em 24 h bloqueiam a pessoa durante 24 h | `409` | `LIMIT_DESK_REJECTIONS`, `LIMIT_DESK_LOCK_HOURS` |
 
-Com `0`, o limite fica desligado. O `429` diz no cabeçalho `Retry-After` quantos segundos faltam. Cada bloqueio conta na métrica `abuse_blocks_total` e deixa uma linha de log com o utilizador, mas nunca com o IP (T-13).
+Com `0`, o limite fica desligado. O `429` diz no cabeçalho `Retry-After` quantos segundos faltam. Cada bloqueio conta na métrica `abuse_blocks_total` e deixa uma linha de log com o utilizador, mas nunca com o IP (T-13). Fica também na auditoria (US-03), como `ABUSE_BLOCKED`, no máximo uma vez por hora para cada limite e pessoa: as linhas da auditoria não se podem apagar, e com uma por pedido recusado era o próprio abuso que enchia a tabela ([auditoria](../sprint-c/auditoria-das-acoes-sensiveis.md)).
 
 O que estes limites não cobrem:
 
 - **Uma pessoa sem perda registada.** No balcão, sem aviso e sem perda, a decisão não diz quem é a pessoa, por isso as rejeições dela não contam.
 - **Reinícios e várias instâncias.** As contagens por IP e do assistente ficam na memória da api: recomeçam num deploy, e com mais do que uma instância cada uma conta à parte. As perdas abertas e as rejeições contam-se na base de dados.
 - **Muitas pessoas atrás do mesmo IP.** A rede do ISEP pode sair por poucos IPs. O limite por IP é folgado por isso, e deve ser revisto com o uso real.
-- **Auditoria.** Os bloqueios só passam para a auditoria quando ela existir (US-03).
+- **Quantas vezes a pessoa insistiu.** A auditoria diz quem foi bloqueado e quando, mas não quantos pedidos foram recusados nessa hora. O total, sem a pessoa, está na métrica.
 
 ## Sensitive data
 

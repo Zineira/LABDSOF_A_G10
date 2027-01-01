@@ -15,6 +15,6 @@ export class ChatController {
   @Post()
   @HttpCode(200)
   send(@Body() dto: ChatMessageDto, @CurrentUser() user: AuthUser) {
-    return this.limiter.run(user.id, () => this.chat.send(dto, user));
+    return this.limiter.run(user, () => this.chat.send(dto, user));
   }
 }
