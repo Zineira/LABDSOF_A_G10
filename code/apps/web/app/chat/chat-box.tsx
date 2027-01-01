@@ -25,6 +25,7 @@ export function ChatBox() {
   const [aiDown, setAiDown] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  const field = useRef<HTMLInputElement>(null);
   const transcript = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -40,6 +41,8 @@ export function ChatBox() {
     setMessages((current) => [...current, { from: "user", text }]);
     setInput("");
     setError(undefined);
+    // «Enviar» fica desativado enquanto se espera: o foco volta ao campo.
+    field.current?.focus();
 
     startTransition(async () => {
       const result = await sendMessage(draft, text);
@@ -72,7 +75,13 @@ export function ChatBox() {
       <h2 id="chat-title" className="panel-bar">
         Assistente
       </h2>
-      <ol ref={transcript} className="transcript" aria-live="polite">
+      <ol
+        ref={transcript}
+        className="transcript"
+        aria-live="polite"
+        aria-labelledby="chat-title"
+        tabIndex={0}
+      >
         {messages.map((message, index) => (
           <li key={index} className={`message ${message.from}`}>
             <span className="message-from">
@@ -113,6 +122,7 @@ export function ChatBox() {
           Mensagem
         </label>
         <input
+          ref={field}
           id="message"
           name="message"
           value={input}

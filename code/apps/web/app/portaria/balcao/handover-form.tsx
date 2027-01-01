@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "../../form-error";
 import { type DecisionFormState, handOver } from "./actions";
 
 type Props = {
@@ -30,11 +31,7 @@ export function HandoverForm({ confirmationId, caseCode, foundItemId }: Props) {
         Dá o objeto à pessoa e regista a entrega. Fica registado quem entregou e
         quando, e o caso fecha.
       </p>
-      {state.error && (
-        <p role="alert" className="error">
-          {state.error}
-        </p>
-      )}
+      <FormError state={state} />
       <button type="submit" className="button" disabled={pending}>
         {pending ? "A registar…" : "Registar a entrega"}
       </button>

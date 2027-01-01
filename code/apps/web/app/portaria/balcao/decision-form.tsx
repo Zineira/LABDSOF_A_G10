@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { IdentityCheck } from "@/lib/api";
+import { FormError } from "../../form-error";
 import { type DecisionFormState, decide } from "./actions";
 import { IDENTITY_LABELS } from "./identity-checks";
 
@@ -117,11 +118,7 @@ export function DecisionForm({ caseCode, foundItemId }: Props) {
           </>
         )}
 
-        {state.error && (
-          <p role="alert" className="error">
-            {state.error}
-          </p>
-        )}
+        <FormError state={state} />
         <button
           type="submit"
           className="button"

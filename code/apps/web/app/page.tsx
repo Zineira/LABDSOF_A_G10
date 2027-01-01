@@ -14,6 +14,10 @@ export default async function Home() {
   return (
     <main className="page page-width">
       <h1 className="page-title">Perdeste ou encontraste algo?</h1>
+      <p className="home-intro">
+        Conta ao assistente o que aconteceu ou{" "}
+        <a href="#formulario">preenche o formulário</a>.
+      </p>
       <div className="home-stack">
         <ChatBox />
         <ReportForm spaces={spaces} today={lisbonToday()} />

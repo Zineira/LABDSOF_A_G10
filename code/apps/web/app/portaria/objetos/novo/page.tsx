@@ -1,6 +1,8 @@
 import { getCategories, getDropOffPoints } from "@/lib/api";
 import { FoundItemForm } from "./found-item-form";
 
+export const metadata = { title: "Registar objeto encontrado" };
+
 export const dynamic = "force-dynamic";
 
 // US-08.1: o vigilante regista um objeto que lhe entregaram.

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { listMyLostItems, type MyLostReport } from "@/lib/api";
 import { STATUS_LABEL } from "../lost-items/status";
 
+export const metadata = { title: "As minhas perdas" };
+
 function lisbon(iso: string) {
   return new Date(iso).toLocaleString("pt-PT", {
     timeZone: "Europe/Lisbon",
@@ -59,6 +61,13 @@ export default async function MyLostItemsPage() {
             </li>
           ))}
         </ul>
+      )}
+      {reports.length > 0 && (
+        <div className="actions">
+          <Link href="/" className="button">
+            Registar outra perda
+          </Link>
+        </div>
       )}
     </main>
   );
