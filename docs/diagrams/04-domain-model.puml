@@ -95,11 +95,14 @@ class Notification <<Aggregate root>> {
 
 class AuditEntry <<Aggregate root>> {
   AuditEntryId id
-  UserId actor
-  String action
-  String targetId
-  DateTime at
+  AuditAction action
+  UserId [0..1] actor
+  Role [0..1] actorRole
+  FoundItemId [0..1] foundItem
+  String [0..1] targetId
+  String [0..1] detail
   String correlationId
+  DateTime at
 }
 
 class Space <<Entity>> {
