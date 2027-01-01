@@ -115,7 +115,7 @@ describe('LostItemsService', () => {
       expect(events).toEqual([]);
       expect(blocks.record).toHaveBeenCalledExactlyOnceWith(
         'open_reports',
-        member.id,
+        member,
       );
     });
 

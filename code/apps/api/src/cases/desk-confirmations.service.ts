@@ -93,7 +93,7 @@ export class DeskConfirmationsService {
   ): Promise<DeskConfirmationView> {
     const { caseRef, decision } = readDecision(dto);
     const target = await this.target(caseRef);
-    await this.checkLock(target.lostReportId);
+    await this.checkLock(target.lostReportId, guard);
 
     let confirmation: DeskConfirmation;
     try {
@@ -278,7 +278,10 @@ export class DeskConfirmationsService {
    * Recusa a decisão se o dono da perda estiver bloqueado por posses rejeitadas (US-23,
    * T-01). Conta as rejeições de todas as perdas dessa pessoa.
    */
-  private async checkLock(lostReportId: string | null): Promise<void> {
+  private async checkLock(
+    lostReportId: string | null,
+    guard: AuthUser,
+  ): Promise<void> {
     const { deskRejections: limit, deskLockHours: hours } = this.limits;
     if (!lostReportId || limit === 0 || hours === 0) return;
     const owner = await this.lostItems.reportsOfOwner(lostReportId);
@@ -300,7 +303,7 @@ export class DeskConfirmationsService {
       now,
     );
     if (until) {
-      this.blocks.record('desk_rejections', owner.ownerId);
+      this.blocks.record('desk_rejections', guard, owner.ownerId);
       throw new ConflictException(
         `Esta pessoa tem ${limit} ou mais posses rejeitadas em ${hours} horas. Só se volta a decidir a partir de ${LISBON.format(until)}.`,
       );

@@ -251,7 +251,7 @@ export class LostItemsService {
       where: { ownerId: owner.id, status: 'OPEN' },
     });
     if (open >= limit) {
-      this.blocks.record('open_reports', owner.id);
+      this.blocks.record('open_reports', owner);
       throw new ConflictException(
         `Já tens ${open} perdas em aberto, o máximo por pessoa.`,
       );

@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { AbuseBlocks } from './abuse-blocks.js';
 import { AbuseLimits } from './abuse-limits.js';
 import { AbuseModule } from './abuse.module.js';
 import { trustInternalProxies } from './trust-proxy.js';
@@ -23,8 +24,10 @@ class PagesController {
 // O guard, o filtro e o trust proxy juntos, com pedidos HTTP a sério e sem base de dados.
 describe('IP limit', () => {
   let app: NestExpressApplication;
+  const blocks = { record: vi.fn() };
 
   beforeEach(async () => {
+    blocks.record.mockClear();
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
@@ -34,6 +37,8 @@ describe('IP limit', () => {
     })
       .overrideProvider(AbuseLimits)
       .useValue({ ipPerMinute: 2 })
+      .overrideProvider(AbuseBlocks)
+      .useValue(blocks)
       .compile();
     app = module.createNestApplication<NestExpressApplication>();
     trustInternalProxies(app);
@@ -52,6 +57,8 @@ describe('IP limit', () => {
     const blocked = await get('/page', '193.136.60.1').expect(429);
     expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
     expect(blocked.body).toMatchObject({ statusCode: 429 });
+    // Sem o IP: nunca vai para os logs nem para a auditoria.
+    expect(blocks.record).toHaveBeenCalledExactlyOnceWith('ip');
     await get('/page', '193.136.60.2').expect(200);
   });
 
