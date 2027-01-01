@@ -51,6 +51,8 @@ export const MAX_FIELD_LENGTH = 500;
 
 /** Perdi / encontrei, só quando a mensagem não deixa dúvidas. */
 export function detectKind(message: string): Kind | undefined {
+  // «Não perdi nada» não é uma perda, e em «perdi-o e não o encontrei» só a perda conta.
+  message = message.replace(/\bn[ãa]o (?:[oa]s? )?(?:perdi|encontrei)\b/gi, '');
   const lost = /\b(perdi|perdeu|perdido|perdida|esqueci)\b/i.test(message);
   // Sem "achei": em PT-PT também quer dizer "pensei".
   const found = /\b(encontrei|encontrado|encontrada)\b/i.test(message);
@@ -75,6 +77,7 @@ const PLACEHOLDERS = new Set([
   'desconhecido',
   'nao especificado',
   'nao mencionado',
+  'nada',
 ]);
 
 /**

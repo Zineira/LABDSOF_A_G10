@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import type { Field } from './draft.js';
-import { asksAgain, extractByRules, saysOnlyWhereAndWhen } from './rules.js';
+import {
+  asksAgain,
+  extractByRules,
+  saysOnlyWhereAndWhen,
+  splitContents,
+} from './rules.js';
 
 describe('extractByRules', () => {
   it('takes the object, the place and the time from one sentence (#223)', () => {
@@ -34,6 +39,7 @@ describe('extractByRules', () => {
     ['Perdi a minha segunda mochila', { description: 'segunda mochila' }],
     ['Olá, perdi uma coisa', {}],
     ['bom dia', {}],
+    ['Não perdi nada', {}],
   ])('reads "%s"', (message, expected) => {
     expect(extractByRules(message)).toEqual(expected);
   });
@@ -94,6 +100,26 @@ describe('extractByRules', () => {
       }
     }
     expect(checked).toBeGreaterThan(50);
+  });
+});
+
+describe('splitContents', () => {
+  it.each([
+    [
+      'carteira com 50 euros e o cartão de cidadão do João',
+      'carteira',
+      'com 50 euros e o cartão de cidadão do João',
+    ],
+    [
+      'mochila azul da Nike, que tinha o portátil',
+      'mochila azul da Nike',
+      'que tinha o portátil',
+    ],
+    // Não é o que tinha dentro.
+    ['casaco com capuz', 'casaco com capuz', undefined],
+    ['carteira preta', 'carteira preta', undefined],
+  ])('splits "%s"', (text, description, details) => {
+    expect(splitContents(text)).toEqual({ description, details });
   });
 });
 

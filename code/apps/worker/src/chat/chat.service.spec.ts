@@ -397,4 +397,45 @@ describe('ChatService: does not ask what was already said (#223)', () => {
     expect(turn.aiFailed).toBe(true);
     expect(turn.draft.asking).toBe('details');
   });
+
+  it('keeps what was inside the object in the private details', async () => {
+    const generateJson = vi.fn().mockResolvedValue({
+      kind: 'found',
+      item: 'carteira com 50 euros',
+      location: 'cantina',
+      time: 'hoje às 10h',
+    });
+
+    const turn = await serviceWith(generateJson).reply(
+      {},
+      'Encontrei uma carteira com 50 euros na cantina hoje às 10h',
+      NOW,
+    );
+
+    expect(turn.draft).toMatchObject({
+      description: 'carteira',
+      details: 'com 50 euros',
+      asking: 'confirm',
+    });
+    // Os detalhes não vão para o modelo: só a mensagem, uma vez.
+    expect(generateJson).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not take «nada» or a lone «na» as the object', async () => {
+    const down = () => serviceWith(vi.fn().mockRejectedValue(new Error('down')));
+
+    const nothing = await down().reply({}, 'não perdi nada', NOW);
+    expect(nothing.draft).toEqual({ asking: 'kind' });
+
+    const place = await down().reply(
+      { kind: 'lost', asking: 'description' },
+      'na B201',
+      NOW,
+    );
+    expect(place.draft).toEqual({
+      kind: 'lost',
+      location: 'B201',
+      asking: 'description',
+    });
+  });
 });

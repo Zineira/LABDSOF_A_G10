@@ -34,6 +34,7 @@ import {
   asksAgain,
   type Said,
   saysOnlyWhereAndWhen,
+  splitContents,
 } from './rules.js';
 import { parseWhen } from './when.js';
 import { parseWhere } from './where.js';
@@ -135,6 +136,13 @@ export class ChatService {
     const asking = draft.asking;
     if (asking && asking !== 'kind' && !next[asking] && !understoodOtherField) {
       next[asking] = message.trim().slice(0, MAX_FIELD_LENGTH);
+    }
+
+    // O que estava dentro do objeto fica só nos detalhes, que são privados (US-15).
+    if (!draft.description && !next.details && next.description) {
+      const { description, details } = splitContents(next.description);
+      next.description = description;
+      if (details) next.details = details;
     }
 
     // Numa perda, a hora tem de dar um intervalo; senão, volta a ser perguntada.

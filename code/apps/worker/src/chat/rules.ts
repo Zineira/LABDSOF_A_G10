@@ -73,9 +73,9 @@ const ARTICLE =
 /** Onde acaba o objeto, quando a frase continua. */
 const ITEM_END =
   /[.,;!?\n]|\s(?:que|quando|mas|porque|n[oa]s?|em|algures|e nao)\s/;
-/** «Uma coisa» não diz que objeto é. */
+/** «Uma coisa» e «nada» não dizem que objeto é. */
 const VAGUE =
-  /^(?:(?:uma?|algum|alguma)\s+)?(?:coisas?|objetos?|algo|cenas?|isto|isso)(?!\p{L})/u;
+  /^(?:(?:uma?|algum|alguma)\s+)?(?:coisas?|objetos?|algo|cenas?|isto|isso|nada|tudo)(?!\p{L})/u;
 /** O que pode sobrar numa resposta sem querer dizer mais nada. */
 const FILLER =
   /(?<!\p{L})(?:foi|perdi-?[oa]?|deixei-?[oa]?|acho que|penso que|talvez|nao sei bem|algures|n[oa]|em|e|ou|sim)(?!\p{L})|[\s.,;!?]/gu;
@@ -130,7 +130,9 @@ export function extractByRules(message: string, asking?: Field): Said {
     const rest = folded.slice(0, cutAt(0));
     const end = ITEM_END.exec(`${rest} `)?.index ?? rest.length;
     const item = clean(text.slice(0, end));
-    if (item && !VAGUE.test(fold(item))) said.description = item;
+    // Em «na B201», antes do local só fica «na»: não é um objeto.
+    const empty = fold(item).replace(FILLER, '') === '';
+    if (!empty && !VAGUE.test(fold(item))) said.description = item;
   }
   if (asking === 'location' && !place && time) {
     const rest = `${text.slice(0, time.start)} ${text.slice(time.end)}`;
@@ -153,6 +155,31 @@ export function saysOnlyWhereAndWhen(message: string): boolean {
     folded = `${folded.slice(0, span.start)} ${folded.slice(span.end)}`;
   }
   return found && folded.replace(FILLER, '') === '';
+}
+
+const CONTAINER =
+  'carteira|porta-moedas|mochila|mala|malinha|bolsa|saco|sacola|estojo|pasta|necessaire';
+const CONTENTS = new RegExp(
+  String.raw`^(?<object>(?:\p{L}+ ){0,3}?(?:${CONTAINER})(?!\p{L}).*?),? (?<contents>(?:com|que tinha|que levava) .+)$`,
+  'u',
+);
+
+/**
+ * Separa o que uma carteira ou mochila tinha dentro («carteira com 50 euros»). É um detalhe
+ * privado: serve para verificar a posse, e a descrição vai nos eventos e para o modelo.
+ */
+export function splitContents(description: string): {
+  description: string;
+  details?: string;
+} {
+  const text = description.normalize('NFC');
+  const match = CONTENTS.exec(fold(text));
+  const object = match?.groups?.object;
+  if (!object) return { description };
+  return {
+    description: clean(text.slice(0, object.length)),
+    details: clean(text.slice(object.length)),
+  };
 }
 
 const COLOUR =
