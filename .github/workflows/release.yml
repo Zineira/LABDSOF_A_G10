@@ -1,0 +1,59 @@
+name: Release
+
+# Versão do produto (EN-17). Ao fazer push de uma tag vX.Y.Z que já esteja na main, constrói
+# as imagens marcadas com essa versão, confirma que arrancam e cria a GitHub Release em
+# rascunho, com as notas de docs/releases/<tag>.md. Publicar a release é um passo manual.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write # criar a GitHub Release
+
+jobs:
+  release:
+    name: Imagens e release em rascunho
+    runs-on: ubuntu-latest
+    env:
+      RELEASE: ${{ github.ref_name }}
+      # O docker-compose.prod.yml exige estas variáveis, mas o proxy não arranca aqui.
+      SITE_ADDRESS: localhost
+      DEMO_USER: ci
+      DEMO_PASSWORD_HASH: ci
+      COMPOSE_FILE: docker-compose.yml:docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # para saber se a tag está na main
+
+      - name: Confirmar que a tag está na main e que há notas
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main ||
+            { echo "::error::A tag $RELEASE não está na main"; exit 1; }
+          test -f "docs/releases/$RELEASE.md" ||
+            { echo "::error::Falta docs/releases/$RELEASE.md"; exit 1; }
+
+      - name: Construir e arrancar as imagens da versão
+        working-directory: code
+        run: |
+          cp .env.example .env
+          # Como no CI, sem o Ollama: testa também o modo sem IA.
+          docker compose up --build --detach --wait web worker
+          curl --fail --silent --show-error http://localhost:3001/health
+          for service in web api worker; do
+            image=$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q "$service")")
+            echo "$service: $image"
+            test "$image" = "lostfound-$service:$RELEASE"
+          done
+
+      - name: Criar a release em rascunho
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A linha de estado é do documento, não das notas.
+          sed '/^\*\*Estado:/d' "docs/releases/$RELEASE.md" > "$RUNNER_TEMP/notes.md"
+          gh release create "$RELEASE" --draft --verify-tag --title "$RELEASE" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - if: failure()
+        working-directory: code
+        run: docker compose logs
