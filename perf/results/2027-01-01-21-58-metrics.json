@@ -1,0 +1,173 @@
+{
+  "startedAt": "2027-01-01T21:54:07.333Z",
+  "seconds": 242,
+  "services": {
+    "api": {
+      "cpuCores": 0.17,
+      "maxMemoryMb": 626,
+      "maxEventLoopP99Ms": 207,
+      "maxQueuedEvents": 0,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": 5,
+      "llm": null,
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 96,
+          "errors5xx": 0,
+          "avgMs": 29842,
+          "p95Ms": null,
+          "busySeconds": 2864.8
+        },
+        {
+          "route": "GET /match-suggestions",
+          "requests": 3588,
+          "errors5xx": 0,
+          "avgMs": 33,
+          "p95Ms": 250,
+          "busySeconds": 116.7
+        },
+        {
+          "route": "POST /found-items",
+          "requests": 131,
+          "errors5xx": 0,
+          "avgMs": 21,
+          "p95Ms": 50,
+          "busySeconds": 2.7
+        },
+        {
+          "route": "POST /lost-items",
+          "requests": 131,
+          "errors5xx": 0,
+          "avgMs": 19,
+          "p95Ms": 50,
+          "busySeconds": 2.5
+        },
+        {
+          "route": "POST /match-suggestions/:id/validate",
+          "requests": 63,
+          "errors5xx": 0,
+          "avgMs": 28,
+          "p95Ms": 100,
+          "busySeconds": 1.8
+        },
+        {
+          "route": "POST /desk-confirmations",
+          "requests": 40,
+          "errors5xx": 0,
+          "avgMs": 32,
+          "p95Ms": 100,
+          "busySeconds": 1.3
+        },
+        {
+          "route": "POST /desk-confirmations/:id/handover",
+          "requests": 40,
+          "errors5xx": 0,
+          "avgMs": 25,
+          "p95Ms": 100,
+          "busySeconds": 1
+        },
+        {
+          "route": "GET /cases/:caseCode",
+          "requests": 40,
+          "errors5xx": 0,
+          "avgMs": 21,
+          "p95Ms": 100,
+          "busySeconds": 0.8
+        },
+        {
+          "route": "GET /found-items",
+          "requests": 131,
+          "errors5xx": 0,
+          "avgMs": 5,
+          "p95Ms": 50,
+          "busySeconds": 0.7
+        },
+        {
+          "route": "GET /me/notifications",
+          "requests": 82,
+          "errors5xx": 0,
+          "avgMs": 7,
+          "p95Ms": 50,
+          "busySeconds": 0.6
+        },
+        {
+          "route": "GET /lost-items/:id",
+          "requests": 131,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0.4
+        },
+        {
+          "route": "GET /me/notification-preferences",
+          "requests": 41,
+          "errors5xx": 0,
+          "avgMs": 7,
+          "p95Ms": 50,
+          "busySeconds": 0.3
+        },
+        {
+          "route": "GET /me/notifications/unread-count",
+          "requests": 41,
+          "errors5xx": 0,
+          "avgMs": 6,
+          "p95Ms": 50,
+          "busySeconds": 0.2
+        },
+        {
+          "route": "GET /spaces",
+          "requests": 131,
+          "errors5xx": 0,
+          "avgMs": 1,
+          "p95Ms": 50,
+          "busySeconds": 0.1
+        },
+        {
+          "route": "POST /auth/mock-login",
+          "requests": 2,
+          "errors5xx": 0,
+          "avgMs": 3,
+          "p95Ms": 50,
+          "busySeconds": 0
+        }
+      ]
+    },
+    "worker": {
+      "cpuCores": 0.02,
+      "maxMemoryMb": 328,
+      "maxEventLoopP99Ms": 78,
+      "maxQueuedEvents": 128,
+      "maxDeadLetterEvents": 0,
+      "maxOutboxPending": null,
+      "llm": {
+        "calls": 2430,
+        "errors": 2414,
+        "p95Ms": 60000,
+        "available": 1
+      },
+      "routes": [
+        {
+          "route": "POST /chat",
+          "requests": 107,
+          "errors5xx": 0,
+          "avgMs": 29822,
+          "p95Ms": null,
+          "busySeconds": 3190.9
+        }
+      ]
+    }
+  },
+  "scrapes": {
+    "api": {
+      "total": 50,
+      "failed": 0,
+      "firstError": null
+    },
+    "worker": {
+      "total": 50,
+      "failed": 0,
+      "firstError": null
+    }
+  }
+}
