@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { trustInternalProxies } from './abuse/trust-proxy.js';
 import { AppModule } from './app.module.js';
 import { AppLogger } from './logging/app-logger.js';
 import { setupHttp } from './setup-http.js';
@@ -13,6 +14,7 @@ async function bootstrap() {
     bodyParser: false,
   });
   app.useLogger(new AppLogger(app.get(ConfigService).get('LOG_FORMAT')));
+  trustInternalProxies(app);
   setupHttp(app);
   app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 3001);

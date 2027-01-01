@@ -4,6 +4,7 @@ export const STATUS_LABELS: Record<string, string> = {
   IN_CUSTODY: "Em custódia",
   IN_CONFIRMATION: "Em confirmação no balcão",
   HANDED_OVER: "Entregue ao dono",
-  DONATED: "Doado",
-  DISCARDED: "Descartado",
+  // Fim do prazo sem ser reclamado (US-25): falta o vigilante dar-lhe o destino.
+  DONATED: "Para doação",
+  DISCARDED: "Para descarte",
 };

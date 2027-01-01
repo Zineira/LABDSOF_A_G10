@@ -150,7 +150,7 @@ Hoje não há registos nem números no ISEP (C1), por isso a maioria das baselin
 | M1 | **Métrica principal.** Quem perdeu um objeto e o recuperou | 47% (9 de 19, I1; indicativo) | Definir após 4 semanas de uso; deve subir | Repetir o inquérito; dados do produto como apoio |
 | M2 | Quem encontra um objeto e o entrega num balcão | 45% (13 de 29, I1; indicativo) | Definir após 4 semanas de uso; deve subir | Repetir o inquérito |
 | M3 | Tempo entre quem guarda validar a sugestão e o aviso | Não existe: hoje não há aviso (C1) | Até 5 minutos em 95% dos casos | Dados do produto |
-| M4 | Tempo para registar um objeto | Hoje não há registo (C1) | Até 1 minuto | Teste com quem guarda os objetos |
+| M4 | Tempo para registar um objeto | Hoje não há registo (C1) | Até 1 minuto | Teste de usabilidade com uma pessoa a fazer de vigilante (EV-03); com os balcões fica por medir (A1) |
 | M5 | Entregas contestadas | Desconhecida: sem registos (C1) | 0 | Dados do produto e casos reportados |
 
 A qualidade das sugestões da IA é avaliada em [11-responsible-ai.md](11-responsible-ai.md).

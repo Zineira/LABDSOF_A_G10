@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { cancelLostItem, createLostItem, updateLostItem } from "@/lib/api";
+import {
+  cancelLostItem,
+  createLostItem,
+  LimitError,
+  updateLostItem,
+} from "@/lib/api";
 import { readLostForm } from "./lost-form";
 
 export type ReportFormState = { error?: string };
@@ -19,7 +24,10 @@ export async function reportLostItem(
   let id: string;
   try {
     ({ id } = await createLostItem(form.value));
-  } catch {
+  } catch (error) {
+    if (error instanceof LimitError) {
+      return { error: error.message };
+    }
     return { error: "Não foi possível guardar o registo. Tenta novamente." };
   }
   redirect(`/lost-items/${id}?feito=registada`);

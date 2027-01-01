@@ -1,12 +1,12 @@
 # Avaliação de segurança e privacidade
 
-**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-12-05
+**Estado:** Concluído · **Responsável:** Francisco Leal · **Última revisão:** 2026-12-27
 
 Entregável 9 do Sprint A (secção 7.1.2 do enunciado). Avalia o desenho proposto para o MVP: modelo de ameaças inicial, dados sensíveis, requisitos de controlo de acessos, medidas de minimização de dados e considerações de retenção.
 
 **Índice**
 
-1. [Initial threat model](#initial-threat-model) · [Componentes](#componentes) · [Diagrama de fluxo de dados](#diagrama-de-fluxo-de-dados) · [Ameaças](#ameaças)
+1. [Initial threat model](#initial-threat-model) · [Componentes](#componentes) · [Diagrama de fluxo de dados](#diagrama-de-fluxo-de-dados) · [Ameaças](#ameaças) · [Limites contra abuso](#limites-contra-abuso)
 2. [Sensitive data](#sensitive-data)
 3. [Access-control requirements](#access-control-requirements)
 4. [Data-minimization measures](#data-minimization-measures)
@@ -94,6 +94,27 @@ flowchart LR
 | T-19 | **I** · (FB-01) Sondagem pelo assistente: um bot ou uma conta cria muitos registos de perda com descrições diferentes e usa os avisos de correspondência para descobrir que objetos estão em custódia | Assistente, notificações | Médio | Média | O assistente nunca diz durante a conversa se há correspondência; o aviso só sai depois de o vigilante validar a sugestão (US-14), o que trava a sondagem em massa; o aviso não tem detalhes do objeto; limite de registos de perda abertos por utilizador ; limites por utilizador e por IP; saber que um objeto existe não chega, porque a entrega exige os detalhes privados e a identidade no balcão | US-05, US-14, US-17, US-21, US-23, US-24 |
 | T-20 | **I** · Quem guarda os objetos vê descrições de perdas de outras pessoas ao validar sugestões | Fila de sugestões | Médio | Média | Vê só a descrição, a categoria, o local e a data, sem nome nem email (US-12), e, a partir do Sprint C, cada consulta fica na auditoria (US-03) | US-03, US-12, US-14 |
 
+### Limites contra abuso
+
+O que a api recusa desde a US-23, contra as ameaças T-01, T-02, T-10 e T-19:
+
+| Limite | Valor por omissão | Resposta | Variável |
+|---|---|---|---|
+| Pedidos por IP, com ou sem sessão | 300 por minuto | `429` | `LIMIT_IP_PER_MINUTE` |
+| Mensagens ao assistente por pessoa | 10 por minuto e 100 por dia | `429` | `LIMIT_CHAT_PER_MINUTE`, `LIMIT_CHAT_PER_DAY` |
+| Mensagens da mesma pessoa a correr ao mesmo tempo | 2 | `429` | `LIMIT_CHAT_CONCURRENT` |
+| Perdas no estado «Aberto» por pessoa | 10 | `409` | `LIMIT_OPEN_LOST_REPORTS` |
+| Posses rejeitadas no balcão à mesma pessoa | 3 em 24 h bloqueiam a pessoa durante 24 h | `409` | `LIMIT_DESK_REJECTIONS`, `LIMIT_DESK_LOCK_HOURS` |
+
+Com `0`, o limite fica desligado. O `429` diz no cabeçalho `Retry-After` quantos segundos faltam. Cada bloqueio conta na métrica `abuse_blocks_total` e deixa uma linha de log com o utilizador, mas nunca com o IP (T-13).
+
+O que estes limites não cobrem:
+
+- **Uma pessoa sem perda registada.** No balcão, sem aviso e sem perda, a decisão não diz quem é a pessoa, por isso as rejeições dela não contam.
+- **Reinícios e várias instâncias.** As contagens por IP e do assistente ficam na memória da api: recomeçam num deploy, e com mais do que uma instância cada uma conta à parte. As perdas abertas e as rejeições contam-se na base de dados.
+- **Muitas pessoas atrás do mesmo IP.** A rede do ISEP pode sair por poucos IPs. O limite por IP é folgado por isso, e deve ser revisto com o uso real.
+- **Auditoria.** Os bloqueios só passam para a auditoria quando ela existir (US-03).
+
 ## Sensitive data
 
 | Dado | Onde | Para quê | Quem vê | Sensibilidade |
@@ -152,7 +173,7 @@ Princípios:
 ## Retention considerations
 
 - **Cada dado tem um prazo, um evento que o inicia e uma ação no fim:** apagar ou anonimizar.
-- **Os prazos são parâmetros que o administrador configura**, e não valores fixos no código. A tarefa de retenção aplica-os automaticamente (US-25).
+- **Os prazos são parâmetros**, e não valores fixos no código. A [tarefa de retenção](#tarefa-de-retenção) aplica-os automaticamente (US-25). Por agora mudam-se por variável de ambiente; não há uma página para o administrador.
 - **O objeto e os dados têm prazos diferentes.** O destino do objeto não reclamado (doação ou descarte) segue o prazo legal ou o regulamento aplicável; o regulamento da FCTUC serve de referência [R5]. Os dados do caso seguem a tabela abaixo.
 - **A eliminação chega às cópias:** backups e dead-letter queue expiram por rotação. O texto enviado ao modelo não é guardado, porque o modelo é local (ADR-001).
 - **O que é agregado mantém-se** (indicadores, avaliação da IA), porque não tem dados pessoais.
@@ -160,7 +181,7 @@ Princípios:
 | Dado | Início do prazo | No fim do prazo |
 |---|---|---|
 | Conversa com o assistente | Criação do registo de perda | Não é guardada  |
-| Registo de perda sem correspondência | Criação | Passa a "Expirado" e é apagado |
+| Registo de perda sem correspondência | Criação | Passa a "Expirado" e, depois do prazo dos casos fechados, os dados pessoais são anonimizados (US-25) |
 | Registo de perda resolvido ou cancelado | Fecho do caso | Os dados pessoais são anonimizados (US-25) |
 | Objeto encontrado não reclamado | Registo na portaria | Fica marcado para doação ou descarte (US-25); as fotos e os detalhes privados são apagados |
 | Confirmação no balcão e registo da entrega | Entrega | Anonimizados, depois do tempo necessário para resolver disputas |
@@ -168,6 +189,38 @@ Princípios:
 | Auditoria | Registo | Apagada. O prazo deve ser maior do que o dos casos, para permitir investigar abusos  |
 | Logs, backups e dead-letter queue | Criação | Apagados por rotação |
 | Texto enviado ao LLM | Pedido | Não é guardado: o modelo é local (ADR-001) |
+
+### Tarefa de retenção
+
+Corre na api ao arrancar e a cada 6 horas, porque o servidor da demo se desliga à noite (US-25). Pode repetir-se: o que já foi tratado não volta a ser.
+
+| Prazo | Valor por omissão | O que acontece no fim | Variável |
+|---|---|---|---|
+| Objeto em custódia sem ser reclamado | 180 dias desde o registo | Fica para doação, ou para descarte se for uma chave ou um cartão, e perde os detalhes privados | `RETENTION_UNCLAIMED_ITEM_DAYS`, `RETENTION_DISCARD_CATEGORIES` |
+| Espera pelo dono já avisado | 30 dias desde a validação | Até lá, o objeto não sai da custódia | `RETENTION_NOTICE_GRACE_DAYS` |
+| Perda por resolver, sem objeto à espera no balcão | 180 dias desde o registo | Passa a «Expirado» | `RETENTION_OPEN_REPORT_DAYS` |
+| Caso fechado | 90 dias desde a última alteração | É anonimizado | `RETENTION_CLOSED_CASE_DAYS` |
+
+Os valores são uma proposta da equipa: 180 dias aproximam-se do «até ao fim do semestre» do Bloco B (C1). Com `0`, o prazo fica desligado, e um valor inválido impede a api de arrancar. `RETENTION_INTERVAL_HOURS` muda de quanto em quanto tempo a tarefa corre.
+
+**O que a anonimização tira e o que fica:**
+
+| Dado | Sai | Fica |
+|---|---|---|
+| Registo de perda | Dono, descrição, detalhes, locais escritos à mão, código do caso | Estado, datas e códigos de espaço (`B201`) |
+| Objeto encontrado | Descrição, local, detalhes privados, quem o entregou | Categoria, estado, datas, código de custódia |
+| Sugestão | Explicação, motivo da rejeição, código do caso | Pontuação, origem e estado |
+| Aviso ao dono | Tudo: é apagado | — |
+| Confirmação no balcão | Motivo da rejeição, código do caso | Decisão, datas e o vigilante que decidiu |
+
+**O que ainda não cobre:**
+
+- **A cópia do worker e os eventos do outbox.** Guardam a descrição do objeto e da perda, já sem emails, telefones nem IBAN e sem o ID do dono, mas não têm prazo.
+- **O vigilante que decidiu** fica na confirmação, até a auditoria existir (US-03).
+- **Um objeto «Em confirmação» que não chegou a ser entregue** não tem prazo.
+- **Cartão de Cidadão.** Tem de ser encaminhado de imediato pelo vigilante; a tarefa não o distingue dos outros cartões.
+
+**Baixar um prazo apaga dados na passagem seguinte**, e só um [backup](../sprint-b/12-backup-e-reposicao-da-bd.md) os recupera.
 
 
 
