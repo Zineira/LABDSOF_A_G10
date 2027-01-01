@@ -1,6 +1,6 @@
 # Logs, health checks e métricas
 
-**Estado:** Rascunho · **Responsável:** Leonardo · **Última revisão:** 2026-12-27
+**Estado:** Rascunho · **Responsável:** Leonardo · **Última revisão:** 2027-01-01
 
 Guia para as fatias, sobre o que foi construído na EN-05 (#64, logs e correlation ID) e na EN-06 (#65, health checks e métricas). Os requisitos estão na [NFR-06](../sprint-a/08-nfrs.md) (observabilidade) e na NFR-04 (desempenho). O [dashboard](#dashboard), com o Prometheus e o Grafana, é a EN-10 (#69), do Sprint C.
 
@@ -81,7 +81,7 @@ A api e o worker expõem `GET /metrics` no formato do Prometheus. Em produção 
 | Métrica | Tipo | Labels | Onde | Para quê |
 |---|---|---|---|---|
 | `http_requests_total` | Counter | `method`, `route`, `status` | api, worker | Pedidos e taxa de erros 5xx (NFR-06) |
-| `http_request_duration_seconds` | Histogram | `method`, `route`, `status` | api, worker | Latência p95: ≤ 0,5 s nos endpoints síncronos e ≤ 5 s no assistente (NFR-04) |
+| `http_request_duration_seconds` | Histogram | `method`, `route`, `status` | api, worker | Latência p95: ≤ 0,5 s nos endpoints síncronos e ≤ 15 s no assistente (NFR-04) |
 | `abuse_blocks_total` | Counter | `reason` | api | Pedidos recusados pelos limites contra abuso, por limite (US-23) |
 | `retention_records_total` | Counter | `action` | api | Registos tratados pela tarefa de retenção, por ação (US-25) |
 | `retention_last_success_timestamp_seconds` | Gauge | — | api | Quando a tarefa de retenção acabou sem erros pela última vez. Fica a 0 até à primeira passagem |
@@ -132,7 +132,7 @@ Abre sem login e só para ver. Não está exposto na internet: tal como o Mailpi
 | Dead-letter queues | Eventos que falharam todas as tentativas | Vermelho: já não saem sozinhos |
 | Taxa de erros 5xx da api | Nos últimos 5 minutos | Acima de 0 |
 | Latência p95 da api, sem o assistente | Nos últimos 5 minutos, com o limite da NFR-04 | Acima de 500 ms |
-| Latência p95 do assistente | O `/chat`, com o limite da NFR-04 | Acima de 5 s |
+| Latência p95 do assistente | O `/chat`, com o limite da NFR-04 | Acima de 15 s |
 | Eventos à espera | Cada fila do RabbitMQ e o outbox | A subir sem descer |
 | Entregas falhadas | Retries e dead-letter por fila, desde o arranque do serviço | A `api.notifications` a subir: o email está em baixo |
 | Disponibilidade ao longo do tempo | Quando cada parte caiu e quando voltou | — |

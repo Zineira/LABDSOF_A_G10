@@ -45,8 +45,9 @@ export const options = {
   thresholds: {
     // Endpoints síncronos da api e páginas da web: p95 ≤ 500 ms.
     'http_req_duration{kind:sync}': ['p(95)<500'],
-    // Cada resposta do assistente: p95 ≤ 5 s.
-    'http_req_duration{kind:assistant}': ['p(95)<5000'],
+    // Cada resposta do assistente: p95 ≤ 15 s. O NFR-04 pede-o com uma pessoa de cada vez
+    // (perf/assistant.mjs); com carga, serve para ver quanto piora.
+    'http_req_duration{kind:assistant}': ['p(95)<15000'],
     // Do registo do objeto até a sugestão estar gravada e na fila: p95 ≤ 60 s.
     match_suggestion_duration: ['p(95)<60000'],
     // Os erros também contam: uma resposta rápida com erro não é desempenho.

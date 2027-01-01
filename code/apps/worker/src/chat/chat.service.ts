@@ -305,6 +305,7 @@ export class ChatService {
     field: Field,
     draft: Draft,
   ): Promise<{ text: string; usedAi: boolean; aiFailed?: boolean }> {
+    let usedAi = false;
     let aiFailed = false;
     if (
       field === 'details' &&
@@ -321,6 +322,9 @@ export class ChatService {
           DETAILS_SCHEMA,
           DETAILS_EXAMPLES[draft.kind],
         );
+        // Conta como usado mesmo que a pergunta não sirva: o modelo respondeu, e a pessoa
+        // esperou por ele.
+        usedAi = true;
         const trimmed = text.trim();
         if (
           trimmed.endsWith('?') &&
@@ -330,7 +334,7 @@ export class ChatService {
         ) {
           return {
             text: `${trimmed} ${privacyNote(draft.kind)}`,
-            usedAi: true,
+            usedAi,
           };
         }
       } catch (error) {
@@ -338,6 +342,6 @@ export class ChatService {
         aiFailed = true;
       }
     }
-    return { text: question(field, draft), usedAi: false, aiFailed };
+    return { text: question(field, draft), usedAi, aiFailed };
   }
 }

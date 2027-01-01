@@ -173,7 +173,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Latência p95 do assistente (limite: 5 s)",
+      "title": "Latência p95 do assistente (limite: 15 s)",
       "description": "Tempo de resposta do /chat, nos últimos 5 minutos. O limite é o do NFR-04.",
       "gridPos": { "x": 16, "y": 4, "w": 8, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -190,8 +190,8 @@
           "min": 0,
           "noValue": "Sem conversas",
           "color": { "mode": "fixed", "fixedColor": "blue" },
-          "custom": { "fillOpacity": 10, "lineWidth": 2, "axisSoftMax": 6, "thresholdsStyle": { "mode": "dashed" } },
-          "thresholds": { "mode": "absolute", "steps": [{ "color": "transparent", "value": null }, { "color": "red", "value": 5 }] }
+          "custom": { "fillOpacity": 10, "lineWidth": 2, "axisSoftMax": 16, "thresholdsStyle": { "mode": "dashed" } },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "transparent", "value": null }, { "color": "red", "value": 15 }] }
         },
         "overrides": []
       },

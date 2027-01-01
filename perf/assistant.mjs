@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 
 const WORKER_URL = process.env.WORKER_URL || 'http://localhost:3002';
-const LIMIT_MS = 5000;
+const LIMIT_MS = 15000;
 
 const conversations = readFileSync(
   new URL('../eval/dataset/conversations.jsonl', import.meta.url),

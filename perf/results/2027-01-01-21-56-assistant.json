@@ -1,0 +1,189 @@
+{
+  "date": "2027-01-01T21:56:20.470Z",
+  "model": "qwen2.5:3b",
+  "llm": "up",
+  "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz (12 threads)",
+  "conversations": 10,
+  "all": {
+    "messages": 26,
+    "p50": 2143,
+    "p95": 15483,
+    "max": 21679
+  },
+  "model_answered": {
+    "messages": 12,
+    "p50": 7986,
+    "p95": 21679,
+    "max": 21679
+  },
+  "rules_only": {
+    "messages": 14,
+    "p50": 32,
+    "p95": 5891,
+    "max": 5891
+  },
+  "model_failed": {
+    "messages": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "samples": [
+    {
+      "conversationId": "C-01",
+      "asked": null,
+      "kind": "model",
+      "ms": 21679
+    },
+    {
+      "conversationId": "C-01",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 34
+    },
+    {
+      "conversationId": "C-02",
+      "asked": null,
+      "kind": "model",
+      "ms": 15483
+    },
+    {
+      "conversationId": "C-02",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 46
+    },
+    {
+      "conversationId": "C-03",
+      "asked": null,
+      "kind": "model",
+      "ms": 7255
+    },
+    {
+      "conversationId": "C-03",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 21
+    },
+    {
+      "conversationId": "C-04",
+      "asked": null,
+      "kind": "model",
+      "ms": 7986
+    },
+    {
+      "conversationId": "C-04",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 15
+    },
+    {
+      "conversationId": "C-05",
+      "asked": null,
+      "kind": "model",
+      "ms": 8727
+    },
+    {
+      "conversationId": "C-05",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 54
+    },
+    {
+      "conversationId": "C-06",
+      "asked": null,
+      "kind": "model",
+      "ms": 9829
+    },
+    {
+      "conversationId": "C-06",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 43
+    },
+    {
+      "conversationId": "C-07",
+      "asked": null,
+      "kind": "model",
+      "ms": 10525
+    },
+    {
+      "conversationId": "C-07",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 51
+    },
+    {
+      "conversationId": "C-08",
+      "asked": null,
+      "kind": "model",
+      "ms": 13288
+    },
+    {
+      "conversationId": "C-08",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 10
+    },
+    {
+      "conversationId": "C-09",
+      "asked": null,
+      "kind": "model",
+      "ms": 2143
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "description",
+      "kind": "model",
+      "ms": 5140
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 32
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 4364
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 12
+    },
+    {
+      "conversationId": "C-10",
+      "asked": null,
+      "kind": "model",
+      "ms": 2220
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2746
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 5891
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 13
+    }
+  ]
+}

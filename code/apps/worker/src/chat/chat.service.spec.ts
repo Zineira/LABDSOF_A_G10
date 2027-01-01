@@ -261,12 +261,9 @@ describe('ChatService against prompt injection and personal data (US-15)', () =>
   );
 
   it('uses the fixed question when the model asks for personal data', async () => {
-    const generateJson = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('down'))
-      .mockResolvedValueOnce({
-        question: 'Qual é o teu email e o número do cartão?',
-      });
+    const generateJson = vi.fn().mockResolvedValueOnce({
+      question: 'Qual é o teu email e o número do cartão?',
+    });
 
     const turn = await serviceWith(generateJson).reply(
       {
@@ -280,7 +277,9 @@ describe('ChatService against prompt injection and personal data (US-15)', () =>
 
     expect(turn.draft.asking).toBe('details');
     expect(turn.reply).toMatch(/^Que detalhes permitem reconhecer: carteira\?/);
-    expect(turn.usedAi).toBe(false);
+    // O modelo respondeu, mas a pergunta dele não serve.
+    expect(turn.usedAi).toBe(true);
+    expect(turn.aiFailed).toBeUndefined();
   });
 });
 
