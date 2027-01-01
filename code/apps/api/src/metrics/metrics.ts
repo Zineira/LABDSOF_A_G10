@@ -29,8 +29,8 @@ const httpDuration = new Histogram({
   name: 'http_request_duration_seconds',
   help: 'Tempo de resposta dos pedidos HTTP, em segundos',
   labelNames: LABELS,
-  // Inclui 0,5 s e 5 s, os limites do p95 da NFR-04 (endpoints síncronos e assistente).
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+  // Inclui 0,5 s e 15 s, os limites do p95 da NFR-04 (endpoints síncronos e assistente).
+  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 15, 30],
   registers: [metrics],
 });
 

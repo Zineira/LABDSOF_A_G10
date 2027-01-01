@@ -11,6 +11,8 @@ export type WorkerTurn = {
   draft: ChatDraftDto;
   complete: boolean;
   usedAi: boolean;
+  /** Tentou-se usar o modelo e não respondeu (#223). */
+  aiFailed?: true;
   /** Numa perda confirmada: o local e a hora como o formulário os dá (US-05). */
   report?: {
     locations: string[];

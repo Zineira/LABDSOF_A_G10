@@ -28,6 +28,16 @@ describe('ChatService', () => {
     );
   }
 
+  it('tells the page when the model did not answer (#223)', async () => {
+    const turn = { reply: 'Onde o perdeste?', draft: { kind: 'lost' }, complete: false, usedAi: false };
+    const service = serviceWith(
+      vi.fn().mockResolvedValueOnce({ ...turn, aiFailed: true }).mockResolvedValueOnce(turn),
+    );
+
+    expect(await service.send({ message: 'perdi' }, member)).toMatchObject({ aiFailed: true });
+    expect(await service.send({ message: 'perdi' }, member)).not.toHaveProperty('aiFailed');
+  });
+
   it('saves a found item when the worker finishes the conversation', async () => {
     const draft = {
       kind: 'found' as const,

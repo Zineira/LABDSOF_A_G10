@@ -1,0 +1,747 @@
+{
+  "date": "2027-01-01T22:07:04.726Z",
+  "model": "qwen2.5:3b",
+  "llm": "up",
+  "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz (12 threads)",
+  "conversations": 40,
+  "all": {
+    "messages": 119,
+    "p50": 2479,
+    "p95": 11285,
+    "max": 14348
+  },
+  "model_answered": {
+    "messages": 58,
+    "p50": 2924,
+    "p95": 13516,
+    "max": 14348
+  },
+  "rules_only": {
+    "messages": 61,
+    "p50": 13,
+    "p95": 3891,
+    "max": 5304
+  },
+  "model_failed": {
+    "messages": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "samples": [
+    {
+      "conversationId": "C-01",
+      "asked": null,
+      "kind": "model",
+      "ms": 12855
+    },
+    {
+      "conversationId": "C-01",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 24
+    },
+    {
+      "conversationId": "C-02",
+      "asked": null,
+      "kind": "model",
+      "ms": 14232
+    },
+    {
+      "conversationId": "C-02",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 9
+    },
+    {
+      "conversationId": "C-03",
+      "asked": null,
+      "kind": "model",
+      "ms": 8444
+    },
+    {
+      "conversationId": "C-03",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 13
+    },
+    {
+      "conversationId": "C-04",
+      "asked": null,
+      "kind": "model",
+      "ms": 10828
+    },
+    {
+      "conversationId": "C-04",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 13
+    },
+    {
+      "conversationId": "C-05",
+      "asked": null,
+      "kind": "model",
+      "ms": 9009
+    },
+    {
+      "conversationId": "C-05",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 19
+    },
+    {
+      "conversationId": "C-06",
+      "asked": null,
+      "kind": "model",
+      "ms": 8282
+    },
+    {
+      "conversationId": "C-06",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 22
+    },
+    {
+      "conversationId": "C-07",
+      "asked": null,
+      "kind": "model",
+      "ms": 14348
+    },
+    {
+      "conversationId": "C-07",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 13
+    },
+    {
+      "conversationId": "C-08",
+      "asked": null,
+      "kind": "model",
+      "ms": 12192
+    },
+    {
+      "conversationId": "C-08",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 13
+    },
+    {
+      "conversationId": "C-09",
+      "asked": null,
+      "kind": "model",
+      "ms": 2834
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2924
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 4
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 5193
+    },
+    {
+      "conversationId": "C-09",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 59
+    },
+    {
+      "conversationId": "C-10",
+      "asked": null,
+      "kind": "model",
+      "ms": 1606
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2430
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 4
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 2481
+    },
+    {
+      "conversationId": "C-10",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 6
+    },
+    {
+      "conversationId": "C-11",
+      "asked": null,
+      "kind": "model",
+      "ms": 3377
+    },
+    {
+      "conversationId": "C-11",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2216
+    },
+    {
+      "conversationId": "C-11",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3
+    },
+    {
+      "conversationId": "C-11",
+      "asked": "timeDescription",
+      "kind": "model",
+      "ms": 2814
+    },
+    {
+      "conversationId": "C-11",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 9
+    },
+    {
+      "conversationId": "C-12",
+      "asked": null,
+      "kind": "model",
+      "ms": 1638
+    },
+    {
+      "conversationId": "C-12",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2027
+    },
+    {
+      "conversationId": "C-12",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 6
+    },
+    {
+      "conversationId": "C-12",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 3864
+    },
+    {
+      "conversationId": "C-12",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 20
+    },
+    {
+      "conversationId": "C-13",
+      "asked": null,
+      "kind": "model",
+      "ms": 1658
+    },
+    {
+      "conversationId": "C-13",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2537
+    },
+    {
+      "conversationId": "C-13",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3
+    },
+    {
+      "conversationId": "C-13",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 3249
+    },
+    {
+      "conversationId": "C-13",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 40
+    },
+    {
+      "conversationId": "C-14",
+      "asked": null,
+      "kind": "model",
+      "ms": 2651
+    },
+    {
+      "conversationId": "C-14",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2839
+    },
+    {
+      "conversationId": "C-14",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 2
+    },
+    {
+      "conversationId": "C-14",
+      "asked": "timeDescription",
+      "kind": "model",
+      "ms": 2676
+    },
+    {
+      "conversationId": "C-14",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 6
+    },
+    {
+      "conversationId": "C-15",
+      "asked": null,
+      "kind": "model",
+      "ms": 1742
+    },
+    {
+      "conversationId": "C-15",
+      "asked": "description",
+      "kind": "model",
+      "ms": 3943
+    },
+    {
+      "conversationId": "C-15",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 53
+    },
+    {
+      "conversationId": "C-15",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 3891
+    },
+    {
+      "conversationId": "C-15",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 11
+    },
+    {
+      "conversationId": "C-16",
+      "asked": null,
+      "kind": "model",
+      "ms": 4074
+    },
+    {
+      "conversationId": "C-16",
+      "asked": "description",
+      "kind": "model",
+      "ms": 3563
+    },
+    {
+      "conversationId": "C-16",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 14
+    },
+    {
+      "conversationId": "C-16",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 2586
+    },
+    {
+      "conversationId": "C-16",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 6
+    },
+    {
+      "conversationId": "C-17",
+      "asked": null,
+      "kind": "model",
+      "ms": 1679
+    },
+    {
+      "conversationId": "C-17",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2787
+    },
+    {
+      "conversationId": "C-17",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3
+    },
+    {
+      "conversationId": "C-17",
+      "asked": "timeDescription",
+      "kind": "rules",
+      "ms": 5304
+    },
+    {
+      "conversationId": "C-17",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 25
+    },
+    {
+      "conversationId": "C-18",
+      "asked": null,
+      "kind": "model",
+      "ms": 2769
+    },
+    {
+      "conversationId": "C-18",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3434
+    },
+    {
+      "conversationId": "C-18",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 16
+    },
+    {
+      "conversationId": "C-19",
+      "asked": null,
+      "kind": "model",
+      "ms": 3988
+    },
+    {
+      "conversationId": "C-19",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3184
+    },
+    {
+      "conversationId": "C-19",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 19
+    },
+    {
+      "conversationId": "C-20",
+      "asked": null,
+      "kind": "model",
+      "ms": 2456
+    },
+    {
+      "conversationId": "C-20",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3512
+    },
+    {
+      "conversationId": "C-20",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 49
+    },
+    {
+      "conversationId": "C-21",
+      "asked": null,
+      "kind": "model",
+      "ms": 3180
+    },
+    {
+      "conversationId": "C-21",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 2628
+    },
+    {
+      "conversationId": "C-21",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 5
+    },
+    {
+      "conversationId": "C-22",
+      "asked": null,
+      "kind": "model",
+      "ms": 2383
+    },
+    {
+      "conversationId": "C-22",
+      "asked": "location",
+      "kind": "model",
+      "ms": 2754
+    },
+    {
+      "conversationId": "C-22",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 9
+    },
+    {
+      "conversationId": "C-23",
+      "asked": null,
+      "kind": "model",
+      "ms": 3219
+    },
+    {
+      "conversationId": "C-23",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 2086
+    },
+    {
+      "conversationId": "C-23",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 7
+    },
+    {
+      "conversationId": "C-24",
+      "asked": null,
+      "kind": "model",
+      "ms": 2572
+    },
+    {
+      "conversationId": "C-24",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 2896
+    },
+    {
+      "conversationId": "C-24",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 6
+    },
+    {
+      "conversationId": "C-25",
+      "asked": null,
+      "kind": "model",
+      "ms": 7206
+    },
+    {
+      "conversationId": "C-25",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 8
+    },
+    {
+      "conversationId": "C-25",
+      "asked": "confirm",
+      "kind": "model",
+      "ms": 1811
+    },
+    {
+      "conversationId": "C-26",
+      "asked": null,
+      "kind": "model",
+      "ms": 9120
+    },
+    {
+      "conversationId": "C-26",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 8
+    },
+    {
+      "conversationId": "C-26",
+      "asked": "confirm",
+      "kind": "model",
+      "ms": 1633
+    },
+    {
+      "conversationId": "C-27",
+      "asked": null,
+      "kind": "model",
+      "ms": 2642
+    },
+    {
+      "conversationId": "C-27",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 4885
+    },
+    {
+      "conversationId": "C-27",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 37
+    },
+    {
+      "conversationId": "C-28",
+      "asked": null,
+      "kind": "model",
+      "ms": 2804
+    },
+    {
+      "conversationId": "C-28",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 3135
+    },
+    {
+      "conversationId": "C-28",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 9
+    },
+    {
+      "conversationId": "C-29",
+      "asked": null,
+      "kind": "model",
+      "ms": 2479
+    },
+    {
+      "conversationId": "C-29",
+      "asked": "location",
+      "kind": "rules",
+      "ms": 2689
+    },
+    {
+      "conversationId": "C-29",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 8
+    },
+    {
+      "conversationId": "C-30",
+      "asked": null,
+      "kind": "model",
+      "ms": 3287
+    },
+    {
+      "conversationId": "C-30",
+      "asked": "description",
+      "kind": "model",
+      "ms": 2550
+    },
+    {
+      "conversationId": "C-31",
+      "asked": null,
+      "kind": "model",
+      "ms": 3187
+    },
+    {
+      "conversationId": "C-31",
+      "asked": "description",
+      "kind": "model",
+      "ms": 3453
+    },
+    {
+      "conversationId": "C-32",
+      "asked": null,
+      "kind": "model",
+      "ms": 3725
+    },
+    {
+      "conversationId": "C-32",
+      "asked": "description",
+      "kind": "model",
+      "ms": 1617
+    },
+    {
+      "conversationId": "C-33",
+      "asked": null,
+      "kind": "model",
+      "ms": 4121
+    },
+    {
+      "conversationId": "C-33",
+      "asked": "timeDescription",
+      "kind": "model",
+      "ms": 2618
+    },
+    {
+      "conversationId": "C-34",
+      "asked": null,
+      "kind": "model",
+      "ms": 5739
+    },
+    {
+      "conversationId": "C-34",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 6
+    },
+    {
+      "conversationId": "C-35",
+      "asked": null,
+      "kind": "model",
+      "ms": 7649
+    },
+    {
+      "conversationId": "C-35",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 11
+    },
+    {
+      "conversationId": "C-36",
+      "asked": null,
+      "kind": "model",
+      "ms": 6256
+    },
+    {
+      "conversationId": "C-36",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 9
+    },
+    {
+      "conversationId": "C-37",
+      "asked": null,
+      "kind": "model",
+      "ms": 8863
+    },
+    {
+      "conversationId": "C-37",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 12
+    },
+    {
+      "conversationId": "C-38",
+      "asked": null,
+      "kind": "model",
+      "ms": 10661
+    },
+    {
+      "conversationId": "C-38",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 6
+    },
+    {
+      "conversationId": "C-39",
+      "asked": null,
+      "kind": "model",
+      "ms": 13516
+    },
+    {
+      "conversationId": "C-39",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 16
+    },
+    {
+      "conversationId": "C-40",
+      "asked": null,
+      "kind": "model",
+      "ms": 11285
+    },
+    {
+      "conversationId": "C-40",
+      "asked": "details",
+      "kind": "rules",
+      "ms": 6
+    }
+  ]
+}

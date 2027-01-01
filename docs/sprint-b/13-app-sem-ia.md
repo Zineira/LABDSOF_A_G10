@@ -23,13 +23,13 @@ Um guião para mostrar que o produto continua a funcionar quando a IA, o email o
 2. O Mailpit, a caixa de correio de teste: http://localhost:8025 no PC. No servidor, abrir um túnel noutro terminal com `ssh -L 8025:localhost:8025 azureuser@158.158.40.41` e usar o mesmo endereço.
 3. Um terminal com os logs: `docker compose logs -f api worker`.
 
-**No servidor, aquecer a IA** cerca de 1 minuto antes. A VM não tem GPU: o modelo demora a carregar da primeira vez, e o worker desiste ao fim de 30 s.
+**No servidor, aquecer a IA** cerca de 1 minuto antes. A VM não tem GPU: o modelo demora a carregar da primeira vez. O worker carrega-o ao arrancar e, até lá, o assistente usa as regras; `curl -s localhost:3002/health` dá `"llm":"up"` quando está pronto. Se der `"cold"`:
 
 ```sh
 curl -s localhost:11434/api/generate -d '{"model":"qwen2.5:3b","prompt":"olá","stream":false}' >/dev/null
 ```
 
-O servidor mantém o modelo carregado durante 24 h (`OLLAMA_KEEP_ALIVE` no `docker-compose.prod.yml`). Sem isso, o Ollama descarrega-o ao fim de 5 minutos sem uso, e a primeira pergunta seguinte cai no modo sem IA.
+O servidor mantém o modelo carregado durante 24 h (`OLLAMA_KEEP_ALIVE` do worker e do Ollama, no `docker-compose.prod.yml`). Sem isso, o Ollama descarrega-o ao fim de 5 minutos sem uso, e a primeira pergunta seguinte cai no modo sem IA.
 
 ## 1. A IA em baixo
 
@@ -37,8 +37,8 @@ O servidor mantém o modelo carregado durante 24 h (`OLLAMA_KEEP_ALIVE` no `dock
 |---|---|---|
 | 1 | Com tudo ligado, escrever no assistente: «perdi o meu casaco preto ontem à tarde na sala B201» | O assistente percebe o objeto, o local e a hora de uma vez, e faz uma pergunta sobre os detalhes, escrita pelo modelo. No servidor, demora 10 a 45 s |
 | 2 | `docker compose stop ollama` | — |
-| 3 | Recarregar a página e escrever a mesma frase | O aviso «A IA não está disponível de momento: o assistente faz perguntas fixas.» e a pergunta fixa «Que objeto perdeste?». Responde em segundos. No log do worker: `Extração sem modelo` |
-| 4 | Responder às perguntas: o objeto, o local, a hora e os detalhes | O assistente pergunta um campo de cada vez e mostra o resumo no fim: o registo chega ao fim sem IA |
+| 3 | Recarregar a página e escrever a mesma frase | O aviso «A IA não está disponível de momento: o assistente faz perguntas fixas.» e a pergunta fixa dos detalhes, sem a cor. As regras tiraram o objeto, o local e a hora da frase, por isso não os volta a pedir (#223). Responde em segundos. No log do worker: `Extração sem modelo` |
+| 4 | Responder aos detalhes | O assistente mostra o resumo: o registo chega ao fim sem IA. Com uma frase incompleta («perdi o casaco»), pergunta o que falta, um campo de cada vez |
 | 5 | `docker compose start ollama` | Na mensagem seguinte, volta a usar a IA (depois do arranque a frio, ver acima) |
 
 **A correspondência** também passa às regras quando a IA falha (`FallbackScorer`, US-13): a sugestão fica marcada como «sem IA». Ainda não se vê na aplicação, porque o consumo dos eventos e as sugestões (#198, #199 e #201) não estão na `main`. Até lá, mostra-se com os testes:

@@ -27,6 +27,9 @@ O assistente pede o mesmo que o formulário: o objeto, o local, a hora e os deta
 - **A hora** passa a um intervalo (`when.ts`): "ontem à tarde", "hoje por volta das 10h" (uma hora antes e depois), "30/11 às 14h", "dia 2 de manhã", "quarta à noite", "entre as 10h e as 12h", "há bocado". "Não sei" dá os últimos 7 dias. Uma hora que não se percebe, ou no futuro, volta a ser perguntada, com exemplos.
 - **Antes de gravar**, o assistente mostra o resumo com o local e a hora como vão ficar, e só grava depois de um «sim». Outra resposta é uma correção ("foi na B202", "foi ontem à tarde"), e o resumo volta a aparecer. Sem modelo, as correções de sala, edifício e hora também se reconhecem.
 - A api grava a perda pelo mesmo caminho do formulário, com as mesmas validações, e publica `LostItemReported`. Guarda também o local e a hora como a pessoa os disse.
+- **Não pergunta o que já foi dito** (#223). As regras de `rules.ts` tiram o objeto, o local e a hora de uma frase («perdi uma garrafa azul da Decathlon ontem à tarde na biblioteca»): completam o que o modelo deixa de fora e substituem-no quando ele falha, a meio da conversa ou desde o início. A pergunta dos detalhes não pede a cor nem a marca se já estiverem na descrição. As regras só conhecem português e as formas mais comuns de dizer as coisas: com o resto, o assistente volta a perguntar.
+- **Se demorar mais de 5 s**, a página diz que está a demorar e dá o link do formulário. Se o modelo falhar, aparece o aviso das perguntas fixas.
+- **O que estava dentro** de uma carteira, mochila ou estojo («carteira com 50 euros») passa para os detalhes, e a descrição fica só com o objeto, porque ela vai nos eventos. A mensagem em si é lida pelo modelo, que corre no nosso servidor.
 - Os detalhes continuam a nunca ir para o modelo (US-15).
 
 ## Na api

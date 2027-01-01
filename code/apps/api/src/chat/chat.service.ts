@@ -35,7 +35,12 @@ export class ChatService {
     }
 
     if (!turn.complete) {
-      return { reply: turn.reply, draft: turn.draft, usedAi: turn.usedAi };
+      return {
+        reply: turn.reply,
+        draft: turn.draft,
+        usedAi: turn.usedAi,
+        ...(turn.aiFailed && { aiFailed: turn.aiFailed }),
+      };
     }
 
     const { kind, description, location, timeDescription, details } =

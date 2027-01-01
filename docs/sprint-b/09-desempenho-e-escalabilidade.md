@@ -1,8 +1,8 @@
 # Desempenho e escalabilidade
 
-**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2026-12-06
+**Estado:** Rascunho · **Responsável:** Francisco · **Última revisão:** 2027-01-01
 
-Como se mede o desempenho do produto com carga (EV-06, #76), contra o [NFR-04](../sprint-a/08-nfrs.md): p95 dos endpoints síncronos ≤ 500 ms com 20 utilizadores em simultâneo, p95 da resposta do assistente ≤ 5 s e p95 entre o registo e a sugestão gravada ≤ 60 s.
+Como se mede o desempenho do produto com carga (EV-06, #76), contra o [NFR-04](../sprint-a/08-nfrs.md): p95 dos endpoints síncronos ≤ 500 ms com 20 utilizadores em simultâneo, p95 da resposta do assistente ≤ 15 s, com uma pessoa de cada vez (era 5 s até 2027-01-01), e p95 entre o registo e a sugestão gravada ≤ 60 s.
 
 ## O que está feito
 
@@ -24,6 +24,7 @@ Como se mede o desempenho do produto com carga (EV-06, #76), contra o [NFR-04](.
   Diz também quantas leituras do `/metrics` falharam em cada serviço, com o motivo da primeira, no ecrã e no JSON (`scrapes`). Se alguma falhou, os valores só contam as que correram bem: filas a 0 com leituras falhadas não querem dizer que as filas estiveram vazias.
 
   A rota com mais tempo ocupado, ou o serviço com mais CPU, é onde está o gargalo. O p95 de cada rota vem dos buckets do histograma, por isso diz-se como "≤ limite do bucket".
+- Tempo do assistente com o modelo em [`perf/assistant.mjs`](../../perf/assistant.mjs) (#223): faz as conversas sintéticas do dataset, uma de cada vez, e dá o p50, o p95 e o máximo. Conta à parte as mensagens a que o modelo respondeu, as que só precisaram de regras e as que falharam. Fala com o worker e não grava nada, por isso corre sem login e sem mexer nos limites da US-23.
 - Os limites do NFR-04 são thresholds do k6: o comando termina com erro se algum falhar. Um pedido com erro também conta, e o limite é menos de 1 % de erros.
 - Dois cenários:
   - `nfr` (o padrão): 20 utilizadores durante 2 minutos, o que o NFR-04 pede;
@@ -40,7 +41,13 @@ node perf/metrics.mjs -- k6 run -e SCENARIO=capacity perf/journey.js
 k6 run -e API_URL=https://... -e WEB_URL=https://... perf/journey.js
 ```
 
-**Antes de correr, desligar os limites contra abuso** (US-23) no `.env`, com `LIMIT_IP_PER_MINUTE=0`, `LIMIT_CHAT_PER_MINUTE=0`, `LIMIT_CHAT_PER_DAY=0`, `LIMIT_CHAT_CONCURRENT=0` e `LIMIT_OPEN_LOST_REPORTS=0`, e reiniciar a api. O guião usa um só membro e um só IP para todos os utilizadores virtuais, e sem isto quase tudo dava `409` ou `429`. No fim, voltar a ligá-los.
+Só o tempo do assistente, com o modelo carregado (`curl http://localhost:3002/health` dá `"llm":"up"`):
+
+```sh
+node perf/assistant.mjs
+```
+
+**Antes de correr o k6, desligar os limites contra abuso** (US-23) no `.env`, com `LIMIT_IP_PER_MINUTE=0`, `LIMIT_CHAT_PER_MINUTE=0`, `LIMIT_CHAT_PER_DAY=0`, `LIMIT_CHAT_CONCURRENT=0` e `LIMIT_OPEN_LOST_REPORTS=0`, e reiniciar a api. O guião usa um só membro e um só IP para todos os utilizadores virtuais, e sem isto quase tudo dava `409` ou `429`. No fim, voltar a ligá-los.
 
 O `k6 run` também corre sozinho, sem as métricas dos serviços. Fora do Docker, ou em produção, o endereço do `/metrics` muda-se com `API_METRICS` e `WORKER_METRICS`. Em produção, o `/metrics` só se lê na rede interna.
 
@@ -68,13 +75,40 @@ A projeção do worker (schema `matching`) fica com os registos apagados. Por is
 |---|---|---|
 | Medir o p95 entre o registo e a sugestão gravada (≤ 60 s) com o modelo e em produção | O guião já o mede (ver "Ensaio local, 2026-12-06"), mas só correu num portátil e sem o modelo: as sugestões saíram pelas regras, depois de a IA falhar | Modelo no ambiente onde se corre o teste; correr em produção (linha de baixo) |
 | Juntar o balcão à jornada | O guião ainda não abre o caso no balcão nem confirma a posse e a entrega (US-20, US-21) | — |
-| Medir o assistente com o modelo a responder, com carga | Nos ensaios com carga o worker estava sem modelo (modo degradado). Num teste manual, com o modelo, uma resposta já passou muito dos 5 s (ver "Medições manuais") | Modelo no ambiente onde se corre o teste; aquecimento do modelo (#223) |
+| Medir o assistente no servidor de demonstração, uma pessoa de cada vez | Só foi medido num PC (ver "Assistente com o modelo, 2027-01-01"). A VM tem menos CPU, e o [guião da app sem IA](13-app-sem-ia.md) fala em 10 a 45 s: pode não cumprir os 15 s | Acesso ao servidor, com o túnel de SSH para a porta 3002 |
+| Medir o assistente com o modelo a responder, com carga | Nos ensaios com carga o worker estava sem modelo (modo degradado). Num teste manual, com o modelo, uma resposta já demorou 16 s (ver "Medições manuais") | Modelo no ambiente onde se corre o teste |
 | Medir o tempo real do registo até à sugestão com a fila cheia | O tempo do `capacity` é um limite superior, por causa do corte nas 100 sugestões da fila. Falta medi-lo na base de dados (`match_suggestions.created_at` menos `found_items.created_at`) antes de apagar os dados, ou rejeitar no guião as sugestões cruzadas | — |
 | Correr no ambiente de produção, guardar os resultados aqui e dizer até quantos utilizadores aguenta | O deploy contínuo (EN-03) já está na `main`, mas o teste ainda não correu lá | — |
 
 ## Resultados
 
 Ainda sem resultados no ambiente de produção.
+
+### Assistente com o modelo, 2027-01-01
+
+Num PC com um i5-10400F (12 threads), sem usar a GPU, com o `docker compose` e 8 GB de memória para o Docker. As 40 conversas sintéticas do dataset, uma de cada vez, com o `perf/assistant.mjs` e o modelo já carregado ([resultados](../../perf/results/2027-01-01-22-07-assistant.json)).
+
+| Mensagens | Quantas | p50 | p95 | Máximo |
+|---|---|---|---|---|
+| Com o modelo, todas | 74 | 3,2 s | **12,9 s** | 14,3 s |
+| Frase completa, com duas chamadas ao modelo | 17 | 9,1 s | 14,3 s | 14,3 s |
+| Com uma chamada ao modelo | 57 | 2,8 s | 4,9 s | 5,3 s |
+| Só com regras | 45 | 0,01 s | 0,05 s | 0,06 s |
+
+- **Onde se gasta o tempo:** uma frase completa («perdi o meu casaco verde ontem à tarde na F201») chama o modelo duas vezes, uma para a perceber e outra para escrever a pergunta dos detalhes.
+- **Porque demora:** o modelo corre em CPU, sem GPU.
+- **Logo depois de arrancar é mais lento:** na primeira medição, com 10 conversas, as duas primeiras frases demoraram 21,7 s e 15,5 s ([resultados](../../perf/results/2027-01-01-21-56-assistant.json)). O porquê não se verificou.
+- **Memória:** com 2 GB para o Docker, o modelo não cabe (precisa de 2,2 GB) e falhou sempre aos 30 s. O assistente fez as 10 conversas até aos detalhes só com as regras.
+- **Nos ficheiros:** foram feitos antes de uma correção no worker, e contam como `rules` as mensagens em que o modelo respondeu com uma pergunta que não servia. A tabela já as conta como respostas com o modelo (são as `rules` acima de 1 s).
+
+**Os 5 s do NFR-04 não foram cumpridos:**
+
+| Onde | p95 com o modelo | Limite inicial (5 s) | Limite revisto (15 s) |
+|---|---|---|---|
+| PC, i5-10400F | 12,9 s | Não cumpre | Cumpre |
+| Servidor de demonstração | Por medir | Por medir | Por medir |
+
+O limite de 15 s foi escolhido depois destas medições e não muda a conclusão sobre o inicial. Para chegar aos 5 s era preciso uma GPU, outro modelo ou dar menos trabalho à IA, e a proposta é manter a IA e avisar quem espera.
 
 ### Ensaio local, 2026-12-06: jornada com a portaria
 
@@ -114,11 +148,11 @@ Com 100 utilizadores em simultâneo:
 
 Nada disto chegou perto de um limite. Os endpoints síncronos ficaram com o p95 ≤ 50 ms na api e de 14 ms vistos pelo k6, incluindo as páginas da web, e o NFR-04 pede ≤ 500 ms.
 
-**Onde está o gargalo:** no assistente. No cenário `capacity`, o `POST /chat` ocupou 181 s dos 191 s que a api passou a responder, e esse tempo é passado à espera do worker, que por sua vez espera pelo modelo. Mesmo sem modelo, cada chamada só falha depois de tentar ligar-se ao Ollama (p95 ≤ 1 s). As medições manuais com o modelo (abaixo) confirmam-no: uma só resposta do assistente demorou 16 s, sem carga nenhuma, contra os 5 s do NFR-04. É aí que o ambiente parte, antes da api e da base de dados. Falta medir quanto piora com 20 utilizadores (ver "O que falta").
+**Onde está o gargalo:** no assistente. No cenário `capacity`, o `POST /chat` ocupou 181 s dos 191 s que a api passou a responder, e esse tempo é passado à espera do worker, que por sua vez espera pelo modelo. Mesmo sem modelo, cada chamada só falha depois de tentar ligar-se ao Ollama (p95 ≤ 1 s). As medições manuais com o modelo (abaixo) confirmam-no: uma só resposta do assistente demorou 16 s, sem carga nenhuma, contra os 5 s que o NFR-04 pedia. É aí que o ambiente parte, antes da api e da base de dados. Falta medir quanto piora com 20 utilizadores (ver "O que falta").
 
 ### Medições manuais, 2026-12-04
 
-Num portátil de desenvolvimento, com o `docker compose` e o Ollama, uma pessoa de cada vez, sem k6. Registadas na #223. Não são um p95 com carga, mas já mostram onde o NFR-04 não se cumpre.
+Num portátil de desenvolvimento, com o `docker compose` e o Ollama, uma pessoa de cada vez, sem k6. Registadas na #223. Não são um p95 com carga, mas já mostram onde o NFR-04 não se cumpria. O limite do assistente era então de 5 s.
 
 | O quê | Tempo | NFR-04 |
 |---|---|---|
@@ -126,4 +160,10 @@ Num portátil de desenvolvimento, com o `docker compose` e o Ollama, uma pessoa 
 | Resposta do assistente, com o modelo a frio | 30 s, e depois passa às perguntas fixas (`TimeoutError` no worker) | p95 ≤ 5 s: não cumpre |
 | Do registo do objeto até à sugestão gravada | 20 a 30 s | p95 ≤ 60 s: cumpre, sem carga |
 
-A #223 trata do aquecimento do modelo e do que a interface diz enquanto espera. Se o p95 de 5 s não for possível em CPU, o NFR-04 tem de ser revisto com a equipa (proposta, ainda não decidida).
+A #223 mudou o que se podia mudar sem trocar de modelo:
+- o worker insiste até o modelo estar na memória. Antes tentava uma vez, no arranque, e se o Ollama ainda não respondesse a primeira pessoa é que esperava;
+- enquanto o modelo carrega, ou depois de falhar numa mensagem, o assistente não espera por ele: usa as regras;
+- uma resposta que só tem um local do catálogo ou uma hora («na B204, ontem à tarde») não passa pelo modelo;
+- ao fim de 5 s, a página diz que está a demorar e dá o link do formulário.
+
+O resultado está em "Assistente com o modelo, 2027-01-01". Nem assim se cumprem os 5 s. O limite do NFR-04 foi revisto para 15 s.

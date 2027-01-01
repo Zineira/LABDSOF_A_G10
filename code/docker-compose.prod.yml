@@ -43,6 +43,10 @@ services:
 
   worker:
     image: lostfound-worker:${RELEASE:-local}
+    environment:
+      # Mantém o modelo na memória. O worker manda este valor em cada pedido, e é ele que
+      # vale, não o do container do Ollama (#223).
+      OLLAMA_KEEP_ALIVE: 24h
 
   db:
     restart: unless-stopped

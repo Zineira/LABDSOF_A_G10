@@ -234,6 +234,9 @@ components:
         reply: { type: string }
         draft: { $ref: '#/components/schemas/ChatDraft' }
         usedAi: { type: boolean }
+        aiFailed:
+          description: Só quando se tentou usar o modelo e ele não respondeu, ou ainda está a carregar (#223).
+          const: true
         saved:
           description: Só na última mensagem, quando o registo foi gravado.
           type: object

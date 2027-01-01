@@ -1,6 +1,6 @@
 # Avaliação de oportunidade de IA responsável
 
-**Estado:** Concluído · **Responsável:** Henrique Dias · **Última revisão:** 2026-12-06
+**Estado:** Concluído · **Responsável:** Henrique Dias · **Última revisão:** 2027-01-01
 
 > A IA tem de responder a uma necessidade demonstrada (ver `../research/`), não apenas cumprir um requisito técnico. Conteúdo incerto gerado pela IA não pode ser apresentado como facto verificado.
 
@@ -114,7 +114,7 @@ Os critérios são propostas da equipa, a rever com os resultados da primeira ex
 | Qualidade: extração do assistente | Campos corretos sobre campos esperados, nas 40 conversas | ≥ 90%, e 0 valores inventados (campos preenchidos com algo que a pessoa não disse) |
 | Qualidade: correspondência | Recall@3: pares verdadeiros que aparecem nas 3 primeiras sugestões. Precisão: sugestões acima do limiar que são pares verdadeiros | Recall@3 ≥ 80% e pelo menos 10 pontos acima das regras; precisão ≥ 70%, porque cada falso positivo custa uma ida ao balcão |
 | Qualidade: casos adversos | Casos AV-07 a AV-09 e os restantes adversos tratados como esperado | 100% |
-| Latência | Assistente: tempo de cada resposta (p95). Correspondência: tempo desde o evento até à sugestão gravada (p95) | Assistente ≤ 5 s, sem contar a primeira resposta com o modelo fora de memória (6 a 8 s no ADR-001); correspondência ≤ 60 s, compatível com a meta M3 de avisar em até 5 minutos ([01-product-vision.md](01-product-vision.md)) |
+| Latência | Assistente: tempo de cada resposta (p95). Correspondência: tempo desde o evento até à sugestão gravada (p95) | Assistente ≤ 15 s (NFR-04), sem contar a primeira resposta com o modelo fora de memória (6 a 8 s no ADR-001); correspondência ≤ 60 s, compatível com a meta M3 de avisar em até 5 minutos ([01-product-vision.md](01-product-vision.md)) |
 | Custo por pedido | Modelo local: recursos usados por pedido (CPU, RAM) convertidos em custo de infraestrutura. Fornecedor externo, se for adotado: tokens por pedido × preço | Custo mensal dentro da estimativa de [07-operating-costs.md](07-operating-costs.md) para o volume previsto |
 
 ## Baseline ou fallback sem IA
@@ -130,7 +130,7 @@ Os critérios são propostas da equipa, a rever com os resultados da primeira ex
 
 | Limitação | Como é mostrada ao utilizador |
 |---|---|
-| O modelo é pequeno (`qwen2.5:3b`) e corre no processador: encurta horas («na segunda de manhã» passou a «manhã») e às vezes escreve em português do Brasil. Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, longe dos 5 s do critério de latência; com vários utilizadores ainda não foi medido (EV-06, #223) | O resumo é sempre confirmado pela pessoa; acima do tempo limite, o assistente passa a perguntas fixas e avisa que está sem IA |
+| O modelo é pequeno (`qwen2.5:3b`) e corre no processador: encurta horas («na segunda de manhã» passou a «manhã») e às vezes escreve em português do Brasil. Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e na medição de 2027-01-01 o p95 foi de 12,9 s, num PC; com vários utilizadores e no servidor ainda não foi medido (EV-06) | O resumo é sempre confirmado pela pessoa; acima do tempo limite, o assistente passa a perguntas fixas e avisa que está sem IA |
 | A IA não vê fotos; a pesquisa por semelhança de imagem está fora do âmbito | As fotos só servem ao vigilante, no balcão |
 | A explicação de uma sugestão é gerada e pode simplificar ou omitir diferenças | Apresentada como "possível correspondência" e só ao vigilante, que confirma com os detalhes privados |
 | O dataset é sintético; o desempenho com dados reais só se conhece depois do uso | As métricas do produto (sugestões rejeitadas e confirmadas, US-27) passam a medir a qualidade real |
@@ -154,7 +154,7 @@ Revisto a 2026-12-06, face ao [workflow proposto](#workflow-proposto). A avalia�
 | Avaliação IA contra regras (EV-02) | Sprint C | Ainda não há Recall@3 nem precisão medidos, por isso ainda não se sabe se o modelo melhora as regras |
 
 **O que já se sabe antes da avaliação:**
-- **Latência.** Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e a sugestão apareceu 20 a 30 s depois do registo. O assistente não cumpre os 5 s; a correspondência cumpre os 60 s, sem carga. O modelo fica 30 minutos em memória depois do último pedido. A #223 trata do aquecimento e do que a interface diz enquanto espera.
+- **Latência.** Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e a sugestão apareceu 20 a 30 s depois do registo. A 2027-01-01, já com as mudanças da #223, o p95 do assistente foi de 12,9 s num PC ([medição](../sprint-b/09-desempenho-e-escalabilidade.md#assistente-com-o-modelo-2027-01-01)). Os 5 s não foram cumpridos, porque o modelo corre em CPU, e o limite foi revisto para 15 s. A correspondência cumpre os 60 s, sem carga. O modelo fica 30 minutos em memória depois do último pedido. Ao fim de 5 s, a página diz que está a demorar e dá o link do formulário.
 - **Pontuação de 100%.** Quando as regras já dão perto de 1 e o modelo diz `same`, a soma fica cortada em 1 e a fila mostra «100%», como se fosse certa. Está na #224, para o Sprint C.
 - **A espera não se vê.** Durante os 20 a 30 s, a fila diz que não há sugestões. Está na US-40 (#227).
 

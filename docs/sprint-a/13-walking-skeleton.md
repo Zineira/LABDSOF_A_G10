@@ -36,7 +36,7 @@ flowchart LR
 | Método | Endpoint | Resposta |
 |---|---|---|
 | `POST` | `/chat` | 200 com a resposta, o rascunho atualizado, se a conversa terminou (`complete`) e se usou o modelo (`usedAi`). Não grava nada |
-| `GET` | `/health` | Sempre 200: `"llm":"up"` se o modelo estiver pronto, `"down"` se não estiver |
+| `GET` | `/health` | Sempre 200: `"llm":"up"` se o modelo estiver na memória, `"cold"` se ainda não carregou, `"down"` se não existir ou o Ollama não responder |
 
 
 ## Assistente de conversa
@@ -161,6 +161,7 @@ O CI corre em cada pull request e em cada push para a `main`, com dois jobs:
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL` | `.env` | Credenciais da base de dados |
 | `OLLAMA_MODEL` | `.env` (por omissão `qwen2.5:3b`) | Modelo que o worker usa e que o `ollama-pull` descarrega |
 | `WORKER_URL`, `OLLAMA_URL` | `docker-compose.yml`; fora do Docker usam `localhost` | Endereços do worker e do Ollama |
+| `OLLAMA_KEEP_ALIVE` | Opcional, por omissão `30m`; `24h` no `docker-compose.prod.yml` | Quanto tempo o modelo fica na memória sem uso. O worker manda-o em cada pedido |
 | `OLLAMA_TIMEOUT_MS` | Opcional, por omissão 30000. Fora do Docker lê-se do `.env`; no Docker tem de ser acrescentada ao `environment` do worker no `docker-compose.yml` | Tempo máximo de cada pedido ao modelo |
 
 - As credenciais ficam no `.env`, que não vai para o git. O [`.env.example`](../../code/.env.example) não tem valores reais (T-16 do [modelo de ameaças](12-security-and-privacy.md)). Como o modelo é local, não há chaves de API.
