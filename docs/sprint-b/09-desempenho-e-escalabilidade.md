@@ -96,10 +96,19 @@ Num PC com um i5-10400F (12 threads), sem usar a GPU, com o `docker compose` e 8
 | Só com regras | 45 | 0,01 s | 0,05 s | 0,06 s |
 
 - **Onde se gasta o tempo:** uma frase completa («perdi o meu casaco verde ontem à tarde na F201») chama o modelo duas vezes, uma para a perceber e outra para escrever a pergunta dos detalhes.
-- **Contra o NFR-04:** o p95 de 12,9 s não cumpre os 5 s que estavam pedidos. A equipa podia cortar no que o modelo faz ou rever o limite. A proposta é 15 s, para manter a IA, com o aviso na página ao fim de 5 s.
+- **Porque demora:** o modelo corre em CPU, sem GPU.
 - **Logo depois de arrancar é mais lento:** na primeira medição, com 10 conversas, as duas primeiras frases demoraram 21,7 s e 15,5 s ([resultados](../../perf/results/2027-01-01-21-56-assistant.json)). O porquê não se verificou.
 - **Memória:** com 2 GB para o Docker, o modelo não cabe (precisa de 2,2 GB) e falhou sempre aos 30 s. O assistente fez as 10 conversas até aos detalhes só com as regras.
 - **Nos ficheiros:** foram feitos antes de uma correção no worker, e contam como `rules` as mensagens em que o modelo respondeu com uma pergunta que não servia. A tabela já as conta como respostas com o modelo (são as `rules` acima de 1 s).
+
+**Os 5 s do NFR-04 não foram cumpridos:**
+
+| Onde | p95 com o modelo | Limite inicial (5 s) | Limite revisto (15 s) |
+|---|---|---|---|
+| PC, i5-10400F | 12,9 s | Não cumpre | Cumpre |
+| Servidor de demonstração | Por medir | Por medir | Por medir |
+
+O limite de 15 s foi escolhido depois destas medições e não muda a conclusão sobre o inicial. Para chegar aos 5 s era preciso uma GPU, outro modelo ou dar menos trabalho à IA, e a proposta é manter a IA e avisar quem espera.
 
 ### Ensaio local, 2026-12-06: jornada com a portaria
 
@@ -157,4 +166,4 @@ A #223 mudou o que se podia mudar sem trocar de modelo:
 - uma resposta que só tem um local do catálogo ou uma hora («na B204, ontem à tarde») não passa pelo modelo;
 - ao fim de 5 s, a página diz que está a demorar e dá o link do formulário.
 
-O resultado está em "Assistente com o modelo, 2027-01-01". Como nem assim se chega aos 5 s, o limite do NFR-04 passou para 15 s.
+O resultado está em "Assistente com o modelo, 2027-01-01". Nem assim se cumprem os 5 s. O limite do NFR-04 foi revisto para 15 s.

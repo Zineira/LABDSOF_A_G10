@@ -154,7 +154,7 @@ Revisto a 2026-12-06, face ao [workflow proposto](#workflow-proposto). A avalia�
 | Avaliação IA contra regras (EV-02) | Sprint C | Ainda não há Recall@3 nem precisão medidos, por isso ainda não se sabe se o modelo melhora as regras |
 
 **O que já se sabe antes da avaliação:**
-- **Latência.** Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e a sugestão apareceu 20 a 30 s depois do registo. A 2027-01-01, já com as mudanças da #223, o p95 do assistente foi de 12,9 s num PC ([medição](../sprint-b/09-desempenho-e-escalabilidade.md#assistente-com-o-modelo-2027-01-01)). Por isso, o limite passou de 5 s para 15 s. A correspondência cumpre os 60 s, sem carga. O modelo fica 30 minutos em memória depois do último pedido. Ao fim de 5 s, a página diz que está a demorar e dá o link do formulário.
+- **Latência.** Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e a sugestão apareceu 20 a 30 s depois do registo. A 2027-01-01, já com as mudanças da #223, o p95 do assistente foi de 12,9 s num PC ([medição](../sprint-b/09-desempenho-e-escalabilidade.md#assistente-com-o-modelo-2027-01-01)). Os 5 s não foram cumpridos, porque o modelo corre em CPU, e o limite foi revisto para 15 s. A correspondência cumpre os 60 s, sem carga. O modelo fica 30 minutos em memória depois do último pedido. Ao fim de 5 s, a página diz que está a demorar e dá o link do formulário.
 - **Pontuação de 100%.** Quando as regras já dão perto de 1 e o modelo diz `same`, a soma fica cortada em 1 e a fila mostra «100%», como se fosse certa. Está na #224, para o Sprint C.
 - **A espera não se vê.** Durante os 20 a 30 s, a fila diz que não há sugestões. Está na US-40 (#227).
 
