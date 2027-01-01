@@ -110,13 +110,13 @@ describe('Notification center (e2e)', () => {
     await prisma.notification.deleteMany({ where: { recipientId: user } });
   });
 
-  it("answers 403 when opening someone else's notification and leaves it unread", async () => {
+  it("answers 404 when opening someone else's notification, as if it did not exist, and leaves it unread", async () => {
     const theirs = await notify(other, 'Só para o outro', new Date());
 
     await request(app.getHttpServer())
       .post(`/me/notifications/${theirs.id}/read`)
       .set(as(me))
-      .expect(403);
+      .expect(404);
 
     const stored = await prisma.notification.findUniqueOrThrow({
       where: { id: theirs.id },

@@ -4,6 +4,8 @@ import { getLostItem, getSpaces, listMyLostItems } from "@/lib/api";
 import { lisbonToday, toFormValues } from "../../../lost-form";
 import { ReportForm } from "../../../report-form";
 
+export const metadata = { title: "Editar a perda" };
+
 /** Editar uma perda que ainda está a ser procurada (US-07). */
 export default async function EditLostItemPage({
   params,

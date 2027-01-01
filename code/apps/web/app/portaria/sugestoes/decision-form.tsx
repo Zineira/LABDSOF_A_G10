@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "../../form-error";
 import { type DecisionState, decide } from "./actions";
 
 // US-14: validar avisa o dono com o código do caso; rejeitar não avisa ninguém.
@@ -24,11 +25,7 @@ export function DecisionForm({ id }: { id: string }) {
         maxLength={500}
         placeholder="Por exemplo: cor diferente"
       />
-      {state.error && (
-        <p className="error" role="alert">
-          {state.error}
-        </p>
-      )}
+      <FormError state={state} />
       <div className="actions">
         <button
           type="submit"

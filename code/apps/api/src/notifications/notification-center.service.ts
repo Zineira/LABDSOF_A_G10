@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { matchDedupKey } from './match-notifications.service.js';
@@ -51,11 +47,9 @@ export class NotificationCenterService {
       where: { id },
       select: { recipientId: true, readAt: true },
     });
-    if (!notification) {
+    // O aviso de outra pessoa dá 404, como se não existisse: não diz que existe.
+    if (!notification || notification.recipientId !== userId) {
       throw new NotFoundException();
-    }
-    if (notification.recipientId !== userId) {
-      throw new ForbiddenException();
     }
 
     // Só a primeira abertura conta: a data de leitura não muda depois.

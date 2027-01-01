@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { sessionUser } from "@/lib/session";
 import { DeskMessage } from "./case-view";
 
+export const metadata = { title: "Balcão" };
+
 export const dynamic = "force-dynamic";
 
 // US-20: o vigilante abre o caso pelo código que a pessoa recebeu no aviso.

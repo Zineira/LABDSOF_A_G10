@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { openNotification } from "@/lib/api";
 import { formatDate } from "../format";
 
+export const metadata = { title: "Notificação" };
+
 // Abrir a página marca a notificação como lida (US-18).
 export default async function NotificationPage({
   params,

@@ -3,6 +3,8 @@ import { getNotificationPreferences, listNotifications } from "@/lib/api";
 import { formatDate } from "./format";
 import { PreferencesForm } from "./preferences-form";
 
+export const metadata = { title: "Notificações" };
+
 export default async function NotificationsPage() {
   const [notifications, preferences] = await Promise.all([
     listNotifications(),

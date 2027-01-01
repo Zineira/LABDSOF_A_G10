@@ -4,11 +4,13 @@ import {
   type FormEvent,
   startTransition,
   useActionState,
+  useEffect,
   useRef,
   useState,
 } from "react";
 import type { Space } from "@/lib/api";
 import { editLostItem, reportLostItem } from "./actions";
+import { FormError } from "./form-error";
 import { LocationPicker } from "./location-picker";
 import { type LostForm, type LostFormValues, readLostForm } from "./lost-form";
 
@@ -82,7 +84,16 @@ export function ReportForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [checkError, setCheckError] = useState<string>();
-  const error = checkError ?? state.error;
+  // «Rever» e «Alterar» trocam o formulário pelo resumo: o foco vai para o que apareceu.
+  const summaryText = useRef<HTMLParagraphElement>(null);
+  const firstField = useRef<HTMLTextAreaElement>(null);
+  const reviewing = summary !== null;
+  const wasReviewing = useRef(false);
+  useEffect(() => {
+    if (reviewing) summaryText.current?.focus();
+    else if (wasReviewing.current) firstField.current?.focus();
+    wasReviewing.current = reviewing;
+  }, [reviewing]);
 
   function review() {
     const form = formRef.current;
@@ -110,6 +121,7 @@ export function ReportForm({
 
   return (
     <form
+      id="formulario"
       ref={formRef}
       onSubmit={submit}
       className="panel"
@@ -119,9 +131,10 @@ export function ReportForm({
         {editing ? "Corrige o que registaste" : "Ou usa o formulário"}
       </h2>
       <div className="panel-body report-form">
-        <div className="report-fields" hidden={summary !== null}>
+        <div className="report-fields" hidden={reviewing}>
           <label htmlFor="description">O que perdeste?</label>
           <textarea
+            ref={firstField}
             id="description"
             name="description"
             rows={4}
@@ -158,14 +171,18 @@ export function ReportForm({
           />
           <fieldset className="time-range" disabled={keepInterval}>
             <legend>Se souberes, entre que horas. Pode ser aproximado.</legend>
-            <label htmlFor="from-time">Entre</label>
+            <label htmlFor="from-time">
+              Entre<span className="visually-hidden"> (hora de início)</span>
+            </label>
             <input
               id="from-time"
               name="fromTime"
               type="time"
               defaultValue={values?.fromTime}
             />
-            <label htmlFor="to-time">e</label>
+            <label htmlFor="to-time">
+              e<span className="visually-hidden"> (hora de fim)</span>
+            </label>
             <input
               id="to-time"
               name="toTime"
@@ -191,7 +208,7 @@ export function ReportForm({
 
         {summary && (
           <div className="report-summary">
-            <p>
+            <p ref={summaryText} tabIndex={-1}>
               Confirma os dados antes de {editing ? "guardar" : "registar"}:
             </p>
             <dl className="record">
@@ -234,10 +251,12 @@ export function ReportForm({
           </div>
         )}
 
-        {error && (
+        {checkError ? (
           <p role="alert" className="error">
-            {error}
+            {checkError}
           </p>
+        ) : (
+          <FormError state={state} />
         )}
       </div>
     </form>

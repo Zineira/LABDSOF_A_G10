@@ -30,7 +30,7 @@ export async function reportLostItem(
     }
     return { error: "Não foi possível guardar o registo. Tenta novamente." };
   }
-  redirect(`/lost-items/${id}`);
+  redirect(`/lost-items/${id}?feito=registada`);
 }
 
 /** Guardar as correções de uma perda (US-07). */
@@ -55,7 +55,7 @@ export async function editLostItem(
     };
   }
   revalidatePath(`/lost-items/${id}`);
-  redirect(`/lost-items/${id}`);
+  redirect(`/lost-items/${id}?feito=editada`);
 }
 
 /** Cancelar uma perda (US-07), depois de a pessoa confirmar. */
@@ -68,5 +68,5 @@ export async function cancelLostReport(id: string): Promise<ReportFormState> {
     return { error: "Não foi possível cancelar. Tenta novamente." };
   }
   revalidatePath(`/lost-items/${id}`);
-  return {};
+  redirect(`/lost-items/${id}?feito=cancelada`);
 }

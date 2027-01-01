@@ -3,7 +3,7 @@ import { type DropOffPoint, getDropOffPoints } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Onde entregar · Lost&Found ISEP" };
+export const metadata = { title: "Onde entregar" };
 
 // US-32: quem encontrou um objeto vê onde e a que horas o pode entregar, sem login.
 export default async function DropOffPointsPage() {

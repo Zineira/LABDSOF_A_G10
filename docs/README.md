@@ -13,6 +13,7 @@ Documentação do projeto Lost&Found (LABDSOF 2026/27).
 | [`adr/`](adr/) | Architecture Decision Records |
 | [`feedback/`](feedback/) | Feedback dos docentes (investidores) e decisões revistas |
 | [`diagrams/`](diagrams/) | Imagens e ficheiros-fonte dos diagramas |
+| [`releases/`](releases/) | Notas de cada versão. Ao fazer push da tag `vX.Y.Z`, o workflow [`release.yml`](../.github/workflows/release.yml) constrói as imagens e cria a release em rascunho com as notas |
 | [`getting-started.md`](getting-started.md) | Como correr o projeto: instalação, desenvolvimento, testes e problemas comuns |
 | [`ai-usage.md`](ai-usage.md) | Registo do uso de IA no projeto |
 
