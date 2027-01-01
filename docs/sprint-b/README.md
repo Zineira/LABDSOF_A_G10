@@ -42,7 +42,7 @@ Quem vem à review pode ler só o [14](14-guiao-da-review.md) e seguir os links 
 | 10 | [Logs, health checks e métricas](10-logs-health-checks-e-metricas.md) | Logs em JSON com correlation ID, `/health` e `/metrics` | 12 | Leonardo | Rascunho |
 | 11 | [Deploy no servidor de demo](11-deploy-no-servidor-de-demo.md) | O servidor, o deploy automático, o smoke test e o rollback | 11 | Leonardo | Rascunho |
 | 12 | [Backup e reposição da base de dados](12-backup-e-reposicao-da-bd.md) | O backup diário e a reposição testada no CI | 13 | Francisco | Rascunho |
-| 13 | [App sem IA](13-app-sem-ia.md) | Guião para mostrar que a jornada continua com a IA em baixo e com o email em baixo | 13 | Leonardo | Rascunho |
+| 13 | [App sem IA](13-app-sem-ia.md) | Guião para mostrar que a jornada continua com a IA, o email ou o broker em baixo | 13 | Leonardo | Rascunho |
 
 ## Fecho
 
