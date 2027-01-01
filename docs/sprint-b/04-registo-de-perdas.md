@@ -1,6 +1,6 @@
 # Registo de perdas (F1)
 
-**Estado:** Rascunho · **Responsável:** Lourenço Mendes (F1) · **Última revisão:** 2026-12-04
+**Estado:** Rascunho · **Responsável:** Lourenço Mendes (F1) · **Última revisão:** 2026-12-27
 
 Como se regista uma perda, pelo formulário (US-31, #98) ou pelo assistente (US-05, #35), e o que acontece a seguir.
 
@@ -44,6 +44,20 @@ O assistente pede o mesmo que o formulário: o objeto, o local, a hora e os deta
 - Com uma possível correspondência, a lista diz só onde e quando ir ao balcão e o código do caso: nada do objeto encontrado (FB-01). Nos outros estados, o código e o balcão não aparecem.
 - Uma segunda validação para a mesma perda não muda nada: fica o primeiro caso.
 
+## Editar e cancelar (US-07)
+
+Só o dono, a partir de `/lost-items/{id}` (chega-se lá por «As minhas perdas»). A perda de outra pessoa dá 404.
+
+| Ação | Quando | O que acontece |
+|---|---|---|
+| Editar (`PATCH /lost-items/{id}`) | Só em `OPEN` | Substitui os campos do formulário, com as mesmas validações, e publica outra vez `LostItemReported`. O local e a hora em texto do assistente são apagados |
+| Cancelar (`POST /lost-items/{id}/cancel`) | Em `OPEN` ou `POSSIBLE_MATCH`, sem posse aprovada no balcão | Passa a `CANCELLED`. Na mesma transação, as sugestões por decidir ou validadas ficam `OBSOLETE` |
+
+Fora destes estados a api responde 409.
+
+- **Correspondência depois de editar:** o worker volta a pontuar os pares dessa perda quando o conteúdo mudou, também os que antes ficaram abaixo do limiar. A api não repete uma sugestão que já exista: se estiver por decidir, atualiza-lhe a pontuação; um par rejeitado continua rejeitado. Se o par ficar abaixo do limiar, a sugestão por decidir mantém a pontuação anterior e é o vigilante que decide.
+- **Depois de cancelar:** o código do caso deixa de abrir, o objeto pode ser validado para outra pessoa, e uma sugestão nova para a perda cancelada é ignorada. O mesmo acontece com uma perda resolvida ou expirada (US-25). O worker continua a ter a cópia da perda: quem a filtra é a api.
+
 ## Estados
 
 | Estado | Quando |
@@ -52,7 +66,7 @@ O assistente pede o mesmo que o formulário: o objeto, o local, a hora e os deta
 | `POSSIBLE_MATCH` | O vigilante validou uma sugestão (US-14) |
 | `RESOLVED` | Entregue ao dono no balcão (US-24) |
 | `CANCELLED` | O dono cancelou |
-| `EXPIRED` | Passou o prazo sem correspondência |
+| `EXPIRED` | Passou o prazo sem ser resolvida e sem um objeto à espera no balcão (US-25) |
 
 ## O que falta
 

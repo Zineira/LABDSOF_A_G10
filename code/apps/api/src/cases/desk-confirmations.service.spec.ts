@@ -1,4 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import type { AbuseBlocks } from '../abuse/abuse-blocks.js';
+import type { AbuseLimits } from '../abuse/abuse-limits.js';
 import type { AuthUser } from '../auth/session-token.js';
 import type { OutboxService } from '../events/outbox.service.js';
 import type {
@@ -69,14 +71,21 @@ function setup() {
     $transaction: vi.fn((work: (client: typeof tx) => Promise<unknown>) =>
       work(tx),
     ),
-    deskConfirmation: { findFirst: vi.fn().mockResolvedValue(null) },
+    deskConfirmation: {
+      findFirst: vi.fn().mockResolvedValue(null),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
   };
   const outbox = { add: vi.fn().mockResolvedValue(undefined) };
   const suggestions = {
     findByCaseCode: vi.fn().mockResolvedValue(null),
     closeOnHandover: vi.fn().mockResolvedValue(undefined),
   };
-  const lostItems = { findOne: vi.fn() };
+  const lostItems = {
+    findOne: vi.fn(),
+    reportsOfOwner: vi.fn().mockResolvedValue(null),
+  };
+  const blocks = { record: vi.fn() };
   const foundItems = {
     findForGuard: vi.fn().mockResolvedValue(item()),
     changeStatus: vi.fn().mockResolvedValue({ version: 5 }),
@@ -89,6 +98,8 @@ function setup() {
     lostItems as unknown as LostItemsService,
     foundItems as unknown as FoundItemsService,
     lostReports as unknown as LostReportResolver,
+    { deskRejections: 3, deskLockHours: 24 } as AbuseLimits,
+    blocks as unknown as AbuseBlocks,
   );
   return {
     service,
@@ -99,6 +110,7 @@ function setup() {
     lostItems,
     foundItems,
     lostReports,
+    blocks,
   };
 }
 
@@ -163,6 +175,59 @@ describe('DeskConfirmationsService', () => {
       status: 'REJECTED',
       rejectionReason: 'Não soube dizer o que tinha dentro',
       identityCheck: null,
+    });
+  });
+
+  describe('after several rejections (US-23)', () => {
+    const rejectedAt = (...hoursAgo: number[]) =>
+      hoursAgo.map((h) => ({
+        createdAt: new Date(Date.now() - h * 3_600_000),
+      }));
+    const forPerson = { ...approve, lostReportId: 'lost-1' };
+
+    it('refuses to decide again for the same person, whichever report it is', async () => {
+      const { service, prisma, tx, lostItems, blocks } = setup();
+      lostItems.reportsOfOwner.mockResolvedValue({
+        ownerId: 'member-1',
+        reportIds: ['lost-1', 'lost-2'],
+      });
+      prisma.deskConfirmation.findMany.mockResolvedValue(rejectedAt(1, 2, 3));
+
+      await expect(service.decide(forPerson, guard)).rejects.toThrow(
+        /^Esta pessoa tem 3 ou mais posses rejeitadas/,
+      );
+      expect(
+        prisma.deskConfirmation.findMany.mock.calls[0][0].where,
+      ).toMatchObject({
+        lostReportId: { in: ['lost-1', 'lost-2'] },
+        status: 'REJECTED',
+      });
+      expect(tx.deskConfirmation.create).not.toHaveBeenCalled();
+      expect(blocks.record).toHaveBeenCalledExactlyOnceWith(
+        'desk_rejections',
+        'member-1',
+      );
+    });
+
+    it('still decides below the limit', async () => {
+      const { service, prisma, lostItems } = setup();
+      lostItems.reportsOfOwner.mockResolvedValue({
+        ownerId: 'member-1',
+        reportIds: ['lost-1'],
+      });
+      prisma.deskConfirmation.findMany.mockResolvedValue(rejectedAt(1, 2));
+
+      await expect(service.decide(forPerson, guard)).resolves.toMatchObject({
+        status: 'APPROVED',
+      });
+    });
+
+    it('cannot tell who the person is without a report, so it does not block', async () => {
+      const { service, lostItems } = setup();
+
+      await service.decide(approve, guard);
+
+      expect(lostItems.reportsOfOwner).not.toHaveBeenCalled();
     });
   });
 

@@ -1,9 +1,33 @@
+import { headers as requestHeaders } from "next/headers";
 import { redirect } from "next/navigation";
 import type { LostForm } from "@/app/lost-form";
 import { type SessionUser, sessionToken } from "./session";
 
 // Só é usado no servidor Next.js: o browser nunca fala diretamente com a API.
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
+
+/**
+ * O IP de quem abriu a página, para o limite de pedidos por IP da api (US-23). Sem ele, a
+ * api via todos os pedidos a virem da web, e o limite era o mesmo para todas as pessoas.
+ */
+async function withClientIp(init: RequestInit = {}): Promise<RequestInit> {
+  const headers = new Headers(init.headers);
+  const ip = (await requestHeaders()).get("x-forwarded-for");
+  if (ip) headers.set("X-Forwarded-For", ip);
+  return { ...init, headers };
+}
+
+/** A mensagem de um limite da api (409 ou 429), para mostrar à pessoa (US-23). */
+export class LimitError extends Error {}
+
+async function limitError(res: Response): Promise<LimitError> {
+  const body = await res.json().catch(() => ({}));
+  return new LimitError(
+    typeof body.message === "string"
+      ? body.message
+      : "Demasiados pedidos. Tenta novamente daqui a pouco.",
+  );
+}
 
 /**
  * Pedido à api com o token da sessão. Sem sessão, ou com ela expirada, a api
@@ -13,7 +37,10 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
   const token = await sessionToken();
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  const res = await fetch(
+    `${API_URL}${path}`,
+    await withClientIp({ ...init, headers }),
+  );
   if (res.status === 401) redirect("/login");
   return res;
 }
@@ -91,6 +118,10 @@ export async function sendChatMessage(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message, draft }),
   });
+  // 409: ao gravar a perda no fim da conversa, já tem o máximo de perdas abertas.
+  if (res.status === 429 || res.status === 409) {
+    throw await limitError(res);
+  }
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
   }
@@ -103,10 +134,47 @@ export async function createLostItem(form: LostForm): Promise<LostItemReport> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(form),
   });
+  if (res.status === 429 || res.status === 409) {
+    throw await limitError(res);
+  }
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
   }
   return res.json();
+}
+
+/** Corrige uma perda (US-07). `false` se já não estiver a ser procurada (409). */
+export async function updateLostItem(
+  id: string,
+  form: LostForm,
+): Promise<boolean> {
+  const res = await apiFetch(`/lost-items/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(form),
+  });
+  if (res.status === 409) return false;
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return true;
+}
+
+/** Cancela uma perda (US-07). Devolve a razão da api quando não se pode (409). */
+export async function cancelLostItem(
+  id: string,
+): Promise<{ refused?: string }> {
+  const res = await apiFetch(`/lost-items/${encodeURIComponent(id)}/cancel`, {
+    method: "POST",
+  });
+  if (res.status === 409) {
+    const { message } = (await res.json()) as { message: string };
+    return { refused: message };
+  }
+  if (!res.ok) {
+    throw new Error(`API respondeu ${res.status}`);
+  }
+  return {};
 }
 
 export async function getLostItem(id: string): Promise<LostItemReport | null> {
@@ -122,7 +190,10 @@ export async function getLostItem(id: string): Promise<LostItemReport | null> {
 
 /** Utilizadores de teste do login simulado, ou `null` se o login simulado estiver desligado. */
 export async function getTestUsers(): Promise<SessionUser[] | null> {
-  const res = await fetch(`${API_URL}/auth/test-users`, { cache: "no-store" });
+  const res = await fetch(
+    `${API_URL}/auth/test-users`,
+    await withClientIp({ cache: "no-store" }),
+  );
   if (res.status === 404) {
     return null;
   }
@@ -135,11 +206,14 @@ export async function getTestUsers(): Promise<SessionUser[] | null> {
 export async function mockLogin(
   userId: string,
 ): Promise<{ token: string; expiresAt: string; user: SessionUser }> {
-  const res = await fetch(`${API_URL}/auth/mock-login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ userId }),
-  });
+  const res = await fetch(
+    `${API_URL}/auth/mock-login`,
+    await withClientIp({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    }),
+  );
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
   }
@@ -170,10 +244,13 @@ export async function countUnreadNotifications(): Promise<number | null> {
     return null;
   }
   try {
-    const res = await fetch(`${API_URL}/me/notifications/unread-count`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    });
+    const res = await fetch(
+      `${API_URL}/me/notifications/unread-count`,
+      await withClientIp({
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      }),
+    );
     if (!res.ok) {
       return null;
     }
@@ -277,7 +354,10 @@ export async function getCategories(): Promise<Option[] | null> {
 }
 
 export async function getDropOffPoints(): Promise<DropOffPoint[]> {
-  const res = await fetch(`${API_URL}/drop-off-points`, { cache: "no-store" });
+  const res = await fetch(
+    `${API_URL}/drop-off-points`,
+    await withClientIp({ cache: "no-store" }),
+  );
   if (!res.ok) {
     throw new Error(`API respondeu ${res.status}`);
   }
@@ -452,9 +532,13 @@ export async function decideOwnership(
     body: JSON.stringify(decision),
   });
   if (res.status === 409) {
+    // O objeto já não está em custódia, ou a pessoa está bloqueada (US-23): a api diz qual.
+    const body = await res.json().catch(() => ({}));
     return {
       error:
-        "O objeto já não está em custódia: entretanto foi registada outra decisão. Recarrega o caso.",
+        typeof body.message === "string" && body.message.startsWith("Esta pessoa")
+          ? body.message
+          : "O objeto já não está em custódia: entretanto foi registada outra decisão. Recarrega o caso.",
     };
   }
   if (res.status === 404) {

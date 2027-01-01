@@ -13,7 +13,7 @@ import {
   type FoundItemForGuard,
   FoundItemsService,
 } from '../found-items/found-items.service.js';
-import { Prisma } from '../generated/prisma/client.js';
+import { type LostReportStatus, Prisma } from '../generated/prisma/client.js';
 import { getCorrelationId } from '../logging/correlation.js';
 import { LostItemsService } from '../lost-items/lost-items.service.js';
 import type { SuggestionValidated } from '../notifications/suggestion-validated.js';
@@ -92,7 +92,10 @@ export class SuggestionsService implements OnModuleInit {
     );
   }
 
-  /** Guarda a sugestão. O mesmo par duas vezes não cria nada (o worker pode repetir). */
+  /**
+   * Guarda a sugestão. O mesmo par duas vezes não cria outra (o worker pode repetir): se
+   * ainda estiver por decidir, fica com a pontuação mais recente (perda editada, US-07).
+   */
   async record(event: MatchSuggested): Promise<void> {
     const { value, origin, version, explanation } = event.score ?? {};
     if (
@@ -105,6 +108,15 @@ export class SuggestionsService implements OnModuleInit {
     ) {
       // Lança: o evento vai para a dead-letter queue em vez de ficar uma linha inválida.
       throw new Error(`MatchSuggested inválido (${event.eventId})`);
+    }
+    // O worker guarda uma cópia das perdas: uma já fechada (cancelada, US-07, ou expirada,
+    // US-25) ainda pode ser sugerida.
+    const closed = await this.closedStatus(event.lostReportId);
+    if (closed) {
+      this.logger.log(
+        `Sugestão ignorada: a perda ${event.lostReportId} já está fechada (${closed})`,
+      );
+      return;
     }
     const { count } = await this.prisma.matchSuggestion.createMany({
       data: [
@@ -119,10 +131,25 @@ export class SuggestionsService implements OnModuleInit {
       ],
       skipDuplicates: true,
     });
-    if (count)
+    if (count) {
       this.logger.log(
         `Sugestão ${event.lostReportId} / ${event.foundItemId} na fila (${origin})`,
       );
+      return;
+    }
+    await this.prisma.matchSuggestion.updateMany({
+      where: {
+        lostReportId: event.lostReportId,
+        foundItemId: event.foundItemId,
+        status: 'PROPOSED',
+      },
+      data: {
+        scoreValue: value,
+        scoreOrigin: origin,
+        scoreVersion: version,
+        explanation,
+      },
+    });
   }
 
   /** A fila do vigilante: as sugestões por decidir, as mais prováveis primeiro. */
@@ -138,8 +165,9 @@ export class SuggestionsService implements OnModuleInit {
           this.lostItems.findOne(row.lostReportId).catch(() => null),
           this.foundItems.findForGuard(row.foundItemId).catch(() => null),
         ]);
-        // Perda apagada ou objeto que já saiu da custódia: não há nada a decidir.
-        if (!lost || !found || found.status !== 'IN_CUSTODY') return null;
+        // Perda apagada ou fechada, ou objeto fora da custódia: não há nada a decidir.
+        if (!lost || isClosed(lost.status)) return null;
+        if (!found || found.status !== 'IN_CUSTODY') return null;
         return {
           id: row.id,
           status: 'PROPOSED',
@@ -185,6 +213,13 @@ export class SuggestionsService implements OnModuleInit {
       try {
         return await this.prisma.$transaction(async (tx) => {
           const suggestion = await this.proposed(tx, id);
+          const closed = await this.closedStatus(suggestion.lostReportId);
+          if (closed)
+            throw new ConflictException(
+              closed === 'CANCELLED'
+                ? 'O dono cancelou esta perda'
+                : 'Esta perda já está fechada',
+            );
           const already = await tx.matchSuggestion.findFirst({
             where: { foundItemId: suggestion.foundItemId, status: 'VALIDATED' },
             select: { id: true },
@@ -253,6 +288,33 @@ export class SuggestionsService implements OnModuleInit {
     });
   }
 
+  /**
+   * A perda foi cancelada (US-07): as sugestões por decidir ou validadas ficam
+   * obsoletas, o código do caso deixa de abrir e o objeto fica livre para outra pessoa.
+   */
+  async closeOnCancel(
+    tx: Prisma.TransactionClient,
+    lostReportId: string,
+  ): Promise<void> {
+    await tx.matchSuggestion.updateMany({
+      where: { lostReportId, status: { in: ['PROPOSED', 'VALIDATED'] } },
+      data: { status: 'OBSOLETE' },
+    });
+  }
+
+  /** O estado da perda, se já estiver fechada: não se sugere nem se valida nada para ela. */
+  private async closedStatus(
+    lostReportId: string,
+  ): Promise<LostReportStatus | null> {
+    const lost = await this.lostItems
+      .findOne(lostReportId)
+      .catch((error: unknown) => {
+        if (error instanceof NotFoundException) return null;
+        throw error;
+      });
+    return lost && isClosed(lost.status) ? lost.status : null;
+  }
+
   private async proposed(tx: Prisma.TransactionClient, id: string) {
     const suggestion = await tx.matchSuggestion.findUnique({ where: { id } });
     if (!suggestion)
@@ -277,6 +339,10 @@ export class SuggestionsService implements OnModuleInit {
     if (count === 0)
       throw new ConflictException('A sugestão foi decidida por outro pedido');
   }
+}
+
+function isClosed(status: LostReportStatus): boolean {
+  return status !== 'OPEN' && status !== 'POSSIBLE_MATCH';
 }
 
 const ALREADY_VALIDATED =

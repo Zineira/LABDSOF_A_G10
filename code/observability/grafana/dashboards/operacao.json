@@ -1,0 +1,258 @@
+{
+  "uid": "lostfound-operacao",
+  "title": "Lost&Found · Operação",
+  "description": "SLIs do NFR-06, com os limites do NFR-04. Só valores agregados (T-13).",
+  "tags": ["lostfound"],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "15s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Api",
+      "description": "O Prometheus consegue ler o /metrics da api.",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "up{job=\"api\"}", "instant": true }],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sem dados",
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "Em baixo", "color": "red", "index": 0 }, "1": { "text": "A funcionar", "color": "green", "index": 1 } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Worker",
+      "description": "O Prometheus consegue ler o /metrics do worker.",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "up{job=\"worker\"}", "instant": true }],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sem dados",
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "Em baixo", "color": "red", "index": 0 }, "1": { "text": "A funcionar", "color": "green", "index": 1 } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Modelo de IA",
+      "description": "Sem o modelo, o assistente faz perguntas fixas e a correspondência usa as regras.",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "llm_available{job=\"worker\"}", "instant": true }],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sem dados",
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "Modo sem IA", "color": "orange", "index": 0 }, "1": { "text": "Disponível", "color": "green", "index": 1 } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Broker",
+      "description": "Em baixo se a api ou o worker não tiverem ligação ao RabbitMQ. Os eventos esperam no outbox.",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "min(event_broker_connected)", "instant": true }],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sem dados",
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "Em baixo", "color": "red", "index": 0 }, "1": { "text": "Ligado", "color": "green", "index": 1 } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Eventos no outbox",
+      "description": "Eventos gravados na base de dados que ainda não saíram para o broker.",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "outbox_pending_events{job=\"api\"}", "instant": true }],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sem dados",
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Dead-letter queues",
+      "description": "Eventos que falharam todas as tentativas. Deve ser 0.",
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(event_dead_letter_messages)", "instant": true }],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Sem broker",
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Taxa de erros 5xx da api",
+      "description": "Pedidos com erro 5xx sobre o total, nos últimos 5 minutos. Sem pedidos, não há linha.",
+      "gridPos": { "x": 0, "y": 4, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(http_requests_total{job=\"api\",status=~\"5..\"}[5m])) or vector(0)) / (sum(rate(http_requests_total{job=\"api\"}[5m])) > 0)",
+          "legendFormat": "Erros 5xx"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit", "min": 0, "noValue": "Sem pedidos", "color": { "mode": "fixed", "fixedColor": "red" }, "custom": { "fillOpacity": 10, "lineWidth": 2, "axisSoftMax": 0.05 } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Latência p95 da api, sem o assistente (limite: 500 ms)",
+      "description": "Estimada pelos intervalos do histograma, nos últimos 5 minutos. O limite é o do NFR-04.",
+      "gridPos": { "x": 8, "y": 4, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"api\",route!=\"/chat\"}[5m])))",
+          "legendFormat": "p95"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "noValue": "Sem pedidos",
+          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "custom": { "fillOpacity": 10, "lineWidth": 2, "axisSoftMax": 0.6, "thresholdsStyle": { "mode": "dashed" } },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "transparent", "value": null }, { "color": "red", "value": 0.5 }] }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Latência p95 do assistente (limite: 5 s)",
+      "description": "Tempo de resposta do /chat, nos últimos 5 minutos. O limite é o do NFR-04.",
+      "gridPos": { "x": 16, "y": 4, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"api\",route=\"/chat\"}[5m])))",
+          "legendFormat": "p95"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "noValue": "Sem conversas",
+          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "custom": { "fillOpacity": 10, "lineWidth": 2, "axisSoftMax": 6, "thresholdsStyle": { "mode": "dashed" } },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "transparent", "value": null }, { "color": "red", "value": 5 }] }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Eventos à espera",
+      "description": "Mensagens em cada fila do RabbitMQ e eventos no outbox. Sem broker, as filas desaparecem e o outbox sobe.",
+      "gridPos": { "x": 0, "y": 12, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (queue) (event_queue_messages)", "legendFormat": "{{queue}}" },
+        { "refId": "B", "expr": "outbox_pending_events{job=\"api\"}", "legendFormat": "outbox" }
+      ],
+      "fieldConfig": {
+        "defaults": { "min": 0, "decimals": 0, "noValue": "Sem dados", "custom": { "fillOpacity": 10, "lineWidth": 2, "axisSoftMax": 5 } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Entregas falhadas, desde o arranque",
+      "description": "Eventos que voltaram a ser tentados (retry) ou foram para a dead-letter queue. O email em baixo vê-se aqui, na fila api.notifications.",
+      "gridPos": { "x": 8, "y": 12, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (queue, outcome) (events_consumed_total{outcome!=\"success\"})", "legendFormat": "{{queue}} · {{outcome}}" }
+      ],
+      "fieldConfig": {
+        "defaults": { "min": 0, "decimals": 0, "noValue": "Sem falhas", "custom": { "fillOpacity": 10, "lineWidth": 2, "axisSoftMax": 5, "lineInterpolation": "stepAfter" } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 12,
+      "type": "state-timeline",
+      "title": "Disponibilidade ao longo do tempo",
+      "description": "Quando cada parte esteve em baixo e quando voltou.",
+      "gridPos": { "x": 16, "y": 12, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "up{job=\"api\"}", "legendFormat": "Api" },
+        { "refId": "B", "expr": "up{job=\"worker\"}", "legendFormat": "Worker" },
+        { "refId": "C", "expr": "llm_available{job=\"worker\"}", "legendFormat": "Modelo" },
+        { "refId": "D", "expr": "min(event_broker_connected)", "legendFormat": "Broker" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 80, "lineWidth": 0 },
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "Em baixo", "color": "red", "index": 0 }, "1": { "text": "A funcionar", "color": "green", "index": 1 } } }
+          ]
+        },
+        "overrides": []
+      },
+      "options": { "mergeValues": true, "showValue": "never", "rowHeight": 0.8, "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single" } }
+    }
+  ]
+}

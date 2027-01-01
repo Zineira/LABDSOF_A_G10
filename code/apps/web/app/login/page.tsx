@@ -3,6 +3,8 @@ import { getTestUsers } from "@/lib/api";
 import type { SessionUser } from "@/lib/session";
 import { login } from "./actions";
 
+export const metadata = { title: "Entrar" };
+
 export const dynamic = "force-dynamic";
 
 const ROLE_LABELS: Record<SessionUser["role"], string> = {

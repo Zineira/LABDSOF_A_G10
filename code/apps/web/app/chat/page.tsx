@@ -1,5 +1,7 @@
 import { ChatBox } from "./chat-box";
 
+export const metadata = { title: "Assistente" };
+
 export default function ChatPage() {
   return (
     <main className="page page-width">

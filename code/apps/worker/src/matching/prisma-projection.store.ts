@@ -45,6 +45,32 @@ export class PrismaProjectionStore implements ProjectionStore {
     });
   }
 
+  async find(
+    side: ProjectionEntry['side'],
+    id: string,
+  ): Promise<ProjectionEntry | null> {
+    const row = await this.prisma.projectionEntry.findUnique({
+      where: { side_id: { side, id } },
+    });
+    if (!row) return null;
+    return {
+      side,
+      id: row.id,
+      ...(row.category !== null && { category: row.category }),
+      description: row.description,
+      locations: row.locations,
+      approximateLocation: row.approximateLocation,
+      dates: {
+        from: row.dateFrom.toISOString(),
+        to: row.dateTo.toISOString(),
+      },
+    };
+  }
+
+  async forgetCandidates(lostReportId: string): Promise<void> {
+    await this.prisma.candidate.deleteMany({ where: { lostReportId } });
+  }
+
   async listSide(side: ProjectionEntry['side']): Promise<ProjectionEntry[]> {
     const rows = await this.prisma.projectionEntry.findMany({
       where: { side },

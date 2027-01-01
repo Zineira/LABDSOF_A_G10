@@ -4,13 +4,15 @@ import {
   type FormEvent,
   startTransition,
   useActionState,
+  useEffect,
   useRef,
   useState,
 } from "react";
 import type { Space } from "@/lib/api";
-import { reportLostItem } from "./actions";
+import { editLostItem, reportLostItem } from "./actions";
+import { FormError } from "./form-error";
 import { LocationPicker } from "./location-picker";
-import { type LostForm, readLostForm } from "./lost-form";
+import { type LostForm, type LostFormValues, readLostForm } from "./lost-form";
 
 type Summary = {
   description: string;
@@ -34,6 +36,7 @@ function summarize(
     )
     .join(", ");
 
+  const kept = String(formData.get("keepInterval") ?? "");
   const day = String(formData.get("lostDate"));
   const fromTime = String(formData.get("fromTime") ?? "");
   const toTime = String(formData.get("toTime") ?? "");
@@ -51,27 +54,46 @@ function summarize(
     description: form.description,
     details: form.details,
     where: form.approximateLocation ? `${where} (aproximado)` : where,
-    when: `${date}/${month}/${year}, ${hours}`,
+    when: kept
+      ? "o período já registado"
+      : `${date}/${month}/${year}, ${hours}`,
   };
 }
 
 /**
  * O formulário da perda (US-31): a alternativa ao assistente, com os mesmos campos.
- * A pessoa revê um resumo antes de gravar.
+ * A pessoa revê um resumo antes de gravar. Serve também para editar (US-07).
  */
 export function ReportForm({
   spaces,
   today,
+  editing,
 }: {
   spaces: Space[] | null;
   /** O dia de hoje em Lisboa ("2026-12-04"), vindo do servidor. */
   today: string;
+  editing?: { id: string; values: LostFormValues };
 }) {
-  const [state, formAction, pending] = useActionState(reportLostItem, {});
+  const [state, formAction, pending] = useActionState(
+    editing ? editLostItem.bind(null, editing.id) : reportLostItem,
+    {},
+  );
+  const values = editing?.values;
+  // Perda de vários dias: enquanto se mantém o período, o dia e as horas não contam.
+  const [keepInterval, setKeepInterval] = useState(!!values?.keepInterval);
   const formRef = useRef<HTMLFormElement>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [checkError, setCheckError] = useState<string>();
-  const error = checkError ?? state.error;
+  // «Rever» e «Alterar» trocam o formulário pelo resumo: o foco vai para o que apareceu.
+  const summaryText = useRef<HTMLParagraphElement>(null);
+  const firstField = useRef<HTMLTextAreaElement>(null);
+  const reviewing = summary !== null;
+  const wasReviewing = useRef(false);
+  useEffect(() => {
+    if (reviewing) summaryText.current?.focus();
+    else if (wasReviewing.current) firstField.current?.focus();
+    wasReviewing.current = reviewing;
+  }, [reviewing]);
 
   function review() {
     const form = formRef.current;
@@ -99,43 +121,74 @@ export function ReportForm({
 
   return (
     <form
+      id="formulario"
       ref={formRef}
       onSubmit={submit}
       className="panel"
       aria-labelledby="form-title"
     >
       <h2 id="form-title" className="panel-bar">
-        Ou usa o formulário
+        {editing ? "Corrige o que registaste" : "Ou usa o formulário"}
       </h2>
       <div className="panel-body report-form">
-        <div className="report-fields" hidden={summary !== null}>
+        <div className="report-fields" hidden={reviewing}>
           <label htmlFor="description">O que perdeste?</label>
           <textarea
+            ref={firstField}
             id="description"
             name="description"
             rows={4}
             maxLength={500}
             required
+            defaultValue={values?.description}
             placeholder="Por exemplo: chaves com porta-chaves azul"
           />
 
-          <LocationPicker spaces={spaces} />
+          <LocationPicker spaces={spaces} initial={values} />
 
+          {values?.keepInterval && (
+            <label className="room">
+              <input
+                type="checkbox"
+                name="keepInterval"
+                value={values.keepInterval}
+                checked={keepInterval}
+                onChange={(e) => setKeepInterval(e.target.checked)}
+              />
+              Manter o período de vários dias já registado (desmarca para
+              escolher um dia)
+            </label>
+          )}
           <label htmlFor="lost-date">Quando o perdeste?</label>
           <input
             id="lost-date"
             name="lostDate"
             type="date"
             required
+            disabled={keepInterval}
             max={today}
-            defaultValue={today}
+            defaultValue={values?.lostDate ?? today}
           />
-          <fieldset className="time-range">
+          <fieldset className="time-range" disabled={keepInterval}>
             <legend>Se souberes, entre que horas. Pode ser aproximado.</legend>
-            <label htmlFor="from-time">Entre</label>
-            <input id="from-time" name="fromTime" type="time" />
-            <label htmlFor="to-time">e</label>
-            <input id="to-time" name="toTime" type="time" />
+            <label htmlFor="from-time">
+              Entre<span className="visually-hidden"> (hora de início)</span>
+            </label>
+            <input
+              id="from-time"
+              name="fromTime"
+              type="time"
+              defaultValue={values?.fromTime}
+            />
+            <label htmlFor="to-time">
+              e<span className="visually-hidden"> (hora de fim)</span>
+            </label>
+            <input
+              id="to-time"
+              name="toTime"
+              type="time"
+              defaultValue={values?.toTime}
+            />
           </fieldset>
 
           <label htmlFor="details">Mais detalhes (opcional)</label>
@@ -144,6 +197,7 @@ export function ReportForm({
             name="details"
             rows={2}
             maxLength={500}
+            defaultValue={values?.details}
             placeholder="Cor, marca, autocolantes, o que tinha dentro"
           />
 
@@ -154,7 +208,9 @@ export function ReportForm({
 
         {summary && (
           <div className="report-summary">
-            <p>Confirma os dados antes de registar:</p>
+            <p ref={summaryText} tabIndex={-1}>
+              Confirma os dados antes de {editing ? "guardar" : "registar"}:
+            </p>
             <dl className="record">
               <div>
                 <dt>Objeto</dt>
@@ -177,7 +233,11 @@ export function ReportForm({
             </dl>
             <div className="actions">
               <button type="submit" className="button" disabled={pending}>
-                {pending ? "A guardar…" : "Confirmar e registar"}
+                {pending
+                  ? "A guardar…"
+                  : editing
+                    ? "Confirmar e guardar"
+                    : "Confirmar e registar"}
               </button>
               <button
                 type="button"
@@ -191,10 +251,12 @@ export function ReportForm({
           </div>
         )}
 
-        {error && (
+        {checkError ? (
           <p role="alert" className="error">
-            {error}
+            {checkError}
           </p>
+        ) : (
+          <FormError state={state} />
         )}
       </div>
     </form>

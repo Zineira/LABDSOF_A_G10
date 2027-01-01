@@ -4,6 +4,8 @@ import { Validator } from '@seriousme/openapi-schema-validator';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parse } from 'yaml';
+import type { AbuseBlocks } from '../abuse/abuse-blocks.js';
+import type { AbuseLimits } from '../abuse/abuse-limits.js';
 import type { AuthUser } from '../auth/session-token.js';
 import { createEvent, type DomainEvent } from '../events/event.js';
 import type { OutboxService } from '../events/outbox.service.js';
@@ -117,6 +119,8 @@ describe('event contracts', () => {
           return Promise.resolve();
         },
       } as unknown as OutboxService,
+      { openLostReports: 0 } as AbuseLimits,
+      {} as AbuseBlocks,
     );
     const member = { id: 'user-1', role: 'MEMBER', name: 'Marta' } as AuthUser;
 

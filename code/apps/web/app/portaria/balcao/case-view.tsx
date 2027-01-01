@@ -4,6 +4,7 @@ import { STATUS_LABELS } from "@/lib/found-item-status";
 import { DecisionForm } from "./decision-form";
 import { HandoverForm } from "./handover-form";
 import { IDENTITY_LABELS } from "./identity-checks";
+import { Notice } from "../../notice";
 
 const dateTime = (value: string) =>
   new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
@@ -87,9 +88,9 @@ export function CaseView({
   return (
     <>
       {decided && (
-        <p className="case-result" role="status">
-          {RESULT_MESSAGES[decided]}
-        </p>
+        <Notice key={decided}>
+          <p>{RESULT_MESSAGES[decided]}</p>
+        </Notice>
       )}
 
       {/* Depois da entrega, a mensagem do topo já diz que o objeto foi entregue. */}

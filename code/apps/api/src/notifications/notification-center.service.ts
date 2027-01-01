@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { matchDedupKey } from './match-notifications.service.js';
 
 /** O que o membro vê: o mesmo assunto e texto do email, sem o estado do envio. */
 const visible = {
@@ -58,6 +60,20 @@ export class NotificationCenterService {
     return this.prisma.notification.findUniqueOrThrow({
       where: { id },
       select: visible,
+    });
+  }
+
+  /**
+   * Apaga os avisos destas sugestões, com o caso já anonimizado (US-25): ligavam o caso à
+   * pessoa e diziam o que ela perdeu.
+   */
+  async forgetSuggestions(
+    tx: Prisma.TransactionClient,
+    suggestionIds: string[],
+  ): Promise<void> {
+    if (suggestionIds.length === 0) return;
+    await tx.notification.deleteMany({
+      where: { dedupKey: { in: suggestionIds.map(matchDedupKey) } },
     });
   }
 }

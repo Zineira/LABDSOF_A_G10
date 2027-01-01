@@ -1,0 +1,14 @@
+# Prometheus (EN-10, ver docs/sprint-b/10-logs-health-checks-e-metricas.md#dashboard).
+# Lê o /metrics da api e do worker pela rede interna do Docker Compose.
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+
+scrape_configs:
+  - job_name: api
+    static_configs:
+      - targets: ["api:3001"]
+
+  - job_name: worker
+    static_configs:
+      - targets: ["worker:3002"]
