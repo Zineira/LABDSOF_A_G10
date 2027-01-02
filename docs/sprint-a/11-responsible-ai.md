@@ -155,7 +155,7 @@ Revisto a 2026-12-06, face ao [workflow proposto](#workflow-proposto). A avalia�
 
 **O que já se sabe antes da avaliação:**
 - **Latência.** Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e a sugestão apareceu 20 a 30 s depois do registo. O assistente não cumpre os 5 s; a correspondência cumpre os 60 s, sem carga. O modelo fica 30 minutos em memória depois do último pedido. A #223 trata do aquecimento e do que a interface diz enquanto espera.
-- **Pontuação de 100%.** Quando as regras já dão perto de 1 e o modelo diz `same`, a soma fica cortada em 1 e a fila mostra «100%», como se fosse certa. Está na #224, para o Sprint C.
+- **Pontuação de 100%.** Quando as regras já dão perto de 1 e o modelo diz `same`, a soma fica cortada em 1 e a fila mostrava «100%», como se fosse certa. No Sprint C, a fila passou a mostrar uma faixa: semelhança forte (0,95 ou mais), média (0,75 ou mais) ou fraca (#224). A explicação do modelo ainda pode dizer que os dois objetos foram «encontrados», quando um foi perdido: falta mudar o prompt, o que obriga a repetir a avaliação (EV-02).
 - **A espera não se vê.** Durante os 20 a 30 s, a fila diz que não há sugestões. Está na US-40 (#227).
 
 ## Decisões em aberto
