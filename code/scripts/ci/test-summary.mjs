@@ -24,8 +24,15 @@ const rows = new Map();
 const missing = [];
 const failures = [];
 
-for (const app of ['api', 'worker']) {
-  for (const suite of ['unit', 'integration']) {
+// A web só tem testes unitários (EN-23).
+const SUITES = {
+  api: ['unit', 'integration'],
+  web: ['unit'],
+  worker: ['unit', 'integration'],
+};
+
+for (const [app, suites] of Object.entries(SUITES)) {
+  for (const suite of suites) {
     const report = readJson(
       join(root, 'apps', app, 'test-results', `${suite}.json`),
     );

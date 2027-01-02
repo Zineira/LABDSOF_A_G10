@@ -1,6 +1,6 @@
 # Plano de testes
 
-**Estado:** Em revisão · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-27
+**Estado:** Em revisão · **Responsável:** Leonardo Gomes (F3) · **Última revisão:** 2026-12-31
 
 Que tipos de testes usamos, porquê, e o que fica por testar. É o EV-10 do [backlog](../sprint-a/09-product-backlog.md) e responde ao requisito de testes unitários, de integração e E2E do [âmbito do Sprint B](../sprint-a/10-next-sprint-scope.md). O que cada história tem de trazer está na [Definition of Done](../governance/definition-of-done.md) (SB-05); este documento explica essa regra e o resto da estratégia.
 
@@ -16,6 +16,7 @@ Que tipos de testes usamos, porquê, e o que fica por testar. É o EV-10 do [bac
 |---|---|---|---|---|---|
 | Estático | Erros de tipos no código (no build), lint e dependências com vulnerabilidades altas ou críticas (T-17) | TypeScript, oxlint (api e worker), ESLint (web), `pnpm audit` | Cada PR (CI) | Todos | Existe |
 | Unitário | A lógica de cada módulo: regras de negócio, validações, cálculos, formatos | Vitest, `src/**/*.spec.ts` na api e no worker (`pnpm test`) | Cada PR (CI) | Cada fatia | Existe |
+| Páginas do web | O que uma página mostra para um endereço e uma resposta da api, e para onde a ação do formulário leva a pessoa. A primeira é a confirmação depois de validar ou rejeitar uma sugestão (EN-23, #251) | Vitest, sem outra ferramenta: a página corre no servidor com `react-dom/server`, a api é substituída e o teste lê o HTML. `apps/web/{app,lib}/**/*.spec.{ts,tsx}` (`pnpm test`) | Cada PR (CI) | Cada fatia | Existe para uma página |
 | Integração | Os endpoints e os consumidores da api contra o PostgreSQL, o RabbitMQ e o Mailpit, incluindo os pedidos que têm de ser recusados | Vitest e supertest, `apps/api/test/*.e2e-spec.ts` (`pnpm test:e2e`) | Cada PR (CI) | Cada fatia | Existe. Os pedidos recusados já têm testes: sem sessão (`401`), por papel (`403`) nos objetos encontrados e por dono (`403`) nas notificações. Um membro também não vê a perda de outro (`lost-items.e2e-spec.ts`) |
 | Contrato | As respostas da api cumprem o OpenAPI e os eventos cumprem o seu JSON Schema | `code/contracts/` (EN-07, #188) | Cada PR (CI) | F1 (Lourenço), e cada fatia nos seus contratos | Existe |
 | Containers | As imagens constroem, os serviços arrancam e ficam *healthy*, e a jornada básica responde sem o modelo | `docker compose up --wait` e smoke test, job "Imagens e arranque em containers" | Cada PR (CI) | F5 | Existe |
@@ -38,7 +39,7 @@ A regra está na [Definition of Done](../governance/definition-of-done.md). Na p
 | Cria ou muda um endpoint da api | Testes de integração contra a base de dados: o caso que funciona, os pedidos inválidos (`400`) e os recusados por papel e por dono do recurso (`403`/`404`, NFR-01, T-07) |
 | Consome um evento | Na api, teste de integração do consumidor; no worker, testes unitários do handler (ver [O que fica por testar](#o-que-fica-por-testar)). Nos dois, o evento repetido tem de ser ignorado ([ADR-005](../adr/ADR-005-comunicacao-assincrona.md)) |
 | Expõe uma API ou publica um evento usado por outra fatia, ou usa os de outra | O contrato atualizado em `code/contracts/` e o teste de contrato |
-| Muda uma página do web | Nenhum teste próprio por agora (ver [O que fica por testar](#o-que-fica-por-testar)). Se a página faz parte da jornada principal, o passo entra no E2E da EN-09 |
+| Muda uma página do web | Um teste da página quando ela decide o que mostrar (uma confirmação, um erro, um papel sem acesso); uma página que só mostra dados não precisa (ver [O que fica por testar](#o-que-fica-por-testar)). Se a página faz parte da jornada principal, o passo entra no E2E da EN-09 |
 | Precisa de dados para funcionar | Os dados no seed da fatia, que o seed da jornada (EN-16) junta |
 
 **Convenções:**
@@ -70,7 +71,7 @@ Escolhas conscientes, com o risco que aceitamos e como o reduzimos:
 
 | O quê | Porquê não | Risco | Como o reduzimos |
 |---|---|---|---|
-| Componentes e páginas do web | O tempo foi para a jornada a funcionar; as regras estão na api, e o web (cerca de 3400 linhas) mostra e envia os dados | Uma página parte sem o CI dar por isso | O build e o lint do web em cada PR; o smoke test dos containers abre a página de login; a revisão de usabilidade (EV-03). O E2E da jornada (EN-09) passa pela api e não abre as páginas |
+| As outras páginas do web e o que só acontece no browser (cliques, foco, mensagens que aparecem sem recarregar) | Só a página das possíveis correspondências tem testes (EN-23). O tempo foi para a jornada a funcionar; as regras estão na api, e o web (cerca de 3400 linhas) mostra e envia os dados | Uma página parte sem o CI dar por isso | O build e o lint do web em cada PR; o smoke test dos containers abre a página de login; a revisão de usabilidade (EV-03). O E2E da jornada (EN-09) passa pela api e não abre as páginas |
 | Integração do worker com o RabbitMQ | O worker tem testes contra a base de dados (`projection-store.e2e-spec.ts`), mas não contra o RabbitMQ | Um consumidor do worker falha só com o broker real | O código do bus é igual nos dois e tem testes de integração na api; o smoke test dos containers fala com o worker pelo `/chat`. O E2E da EN-09 não corre o worker |
 | Respostas do modelo de linguagem no CI | O modelo pesa cerca de 2 GB e é lento; o CI corre sem ele | Uma mudança no prompt piora a extração ou a correspondência | A avaliação offline com o dataset (EV-02, Sprint C); no CI testa-se o esquema das respostas e o modo sem IA |
 | Desempenho em cada PR | Um teste de carga demora minutos, e os números do CI variam com a máquina que calha | Uma alteração deixa um endpoint lento | As métricas de latência (EN-06) e o teste de carga (EV-06, Sprint C) |
@@ -82,7 +83,7 @@ Escolhas conscientes, com o risco que aceitamos e como o reduzimos:
 
 1. **A cobertura bloqueia o merge?** O CI já a mede e mostra (ver [Evidência](#evidência)), mas só informa. Falta decidir na retrospetiva se um valor abaixo de 70% passa a bloquear.
 2. **A ferramenta dos E2E.** No Sprint B, a EN-09 (#68) testa a jornada pela api, no job de testes, com a base de dados e o RabbitMQ do CI e sem stubs. Falta o browser e o worker: no Sprint C, decidir a ferramenta (por exemplo, Playwright) e correr o web, a api e o worker juntos, como no job dos containers.
-3. **Testes do web.** Se o web ganhar lógica própria (por exemplo, validações que não existem na api), essa lógica passa a precisar de testes unitários, e a regra da DoD muda.
+3. **Testes do web.** A EN-23 criou os primeiros. Falta a equipa decidir se a regra da tabela acima passa para a DoD, que hoje não pede testes a uma página do web.
 4. **Alertas médios e baixos de dependências.** O CI corre `pnpm audit --audit-level high` e só falha com vulnerabilidades altas ou críticas; os alertas médios e baixos do Dependabot passam. Proposta, a confirmar pela equipa:
    - Cada alerta médio ou baixo aberto passa a uma issue, com o alerta, a dependência que o traz e a versão corrigida.
    - Médio: corrige-se no sprint em que aparece. Baixo: corrige-se quando houver uma versão corrigida que não parta o build nem os testes; até lá, a issue diz por que razão se aceita e quando se revê.
