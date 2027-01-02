@@ -439,7 +439,7 @@ A EN-12 a EN-16 nasceram no planning do Sprint B, a EN-17 a EN-19 na reestrutura
 | EV-10 | Plano de testes justificado (tipos escolhidos e o que fica por testar) | 3 | Must | B | F3 |
 | EV-11 | Avaliação da IA no CI, para ver logo quando uma alteração a piora | 3 | Should | C | F4 |
 | EV-12 | Evidência de testes: resultados e cobertura ao lado do plano | 2 | Must | C | F3 |
-| EV-13 | Roadmap do produto depois do MVP | 2 | Must | C | PO |
+| EV-13 | [Roadmap do produto](../sprint-c/roadmap.md) depois do MVP | 2 | Must | C | PO |
 | EV-14 | Declarações de contribuição individual (o Scrum Master coordena) | — | Must | C | Todas |
 
 ## Plano de release inicial
