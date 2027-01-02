@@ -105,9 +105,11 @@ Pressuposto que nos enganou: que cinco semanas chegavam para distribuir o trabal
 
 ### Definition of Ready e Definition of Done
 
-**Definition of Ready:** as regras de 1/12 não chegaram, como mostrou a crítica do professor. Proposta do Lourenço, à espera do acordo da equipa, para acrescentar à [DoR](definition-of-ready.md):
+**Definition of Ready:** as regras de 1/12 não chegaram, como mostrou a crítica do professor. O Lourenço propôs acrescentar à [DoR](definition-of-ready.md):
 
 > Uma story tem contexto e âmbito: o que já existe, o que se desenvolve, o que fica de fora e o que é recusado.
+
+A 2027-01-02, depois de nova crítica do professor às issues, a regra entrou na DoR e nos modelos de issue. O Henrique juntou que cada critério diga uma situação e um resultado que se possa testar, com os erros e as permissões. Entrou tarde: só serve para as issues que ainda não começaram.
 
 As issues #34, #37, #58 e #59 já foram reescritas pelo Lourenço por causa desta crítica.
 

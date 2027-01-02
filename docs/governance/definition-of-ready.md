@@ -1,13 +1,15 @@
 # Definition of Ready
 
-**Estado:** Aceite · **Última revisão:** 2026-12-01
+**Estado:** Aceite · **Última revisão:** 2027-01-02
 
 Uma issue pode passar de *Refinement* para *Ready* (e entrar num sprint) quando:
 
 - [ ] Tem título e descrição claros; uma story segue o formato "Como <persona>, quero <ação> para <benefício>", com uma persona ou um papel de quem usa o produto<br>
   *Porquê:* Quem a vai fazer percebe para quem é e porquê sem ter de perguntar ao Product Owner.
-- [ ] Tem critérios de aceitação verificáveis: cada um diz o que se observa ou se mede, e nenhum se limita a repetir o título<br>
-  *Porquê:* São o que se testa e o que se mostra na review; sem eles não há forma de dizer que está feita (DoD).
+- [ ] Uma story ou task tem contexto e âmbito: o que já existe e que problema fica por resolver, o que se desenvolve e o que fica de fora<br>
+  *Porquê:* Quem não escreveu a issue percebe o objetivo e o que tem de fazer, e não desenvolve a mais nem a menos.
+- [ ] Tem critérios de aceitação que se podem testar: cada um diz uma situação e o resultado que se observa ou se mede, e nenhum se limita a repetir o título. Quando se aplicam, incluem os erros, os limites e quem não tem permissão<br>
+  *Porquê:* São o que se testa e o que se mostra na review; sem eles não há forma de dizer que está feita (DoD). Os erros e as permissões são o que mais falta quando só se descreve o caso que corre bem.
 - [ ] Tem a label de tipo: `story` quando quem usa o produto vê o resultado, `task` quando não vê, `bug` quando algo não funciona<br>
   *Porquê:* Define o tipo de commit e separa funcionalidades de trabalho técnico no board.
 - [ ] Tem *Priority* no Project e, se não tiver sub-issues, *Estimate*. Uma issue com sub-issues não tem pontos, porque contam os das sub-issues; cerimónias, feedback e gestão não têm pontos<br>
@@ -26,3 +28,4 @@ A Definition of Ready é revista em cada retrospetiva: a equipa vê se alguma is
 | Data | Alteração | Porquê |
 |---|---|---|
 | 2026-12-01 | Critérios que se verificam, pontos só nas folhas, um só responsável, dependências como *Blocked by* e `blocked` só para bloqueios externos | Crítica às issues na review do Sprint A ([FB-02](../feedback/investor-feedback.md)) |
+| 2027-01-02 | Contexto e âmbito obrigatórios; cada critério diz uma situação e um resultado, com os erros, os limites e as permissões. Aplica-se às issues por começar: as que estão feitas ou em review mantêm os critérios | Na review do Sprint B, o professor disse que outro developer não percebia, só pela issue, o objetivo nem o que tinha de desenvolver ([retrospetiva](retrospetivas.md), SB-04, #142) |
