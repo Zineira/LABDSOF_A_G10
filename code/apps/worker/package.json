@@ -15,6 +15,7 @@
     "start:prod": "node dist/main",
     "lint": "oxlint src/",
     "test": "vitest run",
+    "evaluate": "node ../../../eval/run.mjs",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "prisma:migrate": "prisma migrate dev"
   },

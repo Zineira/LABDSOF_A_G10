@@ -1,6 +1,6 @@
 # Avaliação de oportunidade de IA responsável
 
-**Estado:** Concluído · **Responsável:** Henrique Dias · **Última revisão:** 2026-12-06
+**Estado:** Concluído · **Responsável:** Henrique Dias · **Última revisão:** 2026-12-31
 
 > A IA tem de responder a uma necessidade demonstrada (ver `../research/`), não apenas cumprir um requisito técnico. Conteúdo incerto gerado pela IA não pode ser apresentado como facto verificado.
 
@@ -107,7 +107,7 @@ Os IDs AV-n não se confundem com os itens EV-n do backlog.
 
 ### Medidas e critérios de aceitação
 
-Os critérios são propostas da equipa, a rever com os resultados da primeira execução.
+Os critérios são propostas da equipa. A primeira execução (EV-02, 2026-12-31) está no [relatório de avaliação](../sprint-c/avaliacao-da-ia.md): mostra quais se cumprem e propõe rever o do ganho sobre as regras, que é impossível neste dataset.
 
 | Medida | Como se calcula | Critério de aceitação |
 |---|---|---|
@@ -151,7 +151,7 @@ Revisto a 2026-12-06, face ao [workflow proposto](#workflow-proposto). A avalia�
 | Fallback (US-13, EN-08) | Feito | Se o modelo falhar, exceder o tempo ou responder fora do esquema JSON, a pontuação fica só com as regras e a sugestão aparece como «sem IA». `MATCH_AI=off` desliga a IA na correspondência, para o [modo degradado](../sprint-b/13-app-sem-ia.md) |
 | Proveniência | Feito | Cada pontuação guarda a origem (`AI` ou `RULES`) e a versão, que junta o prompt, o modelo e as regras, por exemplo `match-prompt-v1+qwen2.5:3b+rules-v1` |
 | Dataset (EV-01) | Feito | 150 perdas, 150 objetos, 100 pares verdadeiros (45 claros e 55 difíceis), 40 conversas e 20 casos adversos, gerados com semente fixa em `eval/dataset/` ([descrição](../sprint-b/08-dataset-de-avaliacao-da-ia.md)) |
-| Avaliação IA contra regras (EV-02) | Sprint C | Ainda não há Recall@3 nem precisão medidos, por isso ainda não se sabe se o modelo melhora as regras |
+| Avaliação IA contra regras (EV-02) | Feita no Sprint C | O modelo não encontra mais pares do que as regras, mas tira sugestões falsas: a 0,5, a precisão sobe de 16,9% para 32,0% com o mesmo Recall@3 de 96% ([relatório](../sprint-c/avaliacao-da-ia.md)) |
 
 **O que já se sabe antes da avaliação:**
 - **Latência.** Na medição manual de 2026-12-04, uma resposta do assistente levou 16 s com o modelo carregado e 30 s a frio, e a sugestão apareceu 20 a 30 s depois do registo. O assistente não cumpre os 5 s; a correspondência cumpre os 60 s, sem carga. O modelo fica 30 minutos em memória depois do último pedido. A #223 trata do aquecimento e do que a interface diz enquanto espera.
@@ -162,8 +162,8 @@ Revisto a 2026-12-06, face ao [workflow proposto](#workflow-proposto). A avalia�
 
 | Decisão | Opções | Onde fica |
 |---|---|---|
-| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), aceite pela equipa a 2026-11-01: modelo local no assistente. No Sprint B, o mesmo modelo também pontua a correspondência (ver [Estado no fim do Sprint B](#estado-no-fim-do-sprint-b)); se melhora a baseline decide-se no EV-02 por regras |
-| Limiar de pontuação para sugerir | Provisório no Sprint B: 0,5 (`MATCH_SUGGESTION_THRESHOLD`) | Fixa-se com os resultados do EV-02 |
+| Modelo local ou fornecedor externo | Local: nenhum texto sai, sem custo por pedido, mas pesado e lento. Externo: melhor qualidade e latência, com custo (cerca de 0,50 € por mês no volume previsto, segundo [07-operating-costs.md](07-operating-costs.md)) e envio de texto minimizado | [ADR-001](../adr/ADR-001-modelo-de-linguagem-local.md), aceite pela equipa a 2026-11-01: modelo local no assistente. No Sprint B, o mesmo modelo também pontua a correspondência (ver [Estado no fim do Sprint B](#estado-no-fim-do-sprint-b)); o [EV-02](../sprint-c/avaliacao-da-ia.md) mostra que melhora a precisão da baseline por regras, mas não o recall |
+| Limiar de pontuação para sugerir | Provisório no Sprint B: 0,5 (`MATCH_SUGGESTION_THRESHOLD`) | O EV-02 propõe 0,95 com IA e 0,75 só com regras ([limiar](../sprint-c/avaliacao-da-ia.md#limiar)). Falta a decisão da equipa; até lá fica 0,5 |
 | Vários candidatos para a mesma perda ou o mesmo objeto | No Sprint B, todos os pares acima do limiar vão para a fila, ordenados pela pontuação, e só um por objeto pode ser validado. Falta decidir se o vigilante vê só os 3 primeiros (como no Recall@3). Em qualquer caso, só é avisado o dono da sugestão que o vigilante validar | Relatório EV-02 e refinement da US-14 |
 
 Já decidido: o aviso ao membro só sai depois de o vigilante validar a sugestão (US-14, US-17), para que um falso positivo não leve ninguém ao balcão sem razão. O custo é o aviso depender de o vigilante validar as sugestões a tempo da meta M3.
