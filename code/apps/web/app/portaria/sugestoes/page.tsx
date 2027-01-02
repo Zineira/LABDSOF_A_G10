@@ -10,7 +10,13 @@ export const dynamic = "force-dynamic";
 const dateTime = (value: string) =>
   new Date(value).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
 
-const percent = (value: number) => `${Math.round(value * 100)}%`;
+// Uma faixa e não a percentagem: «100%» lia-se como certeza (#224). A pontuação não é uma
+// probabilidade: serve para ordenar a fila, e o valor exato fica para a avaliação (EV-02).
+function resemblance(value: number): string {
+  if (value >= 0.95) return "semelhança forte";
+  if (value >= 0.75) return "semelhança média";
+  return "semelhança fraca";
+}
 
 // O mesmo formato que a api gera (suggestions/case-code.ts): só um código válido aparece.
 const CASE_CODE = /^CASO-[A-HJKMNP-Z2-9]{6}$/;
@@ -88,7 +94,7 @@ export default async function SuggestionsPage({
               <li key={s.id} className="suggestion">
                 <p>
                   <strong>
-                    Possível correspondência · {percent(s.score.value)}
+                    Possível correspondência · {resemblance(s.score.value)}
                   </strong>
                   {s.withoutAi && <span className="muted"> · sem IA</span>}
                 </p>
