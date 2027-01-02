@@ -1,0 +1,92 @@
+{
+  "model": "qwen2.5:3b",
+  "timeoutMs": 30000,
+  "machine": "Apple M1 Pro, 8 CPUs",
+  "candidatesPerLostReport": {
+    "p50": 4,
+    "p90": 10,
+    "max": 42
+  },
+  "results": [
+    {
+      "size": 1,
+      "answered": 3,
+      "total": 3,
+      "ms": [
+        4913,
+        4173,
+        4715
+      ]
+    },
+    {
+      "size": 2,
+      "answered": 6,
+      "total": 6,
+      "ms": [
+        8177,
+        10394,
+        8110
+      ]
+    },
+    {
+      "size": 4,
+      "answered": 12,
+      "total": 12,
+      "ms": [
+        15355,
+        17210,
+        15840
+      ]
+    },
+    {
+      "size": 6,
+      "answered": 18,
+      "total": 18,
+      "ms": [
+        22604,
+        25343,
+        24130
+      ]
+    },
+    {
+      "size": 8,
+      "answered": 21,
+      "total": 24,
+      "ms": [
+        30003,
+        30001,
+        30000
+      ]
+    },
+    {
+      "size": 12,
+      "answered": 21,
+      "total": 36,
+      "ms": [
+        30003,
+        30004,
+        30005
+      ]
+    },
+    {
+      "size": 20,
+      "answered": 10,
+      "total": 60,
+      "ms": [
+        30013,
+        30008,
+        30008
+      ]
+    },
+    {
+      "size": 42,
+      "answered": 9,
+      "total": 126,
+      "ms": [
+        30013,
+        30017,
+        30018
+      ]
+    }
+  ]
+}
