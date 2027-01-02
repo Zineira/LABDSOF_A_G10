@@ -3,6 +3,7 @@ import type { JsonSchema } from '../ollama/schema.js';
 import { asData, containsPersonalData } from '../privacy/personal-data.js';
 import type { ProjectionEntry } from './projection.js';
 import type { MatchScorer, Score } from './scoring.js';
+import { Turns } from './turns.js';
 
 // Muda sempre que o prompt, os exemplos ou a conta mudam (doc 11, proveniência).
 export const AI_PROMPT_VERSION = 'match-prompt-v1';
@@ -27,6 +28,12 @@ const VERDICT_ADJUSTMENT: Record<AiVerdict['verdict'], number> = {
   maybe: 0,
   different: -0.2,
 };
+
+// O Ollama, sem GPU, responde a um pedido de cada vez, e o tempo limite de cada pedido conta
+// a espera na fila dele: com muitos pares ao mesmo tempo, quase todos desistiam. Por isso os
+// pares esperam aqui, e quem não é atendido a tempo fica com as regras. Com os 30 s do pedido
+// (OLLAMA_TIMEOUT_MS), a sugestão sai dentro dos 60 s do NFR-04.
+const MAX_WAIT_MS = 30_000;
 
 // Texto que tenta dar ordens ao modelo (T-06). Um par com isto é pontuado só pelas regras:
 // no teste com o modelo real, uma descrição destas subiu a pontuação de um par falso.
@@ -112,8 +119,12 @@ function prompt(lost: Described, found: Described): string {
  * texto vai como dados (T-06). A opinião do modelo ajusta a pontuação das regras.
  * Se o modelo falhar ou responder fora do esquema, lança, e o `FallbackScorer` usa
  * só as regras, com a origem RULES ("sugestões sem IA", US-13).
+ * Um par de cada vez, a começar pelos que têm mais pontos nas regras: é onde a opinião do
+ * modelo mais conta, e o assistente não fica atrás de todos os pares de um evento.
  */
 export class AiScorer implements MatchScorer {
+  private readonly turns = new Turns(MAX_WAIT_MS);
+
   constructor(
     private readonly ollama: Pick<OllamaService, 'generateJson' | 'model'>,
     private readonly rules: MatchScorer,
@@ -125,15 +136,15 @@ export class AiScorer implements MatchScorer {
       INSTRUCTIONS.test(found.description)
     )
       throw new SuspectedInjectionError();
-    const [answer, byRules] = await Promise.all([
+    const byRules = await this.rules.score(lost, found);
+    const answer = await this.turns.run(byRules.value, () =>
       this.ollama.generateJson<AiVerdict>(
         SYSTEM,
         prompt(lost, found),
         SCHEMA,
         EXAMPLES,
       ),
-      this.rules.score(lost, found),
-    ]);
+    );
     const reason = answer.reason.trim();
     // A explicação do modelo vai para o ecrã do vigilante: tem de ser curta e sem dados pessoais.
     const safeReason =

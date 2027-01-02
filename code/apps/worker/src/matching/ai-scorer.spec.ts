@@ -122,6 +122,20 @@ describe('AiScorer (US-12.2)', () => {
     expect(score.explanation).not.toContain('@');
   });
 
+  it('asks about one pair at a time, starting with the most likely', async () => {
+    const ollama = fakeOllama({ verdict: 'maybe', reason: 'Parecidos.' });
+    const scorer = new AiScorer(ollama, rules);
+    const unlikely = { ...found, locations: [], description: 'sombrinha' };
+
+    await Promise.all([
+      scorer.score(lost, unlikely),
+      scorer.score(lost, found),
+    ]);
+
+    expect(ollama.calls[0].user).toContain(found.description);
+    expect(ollama.calls[1].user).toContain('sombrinha');
+  });
+
   it('falls back to the rules when the model fails (US-13)', async () => {
     const scorer = new FallbackScorer(
       rules,
