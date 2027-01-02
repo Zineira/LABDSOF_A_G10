@@ -7,9 +7,16 @@ labels: task
 
 O que é preciso fazer, numa ou duas frases.
 
-Está pronto quando:
+**Contexto:** <o que já existe e porque é preciso>
+
+**O que fazer**
+- 
+
+**Está pronto quando:**
+- [ ] <resultado que se vê ou se mede, e em que situação>
 - [ ] 
-- [ ] 
+
+**Fora do âmbito:** 
 
 Épico: EP-XX · Fatia: FX
 

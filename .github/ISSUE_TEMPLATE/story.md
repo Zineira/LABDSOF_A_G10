@@ -7,9 +7,16 @@ labels: story
 
 Como <quem>, quero <o quê> para <porquê>.
 
-Está pronto quando:
-- [ ] 
-- [ ] 
+**Contexto:** <o que já existe e que problema fica por resolver>
+
+**O que desenvolver**
+- 
+
+**Está pronto quando:**
+- [ ] Quando <situação>, <resultado que se vê ou se mede>
+- [ ] Quando <erro, limite ou pessoa sem permissão>, <resultado>
+
+**Fora do âmbito:** 
 
 Épico: EP-XX · Fatia: FX
 
